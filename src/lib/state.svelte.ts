@@ -530,6 +530,9 @@ export function toggleTheme(event?: MouseEvent): void {
   transition.finished.finally(() => {
     root.classList.remove('theme-changing');
   });
+  window.setTimeout(() => {
+    root.classList.remove('theme-changing');
+  }, 1200);
 }
 
 export function applyPayday(): void {
