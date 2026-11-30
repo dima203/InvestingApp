@@ -1,8 +1,18 @@
 ﻿import { D, Decimal, ZERO } from '../core/money';
 import { defaultSettings } from '../core/settings';
 import { emptyPortfolio } from '../core/allocation';
-import type { CushionMonths, ExcessMode, Mode, PayoutYears, Portfolio, Settings } from '../core/models';
-import { APP_VERSION, SCHEMA_VERSION, type Snapshot } from './schema';
+import type {
+  CushionMonths,
+  ExcessMode,
+  Mode,
+  Operation,
+  OperationType,
+  PayoutYears,
+  Portfolio,
+  Settings,
+  Split
+} from '../core/models';
+import { APP_VERSION, MAX_OPERATIONS, SCHEMA_VERSION, type Snapshot, type UiState } from './schema';
 
 type Json = Record<string, unknown>;
 
@@ -73,7 +83,103 @@ export function settingsToJson(settings: Settings) {
   };
 }
 
-export function portfolioToJson(portfolio: Portfolio) {
+function splitToJson(split: Split) {
+  return {
+    cushion: split.cushion.toFixed(2),
+    goal: split.goal.toFixed(2),
+    capital: split.capital.toFixed(2)
+  };
+}
+
+function operationToJson(operation: Operation) {
+  return {
+    id: operation.id,
+    at: operation.at,
+    type: operation.type,
+    note: operation.note,
+    amount: operation.amount.toFixed(2),
+    split: splitToJson(operation.split),
+    before: splitToJson(operation.before),
+    after: splitToJson(operation.after)
+  };
+}
+
+function operationType(value: unknown): OperationType {
+  if (
+    value === 'salary' ||
+    value === 'advance' ||
+    value === 'vacation' ||
+    value === 'bonus' ||
+    value === 'correction' ||
+    value === 'start'
+  ) {
+    return value;
+  }
+  return 'correction';
+}
+
+function operationsFromJson(value: unknown): Operation[] {
+  if (!Array.isArray(value)) return [];
+  const result: Operation[] = [];
+  for (const [index, item] of value.entries()) {
+    const raw = record(item);
+    if (typeof raw.type !== 'string') continue;
+    const split = record(raw.split);
+    const before = record(raw.before);
+    const after = record(raw.after);
+    result.push({
+      id: text(raw.id, `op-${index}`),
+      at: text(raw.at, new Date().toISOString()),
+      type: operationType(raw.type),
+      note: text(raw.note, ''),
+      amount: D(money(raw.amount, '0')),
+      split: {
+        cushion: D(money(split.cushion, '0')),
+        goal: D(money(split.goal, '0')),
+        capital: D(money(split.capital, '0'))
+      },
+      before: {
+        cushion: D(money(before.cushion, '0')),
+        goal: D(money(before.goal, '0')),
+        capital: D(money(before.capital, '0'))
+      },
+      after: {
+        cushion: D(money(after.cushion, '0')),
+        goal: D(money(after.goal, '0')),
+        capital: D(money(after.capital, '0'))
+      }
+    });
+  }
+  return result.slice(0, MAX_OPERATIONS);
+}
+
+function uiFromJson(value: unknown): UiState | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const raw = record(value);
+  if (!Object.keys(raw).length) return undefined;
+  const inputs = record(raw.inputs);
+  const payout =
+    raw.payout === 'advance' || raw.payout === 'vacation' || raw.payout === 'bonus'
+      ? raw.payout
+      : 'salary';
+
+  return {
+    payout,
+    mixed: raw.mixed === true,
+    appliedKey: text(raw.appliedKey, ''),
+    inputs: {
+      cardBefore: text(inputs.cardBefore, '0,00'),
+      received: text(inputs.received, ''),
+      vacationAmount: text(inputs.vacationAmount, '0,00'),
+      vacationDays: number(inputs.vacationDays, 14),
+      vacationNextDays: number(inputs.vacationNextDays, 5),
+      bonusAmount: text(inputs.bonusAmount, '0,00'),
+      bonusShare: number(inputs.bonusShare, 70)
+    }
+  };
+}
+
+export function portfolioToJson(portfolio: Portfolio, operations: Operation[] = []) {
   return {
     card_balance: '0.00',
     balances: {
@@ -82,11 +188,11 @@ export function portfolioToJson(portfolio: Portfolio) {
       capital: portfolio.capital.toFixed(2)
     },
     deposits: [],
-    operations: []
+    operations: operations.map(operationToJson)
   };
 }
 
-export function toJson(settings: Settings, portfolio: Portfolio) {
+export function toJson(settings: Settings, portfolio: Portfolio, operations: Operation[] = []) {
   return {
     app: 'investcalc',
     schema_version: SCHEMA_VERSION,
@@ -94,7 +200,7 @@ export function toJson(settings: Settings, portfolio: Portfolio) {
     exported_at: new Date().toISOString(),
     profile_name: 'Основной',
     settings: settingsToJson(settings),
-    state: portfolioToJson(portfolio)
+    state: portfolioToJson(portfolio, operations)
   };
 }
 
@@ -147,7 +253,12 @@ export function fromJson(input: unknown): Snapshot {
         }
       : emptyPortfolio();
 
-    return { settings, portfolio };
+    return {
+      settings,
+      portfolio,
+      operations: operationsFromJson(rawPortfolio.operations),
+      ui: uiFromJson(data.ui)
+    };
   }
 
   return migrateV1(data);
@@ -203,7 +314,12 @@ function migrateV1(data: Json): Snapshot {
       }
     : emptyPortfolio();
 
-  return { settings, portfolio };
+  return {
+    settings,
+    portfolio,
+    operations: operationsFromJson(record(data.state).operations),
+    ui: uiFromJson(data.ui)
+  };
 }
 
 

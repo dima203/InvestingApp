@@ -1,11 +1,14 @@
-import { D, ZERO, formatBYN, formatMoneyInput, parseMoney, parsePercent } from './core/money';
+import { D, ZERO, formatBYN, formatMoneyInput, parseMoney, parsePercent, type Decimal } from './core/money';
 import type {
   CushionMonths,
   ExcessMode,
+  Operation,
+  OperationType,
   PayoutType,
   PayoutYears,
   Portfolio,
-  Settings
+  Settings,
+  Split
 } from './core/models';
 import { mainPayment } from './core/budget';
 import { defaultSettings } from './core/settings';
@@ -13,6 +16,7 @@ import { allocateExtra, applySplit } from './core/allocation';
 import { calculatePayday } from './core/payday';
 import { bonusSave, splitVacation } from './core/vacation';
 import { clearSnapshot, defaultSnapshot, loadSnapshot, saveSnapshot } from './storage/localStore';
+import { MAX_OPERATIONS, type Snapshot, type UiState } from './storage/schema';
 
 export type Screen = 'today' | 'goals' | 'more';
 export type SheetName =
@@ -30,6 +34,7 @@ export type SheetName =
   | 'about'
   | 'capital'
   | 'balances'
+  | 'history'
   | 'onboarding';
 
 type MoneyKey =
@@ -49,6 +54,7 @@ function initialTheme(): 'light' | 'dark' {
 }
 
 const snapshot = loadSnapshot();
+const savedUi = snapshot.ui;
 
 export const app = $state({
   screen: 'today' as Screen,
@@ -56,17 +62,18 @@ export const app = $state({
   theme: initialTheme(),
   settings: snapshot.settings,
   portfolio: snapshot.portfolio,
-  payout: 'salary' as PayoutType,
-  mixed: false,
-  appliedKey: '',
+  operations: snapshot.operations,
+  payout: savedUi?.payout ?? ('salary' as PayoutType),
+  mixed: savedUi?.mixed ?? false,
+  appliedKey: savedUi?.appliedKey ?? '',
   inputs: {
-    cardBefore: '0,00',
-    received: formatMoneyInput(mainPayment(snapshot.settings)),
-    vacationAmount: '0,00',
-    vacationDays: 14,
-    vacationNextDays: 5,
-    bonusAmount: '0,00',
-    bonusShare: 70
+    cardBefore: savedUi?.inputs.cardBefore ?? '0,00',
+    received: savedUi?.inputs.received ?? formatMoneyInput(mainPayment(snapshot.settings)),
+    vacationAmount: savedUi?.inputs.vacationAmount ?? '0,00',
+    vacationDays: savedUi?.inputs.vacationDays ?? 14,
+    vacationNextDays: savedUi?.inputs.vacationNextDays ?? 5,
+    bonusAmount: savedUi?.inputs.bonusAmount ?? '0,00',
+    bonusShare: savedUi?.inputs.bonusShare ?? 70
   },
   onboarding: typeof localStorage !== 'undefined' && localStorage.getItem('m20-onboarded') !== '1',
   toast: ''
@@ -83,9 +90,91 @@ export function notify(message: string): void {
   }, 2400);
 }
 
+function uiState(): UiState {
+  return {
+    payout: app.payout,
+    mixed: app.mixed,
+    appliedKey: app.appliedKey,
+    inputs: {
+      cardBefore: app.inputs.cardBefore,
+      received: app.inputs.received,
+      vacationAmount: app.inputs.vacationAmount,
+      vacationDays: app.inputs.vacationDays,
+      vacationNextDays: app.inputs.vacationNextDays,
+      bonusAmount: app.inputs.bonusAmount,
+      bonusShare: app.inputs.bonusShare
+    }
+  };
+}
+
 export function scheduleSave(): void {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveSnapshot(app.settings, app.portfolio), 300);
+  saveTimer = setTimeout(
+    () => saveSnapshot(app.settings, app.portfolio, app.operations, uiState()),
+    300
+  );
+}
+
+function clonePortfolio(portfolio: Portfolio): Portfolio {
+  return { cushion: portfolio.cushion, goal: portfolio.goal, capital: portfolio.capital };
+}
+
+function newId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export function recordOperation(input: {
+  type: OperationType;
+  note: string;
+  amount: Decimal;
+  split: Split;
+  before: Portfolio;
+  after: Portfolio;
+}): void {
+  const operation: Operation = {
+    id: newId(),
+    at: new Date().toISOString(),
+    ...input
+  };
+  app.operations = [operation, ...app.operations].slice(0, MAX_OPERATIONS);
+  scheduleSave();
+}
+
+export function undoLastOperation(): void {
+  const last = app.operations[0];
+  if (!last) return;
+  app.portfolio = clonePortfolio(last.before);
+  app.operations = app.operations.slice(1);
+  if (last.type !== 'correction') app.appliedKey = '';
+  scheduleSave();
+  notify(`Отменено: ${last.note || 'операция'}`);
+}
+
+export function clearHistory(): void {
+  app.operations = [];
+  scheduleSave();
+  notify('История очищена');
+}
+
+export function recordCorrection(before: Portfolio): void {
+  const after = clonePortfolio(app.portfolio);
+  const split: Split = {
+    cushion: after.cushion.minus(before.cushion),
+    goal: after.goal.minus(before.goal),
+    capital: after.capital.minus(before.capital)
+  };
+  if (split.cushion.eq(0) && split.goal.eq(0) && split.capital.eq(0)) return;
+  recordOperation({
+    type: 'correction',
+    note: 'Корректировка балансов',
+    amount: split.cushion.plus(split.goal).plus(split.capital),
+    split,
+    before,
+    after
+  });
 }
 
 export function refreshReceived(): void {
@@ -182,8 +271,17 @@ export function applyPayday(): void {
         }
       : undefined
   });
+  const before = clonePortfolio(app.portfolio);
   app.portfolio = applySplit(app.portfolio, result.split);
   app.appliedKey = inputKey();
+  recordOperation({
+    type: 'salary',
+    note: result.vacation ? 'Зарплата + отпускные' : 'Зарплата',
+    amount: result.totalTransfer,
+    split: result.split,
+    before,
+    after: clonePortfolio(app.portfolio)
+  });
   notify('Операция сохранена');
 }
 
@@ -201,11 +299,18 @@ export function applyVacation(): void {
     notify('Вся сумма заморожена — сберегать нечего');
     return;
   }
-  app.portfolio = applySplit(
-    app.portfolio,
-    allocateExtra(app.settings, app.portfolio, split.save)
-  );
+  const before = clonePortfolio(app.portfolio);
+  const applied = allocateExtra(app.settings, app.portfolio, split.save);
+  app.portfolio = applySplit(app.portfolio, applied);
   app.appliedKey = inputKey();
+  recordOperation({
+    type: 'vacation',
+    note: 'Отпускные (17,5%)',
+    amount: split.save,
+    split: applied,
+    before,
+    after: clonePortfolio(app.portfolio)
+  });
   notify(`Отпускные: ${formatBYN(split.save)} в накопления`);
 }
 
@@ -216,17 +321,36 @@ export function applyBonus(): void {
     notify('Введите сумму премии');
     return;
   }
-  app.portfolio = applySplit(app.portfolio, allocateExtra(app.settings, app.portfolio, save));
+  const before = clonePortfolio(app.portfolio);
+  const applied = allocateExtra(app.settings, app.portfolio, save);
+  app.portfolio = applySplit(app.portfolio, applied);
   app.appliedKey = inputKey();
+  recordOperation({
+    type: 'bonus',
+    note: `Премия (${app.inputs.bonusShare}%)`,
+    amount: save,
+    split: applied,
+    before,
+    after: clonePortfolio(app.portfolio)
+  });
   notify(`Премия: ${formatBYN(save)} в накопления`);
 }
 
 export function applyInitialCapital(amount: ReturnType<typeof parseMoney>): void {
   if (amount.lte(0)) return;
-  const split = app.settings.mode === 3
+  const split: Split = app.settings.mode === 3
     ? { cushion: ZERO, goal: amount, capital: ZERO }
     : { cushion: amount, goal: ZERO, capital: ZERO };
+  const before = clonePortfolio(app.portfolio);
   app.portfolio = applySplit(app.portfolio, split);
+  recordOperation({
+    type: 'start',
+    note: 'Стартовый капитал',
+    amount,
+    split,
+    before,
+    after: clonePortfolio(app.portfolio)
+  });
   notify('Стартовый капитал распределён');
 }
 
@@ -253,9 +377,11 @@ export function loadPreset(name: 'basic' | 'conservative' | 'goal2027'): void {
   notify('Профиль загружен');
 }
 
-export function importData(next: { settings: Settings; portfolio: Portfolio }): void {
+export function importData(next: Snapshot): void {
   app.settings = next.settings;
   app.portfolio = next.portfolio;
+  app.operations = next.operations ?? [];
+  app.appliedKey = '';
   refreshReceived();
   closeSheet();
   notify('Импортировано: настройки применены');
@@ -265,6 +391,7 @@ export function resetAll(): void {
   const next = defaultSnapshot();
   app.settings = next.settings;
   app.portfolio = next.portfolio;
+  app.operations = next.operations;
   app.payout = 'salary';
   app.mixed = false;
   app.appliedKey = '';

@@ -14,6 +14,7 @@
   import AboutSheet from './AboutSheet.svelte';
   import CapitalSheet from './CapitalSheet.svelte';
   import BalancesSheet from './BalancesSheet.svelte';
+  import HistorySheet from './HistorySheet.svelte';
   import OnboardingSheet from './OnboardingSheet.svelte';
 </script>
 
@@ -45,6 +46,8 @@
   <CapitalSheet />
 {:else if app.sheet === 'balances'}
   <BalancesSheet />
+{:else if app.sheet === 'history'}
+  <HistorySheet />
 {:else if app.sheet === 'onboarding'}
   <OnboardingSheet />
 {/if}

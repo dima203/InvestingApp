@@ -1,11 +1,31 @@
-import type { Portfolio, Settings } from '../core/models';
+import type { Operation, PayoutType, Portfolio, Settings } from '../core/models';
 
 export const SCHEMA_VERSION = 2;
 export const APP_VERSION = '3.1.0';
+export const MAX_OPERATIONS = 500;
+
+export interface UiInputs {
+  cardBefore: string;
+  received: string;
+  vacationAmount: string;
+  vacationDays: number;
+  vacationNextDays: number;
+  bonusAmount: string;
+  bonusShare: number;
+}
+
+export interface UiState {
+  payout: PayoutType;
+  mixed: boolean;
+  appliedKey: string;
+  inputs: UiInputs;
+}
 
 export interface Snapshot {
   settings: Settings;
   portfolio: Portfolio;
+  operations: Operation[];
+  ui?: UiState;
   savedAt?: string;
 }
 

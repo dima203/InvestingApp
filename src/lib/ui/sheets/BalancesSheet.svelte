@@ -1,21 +1,33 @@
 <script lang="ts">
-  import { app, closeSheet } from '../../state.svelte';
+  import { app, closeSheet, recordCorrection } from '../../state.svelte';
   import { formatBYN, parseMoney } from '../../core/money';
+  import type { Portfolio } from '../../core/models';
   import FieldInput from '../FieldInput.svelte';
   import Sheet from '../Sheet.svelte';
+
+  const before: Portfolio = {
+    cushion: app.portfolio.cushion,
+    goal: app.portfolio.goal,
+    capital: app.portfolio.capital
+  };
 
   const total = $derived(app.portfolio.cushion.plus(app.portfolio.goal).plus(app.portfolio.capital));
 
   function setBalance(key: 'cushion' | 'goal' | 'capital', value: string) {
     app.portfolio[key] = parseMoney(value);
   }
+
+  function done() {
+    recordCorrection(before);
+    closeSheet();
+  }
 </script>
 
 {#snippet footer()}
-  <button class="btn primary" onclick={closeSheet}>Готово</button>
+  <button class="btn primary" onclick={done}>Готово</button>
 {/snippet}
 
-<Sheet title="Корректировка балансов" onclose={closeSheet} footer={footer}>
+<Sheet title="Корректировка балансов" onclose={done} footer={footer}>
   <p class="sheet-lead">
     Поставьте фактические суммы, которые сейчас лежат на счетах. Это нужно, если вы перевели не ту сумму,
     сделали перевод вручную или банк уже начислил проценты.
@@ -37,6 +49,7 @@
   <div class="srow"><span>Всего в корзинах</span><b>{formatBYN(total)}</b></div>
 
   <p class="sheet-note">
-    После корректировки приложение будет считать переводы и прогнозы от этих сумм. История операций не создаётся.
+    После корректировки приложение будет считать переводы и прогнозы от этих сумм. В историю попадёт
+    одна запись «Корректировка балансов», её можно отменить.
   </p>
 </Sheet>

@@ -1,10 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSettings } from '../../src/lib/core/settings';
-import { initialPortfolio } from '../../src/lib/core/allocation';
+import { emptyPortfolio, initialPortfolio } from '../../src/lib/core/allocation';
+import { D } from '../../src/lib/core/money';
+import type { Operation } from '../../src/lib/core/models';
 import { fromJson, toJson } from '../../src/lib/storage/serialization';
+import { buildHistoryCsv } from '../../src/lib/storage/fileIo';
 
 function money(value: { toFixed: (n: number) => string }): string {
   return value.toFixed(2);
+}
+
+function salaryOperation(): Operation {
+  return {
+    id: 'op-1',
+    at: '2026-11-30T10:00:00.000Z',
+    type: 'salary',
+    note: 'Зарплата',
+    amount: D('291.80'),
+    split: { cushion: D('90'), goal: D('172.62'), capital: D('29.18') },
+    before: { cushion: D(0), goal: D(0), capital: D(0) },
+    after: { cushion: D('90'), goal: D('172.62'), capital: D('29.18') }
+  };
 }
 
 describe('сериализация', () => {
@@ -43,5 +59,70 @@ describe('сериализация', () => {
 
   it('отклоняет чужой файл', () => {
     expect(() => fromJson({ app: 'other' })).toThrow();
+  });
+
+  it('сохраняет и восстанавливает историю операций', () => {
+    const settings = defaultSettings();
+    const restored = fromJson(
+      JSON.parse(JSON.stringify(toJson(settings, emptyPortfolio(), [salaryOperation()])))
+    );
+    expect(restored.operations).toHaveLength(1);
+    expect(restored.operations[0].type).toBe('salary');
+    expect(restored.operations[0].note).toBe('Зарплата');
+    expect(money(restored.operations[0].amount)).toBe('291.80');
+    expect(money(restored.operations[0].split.capital)).toBe('29.18');
+    expect(money(restored.operations[0].before.cushion)).toBe('0.00');
+    expect(money(restored.operations[0].after.goal)).toBe('172.62');
+  });
+
+  it('старый файл без истории даёт пустой журнал', () => {
+    const data = JSON.parse(JSON.stringify(toJson(defaultSettings(), emptyPortfolio())));
+    delete data.state.operations;
+    expect(fromJson(data).operations).toEqual([]);
+  });
+
+  it('ограничивает историю 500 записями', () => {
+    const data = JSON.parse(JSON.stringify(toJson(defaultSettings(), emptyPortfolio())));
+    data.state.operations = Array.from({ length: 510 }, (_, index) => ({
+      type: 'salary',
+      at: '2026-01-01T00:00:00.000Z',
+      note: `Операция ${index}`,
+      amount: '1.00',
+      split: { cushion: '1.00', goal: '0.00', capital: '0.00' },
+      before: { cushion: '0.00', goal: '0.00', capital: '0.00' },
+      after: { cushion: '1.00', goal: '0.00', capital: '0.00' }
+    }));
+    expect(fromJson(data).operations).toHaveLength(500);
+  });
+
+  it('выгружает историю в CSV', () => {
+    const csv = buildHistoryCsv([salaryOperation()]);
+    const lines = csv.split('\r\n');
+    expect(lines[0]).toContain('Дата;Тип;Комментарий;Сумма');
+    expect(lines[1]).toContain('Зарплата;Зарплата;291,80;90,00;172,62;29,18');
+  });
+
+  it('восстанавливает состояние экрана «Сегодня»', () => {
+    const data = JSON.parse(JSON.stringify(toJson(defaultSettings(), emptyPortfolio())));
+    data.ui = {
+      payout: 'vacation',
+      mixed: true,
+      appliedKey: 'salary|1|0,00|867,80|0,00|14|5|0,00|70',
+      inputs: {
+        cardBefore: '100,00',
+        received: '967,80',
+        vacationAmount: '1000,00',
+        vacationDays: 14,
+        vacationNextDays: 5,
+        bonusAmount: '0,00',
+        bonusShare: 70
+      }
+    };
+    const restored = fromJson(data);
+    expect(restored.ui?.payout).toBe('vacation');
+    expect(restored.ui?.mixed).toBe(true);
+    expect(restored.ui?.inputs.cardBefore).toBe('100,00');
+    expect(restored.ui?.inputs.vacationAmount).toBe('1000,00');
+    expect(restored.ui?.appliedKey).toContain('salary');
   });
 });

@@ -60,6 +60,12 @@
   <div class="more-col">
     <div class="group-title">Данные и помощь</div>
     <div class="list card">
+  <button class="row" onclick={() => openSheet('history')}>
+    <span class="row-ico"><Icon name="history" /></span>
+    <span class="row-main"><b>История операций</b><span>переводы, отпускные, корректировки</span></span>
+    <span class="row-val">{app.operations.length ? app.operations.length : 'пусто'}</span>
+    <Icon name="chev" size={12} />
+  </button>
   <button class="row" onclick={() => openSheet('balances')}>
     <span class="row-ico"><Icon name="coins" /></span>
     <span class="row-main"><b>Балансы корзин</b><span>подушка, цель, капитал</span></span>

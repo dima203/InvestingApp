@@ -1,6 +1,6 @@
 <script lang="ts">
   import { app, closeSheet, importData, notify } from '../../state.svelte';
-  import { buildExport, downloadCsv, downloadJson, importJsonFile } from '../../storage/fileIo';
+  import { buildExport, downloadCsv, downloadHistoryCsv, downloadJson, importJsonFile } from '../../storage/fileIo';
   import { copyText } from '../clipboard';
   import Icon from '../Icon.svelte';
   import Sheet from '../Sheet.svelte';
@@ -8,13 +8,18 @@
   let fileInput: HTMLInputElement;
 
   function exportJson() {
-    downloadJson(app.settings, app.portfolio);
+    downloadJson(app.settings, app.portfolio, app.operations);
     notify('Резервная копия скачана');
   }
 
   function exportCsv() {
     downloadCsv(app.settings, app.portfolio);
-    notify('CSV скачан');
+    notify('CSV плана скачан');
+  }
+
+  function exportHistory() {
+    downloadHistoryCsv(app.operations);
+    notify('CSV истории скачан');
   }
 
   async function handleFile(event: Event) {
@@ -32,7 +37,7 @@
   }
 
   async function copyBackup() {
-    if (await copyText(buildExport(app.settings, app.portfolio))) notify('JSON скопирован');
+    if (await copyText(buildExport(app.settings, app.portfolio, app.operations))) notify('JSON скопирован');
     else notify('Не удалось скопировать');
   }
 </script>
@@ -60,12 +65,19 @@
   </div>
   <input bind:this={fileInput} type="file" accept=".json,application/json" hidden onchange={handleFile} />
 
+  <button class="btn ghost" style="width:100%;margin-top:7px" onclick={exportHistory} disabled={!app.operations.length}>
+    <Icon name="history" />
+    CSV истории ({app.operations.length})
+  </button>
+
   <button class="btn ghost" style="width:100%;margin-top:7px" onclick={copyBackup}>
     <Icon name="copy" />
     Скопировать JSON
   </button>
 
-  <p class="sheet-note">JSON — полная резервная копия. CSV — график платежей для таблицы.</p>
+  <p class="sheet-note">
+    JSON — полная резервная копия, включая историю. CSV плана — график платежей; CSV истории — журнал операций.
+  </p>
   <div class="preview" style="margin-top:10px">
     <Icon name="lock" size={12} />
     Без аккаунта и сетевых запросов. Очистка данных сайта удалит настройки — делайте экспорт.

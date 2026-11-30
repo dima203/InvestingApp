@@ -1,11 +1,15 @@
 import { simulate } from '../core/forecast';
-import type { Portfolio, Settings } from '../core/models';
+import type { Operation, Portfolio, Settings } from '../core/models';
 import { fromJson, toJson } from './serialization';
 import { APP_VERSION } from './schema';
 
-export function buildExport(settings: Settings, portfolio: Portfolio): string {
+export function buildExport(
+  settings: Settings,
+  portfolio: Portfolio,
+  operations: Operation[] = []
+): string {
   const data = {
-    ...toJson(settings, portfolio),
+    ...toJson(settings, portfolio, operations),
     app_version: APP_VERSION
   };
   return JSON.stringify(data, null, 2);
@@ -29,9 +33,13 @@ export function timestamp(): string {
   return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}`;
 }
 
-export function downloadJson(settings: Settings, portfolio: Portfolio): void {
+export function downloadJson(
+  settings: Settings,
+  portfolio: Portfolio,
+  operations: Operation[] = []
+): void {
   downloadText(
-    buildExport(settings, portfolio),
+    buildExport(settings, portfolio, operations),
     `investcalc-backup-${timestamp()}.json`,
     'application/json'
   );
@@ -63,6 +71,50 @@ export function downloadCsv(settings: Settings, portfolio: Portfolio): void {
     `investcalc-plan-${timestamp().slice(0, 6)}.csv`,
     'text/csv;charset=utf-8'
   );
+}
+
+const operationLabels: Record<Operation['type'], string> = {
+  salary: 'Зарплата',
+  advance: 'Аванс',
+  vacation: 'Отпускные',
+  bonus: 'Премия',
+  correction: 'Корректировка',
+  start: 'Стартовый капитал'
+};
+
+export function buildHistoryCsv(operations: Operation[]): string {
+  const header =
+    'Дата;Тип;Комментарий;Сумма;Подушка;Цель;Капитал;Подушка после;Цель после;Капитал после';
+  const rows = operations.map((op) => {
+    return [
+      csvDate(op.at),
+      operationLabels[op.type],
+      op.note,
+      csvMoney(op.amount.toNumber()),
+      csvMoney(op.split.cushion.toNumber()),
+      csvMoney(op.split.goal.toNumber()),
+      csvMoney(op.split.capital.toNumber()),
+      csvMoney(op.after.cushion.toNumber()),
+      csvMoney(op.after.goal.toNumber()),
+      csvMoney(op.after.capital.toNumber())
+    ].join(';');
+  });
+  return `\uFEFF${header}\r\n${rows.join('\r\n')}`;
+}
+
+export function downloadHistoryCsv(operations: Operation[]): void {
+  downloadText(
+    buildHistoryCsv(operations),
+    `investcalc-history-${timestamp()}.csv`,
+    'text/csv;charset=utf-8'
+  );
+}
+
+function csvDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export async function importJsonFile(file: File) {

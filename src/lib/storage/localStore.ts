@@ -1,12 +1,12 @@
 import { emptyPortfolio } from '../core/allocation';
 import { defaultSettings } from '../core/settings';
-import type { Portfolio, Settings } from '../core/models';
+import type { Operation, Portfolio, Settings } from '../core/models';
 import { fromJson, toJson } from './serialization';
-import { STORAGE_KEYS, type Snapshot } from './schema';
+import { STORAGE_KEYS, type Snapshot, type UiState } from './schema';
 
 export function defaultSnapshot(): Snapshot {
   const settings = defaultSettings();
-  return { settings, portfolio: emptyPortfolio() };
+  return { settings, portfolio: emptyPortfolio(), operations: [] };
 }
 
 export function loadSnapshot(): Snapshot {
@@ -26,10 +26,19 @@ export function loadSnapshot(): Snapshot {
   }
 }
 
-export function saveSnapshot(settings: Settings, portfolio: Portfolio): void {
+export function saveSnapshot(
+  settings: Settings,
+  portfolio: Portfolio,
+  operations: Operation[] = [],
+  ui?: UiState
+): void {
   if (typeof localStorage === 'undefined') return;
   try {
-    localStorage.setItem(STORAGE_KEYS.current, JSON.stringify(toJson(settings, portfolio)));
+    const data = toJson(settings, portfolio, operations);
+    localStorage.setItem(
+      STORAGE_KEYS.current,
+      JSON.stringify(ui ? { ...data, ui } : data)
+    );
   } catch (error) {
     console.error('Не удалось сохранить настройки', error);
   }

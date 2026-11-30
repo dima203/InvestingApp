@@ -66,6 +66,19 @@ export interface Split {
   capital: Decimal;
 }
 
+export type OperationType = 'salary' | 'advance' | 'vacation' | 'bonus' | 'correction' | 'start';
+
+export interface Operation {
+  id: string;
+  at: string;
+  type: OperationType;
+  note: string;
+  amount: Decimal;
+  split: Split;
+  before: Portfolio;
+  after: Portfolio;
+}
+
 export interface PaydayResult {
   base: Decimal;
   life: Decimal;
