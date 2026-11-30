@@ -11,6 +11,8 @@ export interface Settings {
   dnpsEmployee: Decimal;
   dnpsTotal: Decimal;
   advance: Decimal;
+  salaryDay: number;
+  advanceDay: number;
   savingsRate: Decimal;
 
   refinanceRate: Decimal;

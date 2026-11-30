@@ -26,11 +26,15 @@ function salaryOperation(): Operation {
 describe('сериализация', () => {
   it('делает round-trip настроек', () => {
     const settings = defaultSettings();
+    settings.salaryDay = 5;
+    settings.advanceDay = 20;
     const portfolio = initialPortfolio(settings);
     const restored = fromJson(JSON.parse(JSON.stringify(toJson(settings, portfolio))));
     expect(money(restored.settings.monthlyCard)).toBe('1667.80');
     expect(money(restored.settings.dnpsEmployee)).toBe('52.20');
     expect(money(restored.settings.dnpsTotal)).toBe('113.16');
+    expect(restored.settings.salaryDay).toBe(5);
+    expect(restored.settings.advanceDay).toBe(20);
     expect(restored.settings.goalName).toBe('Покупка ПК');
     expect(money(restored.portfolio.cushion)).toBe('2000.00');
   });

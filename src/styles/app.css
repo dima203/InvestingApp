@@ -821,3 +821,32 @@ button.onboard-banner .i {
   .history-row .row-main span { font-size: 10px; }
   .history-amount { font-size: 12.5px; }
 }
+
+.reminder {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  margin-bottom: 8px;
+}
+.reminder .row-ico { width: 30px; height: 30px; }
+.reminder-main { flex: 1; min-width: 0; }
+.reminder-main b { display: block; font-size: 11px; }
+.reminder-main span { display: block; font-size: 9.5px; color: var(--faint); margin-top: 1px; line-height: 1.35; }
+.reminder .link { flex: none; }
+.reminder.payday {
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  border-color: color-mix(in srgb, var(--primary) 26%, var(--border));
+}
+.reminder.payday .row-ico {
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  color: var(--primary);
+}
+
+@media (min-width: 900px) {
+  .reminder-main b { font-size: 12.5px; }
+  .reminder-main span { font-size: 10px; }
+}

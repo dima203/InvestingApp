@@ -1,11 +1,12 @@
 ﻿<script lang="ts">
-  import { app, applyBonus, applyInitialCapital, applyPayday, applyVacation, inputKey, notify, openSheet, setMoney, setPayoutType } from '../../state.svelte';
+  import { app, applyBonus, applyInitialCapital, applyPayday, applyVacation, inputKey, notify, openSheet, resetPayoutInput, setMoney, setPayoutType, snoozeBackup, snoozeLadder, startNextMonth } from '../../state.svelte';
   import { calculatePayday } from '../../core/payday';
   import { bonusSave, splitVacation } from '../../core/vacation';
   import { allocateExtra } from '../../core/allocation';
   import { base } from '../../core/budget';
   import { Decimal, ZERO, formatBYN, formatPercent, parseMoney } from '../../core/money';
-  import { todayLabel } from '../../core/date';
+  import { capitalWindowEnd, daysSince, isBackupDue, isLadderDue, ladderDaysLeft } from '../../core/reminders';
+  import { formatShortDate, todayLabel } from '../../core/date';
   import { copyText } from '../clipboard';
   import FieldInput from '../FieldInput.svelte';
   import Icon from '../Icon.svelte';
@@ -61,6 +62,33 @@
   const startSavings = $derived(Decimal.max(startTotal.minus(startLiving), 0));
   const deficit = $derived(result.expected.minus(salaryIn).gt(1));
 
+  const paydayToday = new Date().getDate() === app.settings.salaryDay;
+  const backupDue = $derived(
+    isBackupDue({
+      lastBackupAt: app.meta.lastBackupAt,
+      snoozedUntil: app.meta.backupSnoozedUntil,
+      operations: app.operations.length,
+      onboarding: app.onboarding
+    })
+  );
+  const backupAge = $derived(daysSince(app.meta.lastBackupAt));
+  const ladderDue = $derived(
+    isLadderDue({
+      openedAt: app.meta.capitalOpenedAt,
+      hasCapital: app.portfolio.capital.gt(0),
+      snoozedUntil: app.meta.ladderSnoozedUntil
+    })
+  );
+  const ladderLeft = $derived(ladderDaysLeft(app.meta.capitalOpenedAt));
+  const ladderEnd = $derived(capitalWindowEnd(app.meta.capitalOpenedAt));
+  const ladderText = $derived(
+    ladderLeft === null || !ladderEnd
+      ? ''
+      : ladderLeft > 0
+        ? `Осталось ${ladderLeft} дн. · до ${formatShortDate(ladderEnd)}`
+        : `Окно закрыто ${formatShortDate(ladderEnd)} · откройте следующий вклад`
+  );
+
   function distributeStart() {
     if (startTotal.lte(0)) {
       notify('Введите сумму больше 0');
@@ -107,11 +135,45 @@
   <span>{formatBYN(result.life)} на жизнь</span>
 </div>
 
+{#if paydayToday}
+  <div class="reminder payday">
+    <span class="row-ico"><Icon name="wallet" size={16} /></span>
+    <div class="reminder-main">
+      <b>Сегодня день зарплаты</b>
+      <span>Введите фактическую сумму и нажмите «Готово».</span>
+    </div>
+  </div>
+{/if}
+
 {#if app.onboarding}
   <button class="onboard-banner" onclick={() => openSheet('onboarding')}>
     <div><b>Настроим за 3 шага</b><span>доход → цель → подушка</span></div>
     <Icon name="chev" size={14} />
   </button>
+{/if}
+
+{#if backupDue}
+  <div class="reminder">
+    <span class="row-ico"><Icon name="download" size={16} /></span>
+    <div class="reminder-main">
+      <b>Резервная копия</b>
+      <span>{backupAge === null ? 'Ещё ни разу не делали' : `Последняя ${backupAge} дн. назад`}</span>
+    </div>
+    <button class="link" onclick={() => openSheet('data')}>Экспорт</button>
+    <button class="link" onclick={snoozeBackup}>Позже</button>
+  </div>
+{/if}
+
+{#if ladderDue}
+  <div class="reminder">
+    <span class="row-ico"><Icon name="coins" size={16} /></span>
+    <div class="reminder-main">
+      <b>Окно пополнения капитала</b>
+      <span>{ladderText}</span>
+    </div>
+    <button class="link" onclick={() => openSheet('capital')}>Лесенка</button>
+    <button class="link" onclick={snoozeLadder}>Позже</button>
+  </div>
 {/if}
 
 {#if emptyPortfolio}
@@ -257,7 +319,7 @@
 
     {#if app.payout === 'salary'}
       <div class="result">
-        <div class="result-top"><span>Перевести в копилку</span><span class="pill light">авто</span></div>
+        <div class="result-top"><span>Перевести в копилку</span><span class="pill light">{applied ? 'записано' : 'авто'}</span></div>
         <div class="result-big">{formatBYN(result.totalTransfer, false)}<small>Br</small></div>
         <div class="split">
           <div><span class="sdot" style="background:#7dd3c7"></span>Подушка<b>{formatBYN(result.split.cushion, false)}</b></div>
@@ -275,7 +337,11 @@
           </div>
         {/if}
         <div class="result-actions">
-          <button class="btn primary" onclick={applyPayday} disabled={applied}>{applied ? 'Записано' : 'Готово'}</button>
+          {#if applied}
+            <button class="btn primary" onclick={startNextMonth}>Новый месяц</button>
+          {:else}
+            <button class="btn primary" onclick={applyPayday}>Готово</button>
+          {/if}
           <button class="btn icon" onclick={copyChecklist} aria-label="Скопировать чек-лист">
             <Icon name="copy" />
           </button>
@@ -315,7 +381,11 @@
         <div class="keep"><span>Всего отпускных</span><b>{formatBYN(vacation.amount)}</b></div>
         <div class="adv-note">17,5% берём только с части текущего месяца. Замороженное не трогаем до зарплаты.</div>
         <div class="result-actions">
-          <button class="btn primary" onclick={applyVacation} disabled={applied}>{applied ? 'Записано' : 'Готово'}</button>
+          {#if applied}
+            <button class="btn primary" onclick={resetPayoutInput}>Ещё операция</button>
+          {:else}
+            <button class="btn primary" onclick={applyVacation}>Готово</button>
+          {/if}
         </div>
       </div>
     {:else}
@@ -328,7 +398,11 @@
         <div class="keep"><span>Всего премии</span><b>{formatBYN(parseMoney(app.inputs.bonusAmount))}</b></div>
         <div class="adv-note">Накопительная часть идёт в цель, после её закрытия — в капитал.</div>
         <div class="result-actions">
-          <button class="btn primary" onclick={applyBonus} disabled={applied}>{applied ? 'Записано' : 'Готово'}</button>
+          {#if applied}
+            <button class="btn primary" onclick={resetPayoutInput}>Ещё операция</button>
+          {:else}
+            <button class="btn primary" onclick={applyBonus}>Готово</button>
+          {/if}
         </div>
       </div>
     {/if}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, closeSheet, importData, notify } from '../../state.svelte';
+  import { app, closeSheet, importData, markBackup, notify } from '../../state.svelte';
   import { buildExport, downloadCsv, downloadHistoryCsv, downloadJson, importJsonFile } from '../../storage/fileIo';
   import { copyText } from '../clipboard';
   import Icon from '../Icon.svelte';
@@ -9,6 +9,7 @@
 
   function exportJson() {
     downloadJson(app.settings, app.portfolio, app.operations);
+    markBackup();
     notify('Резервная копия скачана');
   }
 
@@ -37,8 +38,12 @@
   }
 
   async function copyBackup() {
-    if (await copyText(buildExport(app.settings, app.portfolio, app.operations))) notify('JSON скопирован');
-    else notify('Не удалось скопировать');
+    if (await copyText(buildExport(app.settings, app.portfolio, app.operations))) {
+      markBackup();
+      notify('JSON скопирован');
+    } else {
+      notify('Не удалось скопировать');
+    }
   }
 </script>
 

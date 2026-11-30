@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, closeSheet, setExcessMode, setMoney } from '../../state.svelte';
+  import { app, closeSheet, setAdvanceDay, setExcessMode, setMoney, setSalaryDay } from '../../state.svelte';
   import { base, lifeBudget, mainPayment, monthlyTransfer, savingsPlan } from '../../core/budget';
   import { formatBYN } from '../../core/money';
   import FieldInput from '../FieldInput.svelte';
@@ -28,7 +28,15 @@
     <FieldInput value={app.settings.dnpsEmployee} onchange={(value) => setMoney('dnpsEmployee', value)} ariaLabel="ДНПС удержано" />
   </label>
   <label class="sfield">
-    <span>Аванс 15-го</span>
+    <span>День зарплаты</span>
+    <span class="amount num"><input type="number" min="1" max="28" value={app.settings.salaryDay} onchange={(event) => setSalaryDay(Number(event.currentTarget.value))} aria-label="День зарплаты" /><span>число</span></span>
+  </label>
+  <label class="sfield">
+    <span>День аванса</span>
+    <span class="amount num"><input type="number" min="1" max="28" value={app.settings.advanceDay} onchange={(event) => setAdvanceDay(Number(event.currentTarget.value))} aria-label="День аванса" /><span>число</span></span>
+  </label>
+  <label class="sfield">
+    <span>Аванс {app.settings.advanceDay}-го</span>
     <FieldInput value={app.settings.advance} onchange={(value) => setMoney('advance', value)} ariaLabel="Аванс" />
   </label>
 

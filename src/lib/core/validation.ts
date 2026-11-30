@@ -25,6 +25,15 @@ export function validateSettings(settings: Settings): string[] {
   if (settings.monthlyCard.lte(0)) {
     errors.push('Сумма на карте должна быть больше 0');
   }
+  if (settings.salaryDay < 1 || settings.salaryDay > 28) {
+    errors.push('День зарплаты: 1–28');
+  }
+  if (settings.advanceDay < 1 || settings.advanceDay > 28) {
+    errors.push('День аванса: 1–28');
+  }
+  if (settings.salaryDay >= settings.advanceDay) {
+    errors.push('День зарплаты должен быть раньше дня аванса');
+  }
 
   const rates: Array<[string, Decimal, number, number]> = [
     ['Норма сбережений', settings.savingsRate, 0, 1],

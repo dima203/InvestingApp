@@ -55,7 +55,9 @@ export function settingsToJson(settings: Settings) {
     income: {
       monthly_card: settings.monthlyCard.toFixed(2),
       dnps_employee: settings.dnpsEmployee.toFixed(2),
-      advance: settings.advance.toFixed(2)
+      advance: settings.advance.toFixed(2),
+      salary_day: settings.salaryDay,
+      advance_day: settings.advanceDay
     },
     dnps: {
       total_monthly: settings.dnpsTotal.toFixed(2),
@@ -225,6 +227,8 @@ export function fromJson(input: unknown): Snapshot {
       monthlyCard: D(money(income.monthly_card, defaults.monthlyCard.toString())),
       dnpsEmployee: D(money(income.dnps_employee, defaults.dnpsEmployee.toString())),
       advance: D(money(income.advance, defaults.advance.toString())),
+      salaryDay: number(income.salary_day, defaults.salaryDay),
+      advanceDay: number(income.advance_day, defaults.advanceDay),
       dnpsTotal: D(money(dnps.total_monthly, defaults.dnpsTotal.toString())),
       refinanceRate: D(money(dnps.refinance_rate, defaults.refinanceRate.toString())),
       yearsToPension: number(dnps.years_to_pension, defaults.yearsToPension),
@@ -287,6 +291,8 @@ function migrateV1(data: Json): Snapshot {
     dnpsEmployee: enabled ? dnpsNet : ZERO,
     dnpsTotal,
     advance: D(money(income.advance, defaults.advance.toString())),
+    salaryDay: number(income.salary_day, defaults.salaryDay),
+    advanceDay: number(income.advance_day, defaults.advanceDay),
     savingsRate: D(money(income.savings_rate, defaults.savingsRate.toString())),
     refinanceRate: D(money(dnps.refinance_rate, defaults.refinanceRate.toString())),
     yearsToPension: number(dnps.years_to_pension, defaults.yearsToPension),

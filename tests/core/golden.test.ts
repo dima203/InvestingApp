@@ -179,4 +179,11 @@ describe('валидация', () => {
     s.advance = D(5000);
     expect(validateSettings(s)).toContain('Аванс не может быть больше суммы на карте');
   });
+
+  it('ловит день зарплаты позже аванса', () => {
+    const s = defaultSettings();
+    s.salaryDay = 20;
+    s.advanceDay = 15;
+    expect(validateSettings(s)).toContain('День зарплаты должен быть раньше дня аванса');
+  });
 });

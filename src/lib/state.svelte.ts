@@ -17,6 +17,8 @@ import { calculatePayday } from './core/payday';
 import { bonusSave, splitVacation } from './core/vacation';
 import { clearSnapshot, defaultSnapshot, loadSnapshot, saveSnapshot } from './storage/localStore';
 import { MAX_OPERATIONS, type Snapshot, type UiState } from './storage/schema';
+import { loadMeta, saveMeta, type AppMeta } from './storage/metaStore';
+import { BACKUP_SNOOZE_DAYS, LADDER_SNOOZE_DAYS, snoozeUntil } from './core/reminders';
 
 export type Screen = 'today' | 'goals' | 'more';
 export type SheetName =
@@ -63,6 +65,7 @@ export const app = $state({
   settings: snapshot.settings,
   portfolio: snapshot.portfolio,
   operations: snapshot.operations,
+  meta: loadMeta() as AppMeta,
   payout: savedUi?.payout ?? ('salary' as PayoutType),
   mixed: savedUi?.mixed ?? false,
   appliedKey: savedUi?.appliedKey ?? '',
@@ -140,7 +143,60 @@ export function recordOperation(input: {
     ...input
   };
   app.operations = [operation, ...app.operations].slice(0, MAX_OPERATIONS);
+  syncCapitalOpened();
   scheduleSave();
+}
+
+/** Фиксирует открытие окна долгосрочного капитала по первому пополнению. */
+export function syncCapitalOpened(): void {
+  const hasCapital = app.portfolio.capital.gt(0);
+  if (hasCapital && !app.meta.capitalOpenedAt) {
+    app.meta.capitalOpenedAt = new Date().toISOString();
+    app.meta.ladderSnoozedUntil = undefined;
+    saveMeta(app.meta);
+  } else if (!hasCapital && app.meta.capitalOpenedAt) {
+    app.meta.capitalOpenedAt = undefined;
+    app.meta.ladderSnoozedUntil = undefined;
+    saveMeta(app.meta);
+  }
+}
+
+export function markBackup(): void {
+  app.meta.lastBackupAt = new Date().toISOString();
+  app.meta.backupSnoozedUntil = undefined;
+  saveMeta(app.meta);
+}
+
+export function snoozeBackup(): void {
+  app.meta.backupSnoozedUntil = snoozeUntil(BACKUP_SNOOZE_DAYS);
+  saveMeta(app.meta);
+  notify('Напомним о резервной копии через неделю');
+}
+
+export function snoozeLadder(): void {
+  app.meta.ladderSnoozedUntil = snoozeUntil(LADDER_SNOOZE_DAYS);
+  saveMeta(app.meta);
+  notify('Напомним про окно вклада через месяц');
+}
+
+export function startNextMonth(): void {
+  app.payout = 'salary';
+  app.mixed = false;
+  app.inputs.cardBefore = '0,00';
+  app.inputs.vacationAmount = '0,00';
+  app.inputs.bonusAmount = '0,00';
+  app.appliedKey = '';
+  refreshReceived();
+  scheduleSave();
+  notify('Новый месяц: поля готовы');
+}
+
+export function resetPayoutInput(): void {
+  if (app.payout === 'vacation') app.inputs.vacationAmount = '0,00';
+  if (app.payout === 'bonus') app.inputs.bonusAmount = '0,00';
+  app.appliedKey = '';
+  scheduleSave();
+  notify('Можно ввести следующую сумму');
 }
 
 export function undoLastOperation(): void {
@@ -149,6 +205,7 @@ export function undoLastOperation(): void {
   app.portfolio = clonePortfolio(last.before);
   app.operations = app.operations.slice(1);
   if (last.type !== 'correction') app.appliedKey = '';
+  syncCapitalOpened();
   scheduleSave();
   notify(`Отменено: ${last.note || 'операция'}`);
 }
@@ -235,6 +292,22 @@ export function setPayout(years: PayoutYears): void {
 
 export function setCushionMonths(months: CushionMonths): void {
   app.settings.cushionMonths = months;
+}
+
+function clampDay(value: number, fallback: number): number {
+  const rounded = Math.round(value);
+  if (!Number.isFinite(rounded)) return fallback;
+  return Math.max(1, Math.min(28, rounded));
+}
+
+export function setSalaryDay(value: number): void {
+  app.settings.salaryDay = clampDay(value, 1);
+  scheduleSave();
+}
+
+export function setAdvanceDay(value: number): void {
+  app.settings.advanceDay = clampDay(value, 15);
+  scheduleSave();
 }
 
 export function setHorizon(years: number): void {
@@ -382,6 +455,7 @@ export function importData(next: Snapshot): void {
   app.portfolio = next.portfolio;
   app.operations = next.operations ?? [];
   app.appliedKey = '';
+  syncCapitalOpened();
   refreshReceived();
   closeSheet();
   notify('Импортировано: настройки применены');
@@ -392,6 +466,8 @@ export function resetAll(): void {
   app.settings = next.settings;
   app.portfolio = next.portfolio;
   app.operations = next.operations;
+  app.meta = {};
+  saveMeta(app.meta);
   app.payout = 'salary';
   app.mixed = false;
   app.appliedKey = '';

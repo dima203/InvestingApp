@@ -7,6 +7,8 @@ export function defaultSettings(): Settings {
     dnpsEmployee: D('52.20'),
     dnpsTotal: D('113.16'),
     advance: D('800.00'),
+    salaryDay: 1,
+    advanceDay: 15,
     savingsRate: D('0.20'),
 
     refinanceRate: D('0.0925'),
