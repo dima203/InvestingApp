@@ -1,5 +1,5 @@
-import { D, ZERO, formatBYN, formatMoneyInput, parseMoney, parsePercent, type Decimal } from './core/money';
-import type {
+import { flushSync } from 'svelte';
+import { D, ZERO, formatBYN, formatMoneyInput, parseMoney, parsePercent, type Decimal } from './core/money';import type {
   CushionMonths,
   ExcessMode,
   Operation,
@@ -490,9 +490,46 @@ export function closeSheet(): void {
   app.sheet = null;
 }
 
-export function toggleTheme(): void {
-  app.theme = app.theme === 'light' ? 'dark' : 'light';
-  if (typeof localStorage !== 'undefined') localStorage.setItem('m20-theme', app.theme);
+export function toggleTheme(event?: MouseEvent): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (root.classList.contains('theme-changing')) return;
+
+  const next = app.theme === 'light' ? 'dark' : 'light';
+  const apply = () => {
+    app.theme = next;
+    root.dataset.theme = next;
+    if (typeof localStorage !== 'undefined') localStorage.setItem('m20-theme', next);
+    flushSync();
+  };
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const doc = document as Document & {
+    startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+  };
+
+  if (!doc.startViewTransition || reduce) {
+    apply();
+    return;
+  }
+
+  const x = event?.clientX ?? window.innerWidth - 42;
+  const y = event?.clientY ?? 42;
+  const radius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+  root.style.setProperty('--theme-x', `${x}px`);
+  root.style.setProperty('--theme-y', `${y}px`);
+  root.style.setProperty('--theme-r', `${radius}px`);
+  root.classList.add('theme-changing');
+
+  const transition = doc.startViewTransition(() => {
+    apply();
+  });
+  transition.finished.finally(() => {
+    root.classList.remove('theme-changing');
+  });
 }
 
 export function applyPayday(): void {

@@ -96,6 +96,18 @@ test('напоминание о резервной копии скрываетс
   await expect(reminder).toHaveCount(0);
 });
 
+test('тема переключается с плавным переходом', async ({ page }) => {
+  const toggle = page.locator('.appbar-actions .iconbtn').first();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).not.toHaveClass(/theme-changing/);
+
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
 test('профили: копия, переключение, переименование и удаление', async ({ page }) => {
   page.on('dialog', (dialog) => dialog.accept());
 

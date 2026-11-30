@@ -123,7 +123,7 @@
           <h1>{meta.title}</h1>
         </div>
         <div class="appbar-actions">
-          <button class="iconbtn" onclick={toggleTheme} aria-label="Сменить тему">
+          <button class="iconbtn" onclick={(event) => toggleTheme(event)} aria-label="Сменить тему">
             <Icon name={app.theme === 'light' ? 'moon' : 'sun'} />
           </button>
           <button class="iconbtn" onclick={() => openSheet('help')} aria-label="Помощь">

@@ -1215,3 +1215,35 @@ button.onboard-banner .i {
     display: none;
   }
 }
+
+/* ---------- theme reveal ---------- */
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+html.theme-changing::view-transition-new(root) {
+  animation: themeReveal 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes themeReveal {
+  from {
+    clip-path: circle(0px at var(--theme-x, 100%) var(--theme-y, 0%));
+  }
+  to {
+    clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 100%) var(--theme-y, 0%));
+  }
+}
