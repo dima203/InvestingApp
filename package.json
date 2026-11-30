@@ -1,0 +1,28 @@
+{
+  "name": "investingapp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Калькулятор личных накоплений, ДНПС и финансовой цели (РБ)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0",
+    "svelte": "^5.59.2"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@types/node": "^24.10.0",
+    "svelte-check": "^4.7.8",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

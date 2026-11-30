@@ -1,0 +1,375 @@
+﻿<script lang="ts">
+  import { app, applyBonus, applyInitialCapital, applyPayday, applyVacation, inputKey, notify, openSheet, setMoney, setPayoutType } from '../../state.svelte';
+  import { calculatePayday } from '../../core/payday';
+  import { bonusSave, splitVacation } from '../../core/vacation';
+  import { allocateExtra } from '../../core/allocation';
+  import { base } from '../../core/budget';
+  import { Decimal, ZERO, formatBYN, formatPercent, parseMoney } from '../../core/money';
+  import { todayLabel } from '../../core/date';
+  import { copyText } from '../clipboard';
+  import FieldInput from '../FieldInput.svelte';
+  import Icon from '../Icon.svelte';
+
+  let startTotal = $state(app.settings.startCapital);
+  let startLiving = $state(app.settings.advance);
+
+  const result = $derived(
+    calculatePayday(app.settings, app.portfolio, {
+      cardBefore: parseMoney(app.inputs.cardBefore),
+      received: parseMoney(app.inputs.received),
+      vacation: app.mixed
+        ? {
+            amount: parseMoney(app.inputs.vacationAmount),
+            days: app.inputs.vacationDays,
+            nextDays: app.inputs.vacationNextDays
+          }
+        : undefined
+    })
+  );
+
+  const vacation = $derived(
+    splitVacation({
+      amount: parseMoney(app.inputs.vacationAmount),
+      days: app.inputs.vacationDays,
+      nextDays: app.inputs.vacationNextDays
+    })
+  );
+
+  const bonus = $derived(bonusSave(parseMoney(app.inputs.bonusAmount), app.inputs.bonusShare));
+  const bonusSpend = $derived(parseMoney(app.inputs.bonusAmount).minus(bonus));
+
+  const cardNow = $derived(parseMoney(app.inputs.cardBefore));
+  const salaryIn = $derived(parseMoney(app.inputs.received));
+  const incoming = $derived(salaryIn.plus(app.mixed ? vacation.amount : 0));
+
+  const applied = $derived(app.appliedKey !== '' && app.appliedKey === inputKey());
+
+  const previewSplit = $derived(
+    applied
+      ? { cushion: ZERO, goal: ZERO, capital: ZERO }
+      : app.payout === 'vacation'
+        ? allocateExtra(app.settings, app.portfolio, vacation.save)
+        : app.payout === 'bonus'
+          ? allocateExtra(app.settings, app.portfolio, bonus)
+          : result.split
+  );
+
+  const emptyPortfolio = $derived(
+    app.portfolio.cushion.eq(0) && app.portfolio.goal.eq(0) && app.portfolio.capital.eq(0)
+  );
+
+  const startSavings = $derived(Decimal.max(startTotal.minus(startLiving), 0));
+  const deficit = $derived(result.expected.minus(salaryIn).gt(1));
+
+  function distributeStart() {
+    if (startTotal.lte(0)) {
+      notify('Введите сумму больше 0');
+      return;
+    }
+    if (startLiving.gt(startTotal)) {
+      notify('На жизнь нельзя оставить больше, чем есть на руках');
+      return;
+    }
+    if (startSavings.lte(0)) {
+      notify('Вся сумма остаётся на карте — распределять нечего');
+      return;
+    }
+    app.settings.startCapital = startSavings;
+    applyInitialCapital(startSavings);
+  }
+
+  async function copyChecklist() {
+    const lines = [
+      'День зарплаты',
+      `1. ДНПС: ${formatBYN(app.settings.dnpsEmployee)} (удержано)`,
+      `2. Подушка: ${formatBYN(result.split.cushion)}`,
+      `3. Цель «${app.settings.goalName}»: ${formatBYN(result.split.goal)}`
+    ];
+    if (result.vacation) {
+      lines.push(
+        `Отпускные: ${formatBYN(result.vacation.amount)} · заморозить ${formatBYN(result.vacation.frozen)} · в копилку ${formatBYN(result.vacation.save)}`
+      );
+    }
+    if (result.split.capital.gt('0.005')) {
+      lines.push(`4. Капитал: ${formatBYN(result.split.capital)}`);
+    }
+    lines.push(
+      `Оставить на карте до аванса: ${formatBYN(result.cardLeft)}`,
+      `Итого перевод: ${formatBYN(result.totalTransfer)} · бюджет ${formatBYN(result.budget)}`
+    );
+    if (await copyText(lines.join('\n'))) notify('Чек-лист скопирован');
+    else notify('Не удалось скопировать');
+  }
+</script>
+
+<div class="day-line">
+  <span>{todayLabel()}</span>
+  <span>{formatBYN(result.life)} на жизнь</span>
+</div>
+
+{#if app.onboarding}
+  <button class="onboard-banner" onclick={() => openSheet('onboarding')}>
+    <div><b>Настроим за 3 шага</b><span>доход → цель → подушка</span></div>
+    <Icon name="chev" size={14} />
+  </button>
+{/if}
+
+{#if emptyPortfolio}
+  <div class="card start-card">
+    <div class="row-head">
+      <div class="row-ico"><Icon name="coins" /></div>
+      <div><b>С чего начинаете?</b><span>{app.settings.mode === 3 ? 'Разница уйдёт в цель' : 'Разница уйдёт в подушку'}</span></div>
+    </div>
+    <div class="start-fields">
+      <label class="sfield">
+        <span>Сумма на руках</span>
+        <FieldInput value={startTotal} onchange={(value) => (startTotal = parseMoney(value))} ariaLabel="Сумма на руках" />
+      </label>
+      <label class="sfield">
+        <span>Оставить на жизнь</span>
+        <FieldInput value={startLiving} onchange={(value) => (startLiving = parseMoney(value))} ariaLabel="Оставить на жизнь" />
+      </label>
+    </div>
+    <div class="srow"><span>В корзины</span><b>{formatBYN(startSavings)}</b></div>
+    <button class="btn primary" style="width:100%;margin-top:10px" onclick={distributeStart}>Распределить</button>
+    <p class="sheet-note">Оставленное на жизнь остаётся на карте. В корзины уйдёт только разница.</p>
+  </div>
+{/if}
+
+<div class="page-grid today-grid">
+  <div class="page-primary">
+    <div class="chips">
+      <button class="chip" onclick={() => openSheet('income')}>
+        <span class="chip-txt"><span>Зарплата</span><b>{formatBYN(app.settings.monthlyCard, false)}</b></span>
+        <Icon name="chev" size={12} />
+      </button>
+      <button class="chip" onclick={() => openSheet('goal')}>
+        <span class="chip-txt"><span>Цель</span><b>{formatBYN(app.settings.goal, false)}</b></span>
+        <Icon name="chev" size={12} />
+      </button>
+      <button class="chip" onclick={() => openSheet('mode')}>
+        <span class="chip-txt"><span>Режим</span><b>{app.settings.mode === 1 ? 'Баланс' : app.settings.mode === 2 ? 'Цель' : 'Буст'}</b></span>
+        <Icon name="chev" size={12} />
+      </button>
+    </div>
+
+    <div class="payout-switch segmented">
+      <button class:active={app.payout === 'salary'} onclick={() => setPayoutType('salary')}>Зарплата</button>
+      <button class:active={app.payout === 'advance'} onclick={() => setPayoutType('advance')}>Аванс</button>
+      <button class:active={app.payout === 'vacation'} onclick={() => setPayoutType('vacation')}>Отпускные</button>
+      <button class:active={app.payout === 'bonus'} onclick={() => setPayoutType('bonus')}>Премия</button>
+    </div>
+
+    <div class="card inputs">
+      {#if app.payout === 'salary'}
+        <div class="field">
+          <div><div class="flabel">Остаток на карте</div><div class="fhint">перед зарплатой</div></div>
+          <FieldInput
+            value={cardNow}
+            onchange={(value) => (app.inputs.cardBefore = value)}
+            ariaLabel="Остаток на карте"
+          />
+        </div>
+        <div class="field">
+          <div>
+            <div class="flabel">{app.mixed ? 'Зарплата на карту' : 'Пришло на карту'}</div>
+            <div class="fhint">{app.mixed ? 'без отпускных' : 'остаток после аванса'}</div>
+          </div>
+          <FieldInput
+            value={salaryIn}
+            onchange={(value) => (app.inputs.received = value)}
+            ariaLabel="Пришло на карту"
+          />
+        </div>
+        <label class="mix-row">
+          <span>Пришли вместе с отпускными</span>
+          <span class="switch"><input type="checkbox" bind:checked={app.mixed} /><i></i></span>
+        </label>
+        {#if app.mixed}
+          <div class="field">
+            <div><div class="flabel">Отпускные</div><div class="fhint">сверху к зарплате</div></div>
+            <FieldInput
+              value={parseMoney(app.inputs.vacationAmount)}
+              onchange={(value) => (app.inputs.vacationAmount = value)}
+              ariaLabel="Сумма отпускных"
+            />
+          </div>
+          <div class="field">
+            <div><div class="flabel">Дней отпуска</div><div class="fhint">всего по выплате</div></div>
+            <span class="amount num"><input type="number" min="1" max="365" bind:value={app.inputs.vacationDays} aria-label="Всего дней" /><span>дн.</span></span>
+          </div>
+          <div class="field">
+            <div><div class="flabel">Из них в следующем месяце</div><div class="fhint">замораживаем эту часть</div></div>
+            <span class="amount num"><input type="number" min="0" max="365" bind:value={app.inputs.vacationNextDays} aria-label="Дней в следующем месяце" /><span>дн.</span></span>
+          </div>
+          <div class="total-line"><span>Всего придёт</span><b>{formatBYN(incoming)}</b></div>
+        {/if}
+      {:else if app.payout === 'advance'}
+        <div class="field">
+          <div><div class="flabel">Остаток на карте</div><div class="fhint">сейчас</div></div>
+          <FieldInput
+            value={cardNow}
+            onchange={(value) => (app.inputs.cardBefore = value)}
+            ariaLabel="Остаток на карте"
+          />
+        </div>
+        <div class="field">
+          <div><div class="flabel">Аванс</div><div class="fhint">сумма из настроек</div></div>
+          <FieldInput
+            value={app.settings.advance}
+            onchange={(value) => setMoney('advance', value)}
+            ariaLabel="Сумма аванса"
+          />
+        </div>
+      {:else if app.payout === 'vacation'}
+        <div class="field">
+          <div><div class="flabel">Сумма отпускных</div><div class="fhint">вся выплата</div></div>
+          <FieldInput
+            value={parseMoney(app.inputs.vacationAmount)}
+            onchange={(value) => (app.inputs.vacationAmount = value)}
+            ariaLabel="Сумма отпускных"
+          />
+        </div>
+        <div class="field">
+          <div><div class="flabel">Дней отпуска</div><div class="fhint">всего по выплате</div></div>
+          <span class="amount num"><input type="number" min="1" max="365" bind:value={app.inputs.vacationDays} aria-label="Всего дней" /><span>дн.</span></span>
+        </div>
+        <div class="field">
+          <div><div class="flabel">Из них в следующем месяце</div><div class="fhint">не трогаем до зарплаты</div></div>
+          <span class="amount num"><input type="number" min="0" max="365" bind:value={app.inputs.vacationNextDays} aria-label="Дней в следующем месяце" /><span>дн.</span></span>
+        </div>
+      {:else}
+        <div class="field">
+          <div><div class="flabel">Сумма премии</div><div class="fhint">вся выплата</div></div>
+          <FieldInput
+            value={parseMoney(app.inputs.bonusAmount)}
+            onchange={(value) => (app.inputs.bonusAmount = value)}
+            ariaLabel="Сумма премии"
+          />
+        </div>
+        <div class="share-row">
+          <div class="share-head"><span>Доля в накопления</span><b>{app.inputs.bonusShare}%</b></div>
+          <input type="range" class="range" min="50" max="80" step="5" bind:value={app.inputs.bonusShare} aria-label="Доля премии" />
+          <div class="share-hint">В цель: {formatBYN(bonus)} · на расходы: {formatBYN(bonusSpend)}</div>
+        </div>
+      {/if}
+    </div>
+
+    {#if app.payout === 'salary'}
+      <div class="result">
+        <div class="result-top"><span>Перевести в копилку</span><span class="pill light">авто</span></div>
+        <div class="result-big">{formatBYN(result.totalTransfer, false)}<small>Br</small></div>
+        <div class="split">
+          <div><span class="sdot" style="background:#7dd3c7"></span>Подушка<b>{formatBYN(result.split.cushion, false)}</b></div>
+          <div><span class="sdot" style="background:#fbbf24"></span>Цель<b>{formatBYN(result.split.goal, false)}</b></div>
+          {#if result.split.capital.gt('0.005')}
+            <div><span class="sdot" style="background:#c4b5fd"></span>Капитал<b>{formatBYN(result.split.capital, false)}</b></div>
+          {/if}
+        </div>
+        <div class="keep"><span>Оставить на карте</span><b>{formatBYN(result.cardLeft)}</b></div>
+        <div class="adv-note">+ аванс {formatBYN(app.settings.advance, false)} → <b>{formatBYN(result.budget, false)}</b> на месяц</div>
+        {#if result.vacation}
+          <div class="vac-note">
+            Отпускные {formatBYN(result.vacation.amount)}: заморожено {formatBYN(result.vacation.frozen)},
+            в копилку {formatBYN(result.vacation.save)}, на расходы {formatBYN(result.vacation.spend)}.
+          </div>
+        {/if}
+        <div class="result-actions">
+          <button class="btn primary" onclick={applyPayday} disabled={applied}>{applied ? 'Записано' : 'Готово'}</button>
+          <button class="btn icon" onclick={copyChecklist} aria-label="Скопировать чек-лист">
+            <Icon name="copy" />
+          </button>
+        </div>
+      </div>
+
+      {#if result.excess.gt(1)}
+        <div class="warn">
+          <Icon name="info" size={15} />
+          <span>Пришло на {formatBYN(result.excess)} больше плана. Превышение: {app.settings.excessMode === 'save' ? 'в накопления' : app.settings.excessMode === 'split' ? '80/20' : 'на карту'}. Бюджет {formatBYN(result.budget)}.</span>
+        </div>
+      {:else if deficit}
+        <div class="warn">
+          <Icon name="info" size={15} />
+          <span>Пришло меньше плана. Бюджет {formatBYN(result.budget)} вместо {formatBYN(result.life)}.</span>
+        </div>
+      {/if}
+    {:else if app.payout === 'advance'}
+      <div class="result">
+        <div class="result-top"><span>Аванс</span><span class="pill light">не дробится</span></div>
+        <div class="result-big">{formatBYN(app.settings.advance, false)}<small>Br</small></div>
+        <div class="split">
+          <div><span class="sdot" style="background:#7dd3c7"></span>На карте сейчас<b>{formatBYN(cardNow, false)}</b></div>
+          <div><span class="sdot" style="background:#fbbf24"></span>После аванса<b>{formatBYN(cardNow.plus(app.settings.advance), false)}</b></div>
+        </div>
+        <div class="keep"><span>Перевод в день зарплаты</span><b>{formatBYN(result.transfer)}</b></div>
+        <div class="adv-note">Аванс уже входит в бюджет месяца. Отдельно его переводить не нужно.</div>
+      </div>
+    {:else if app.payout === 'vacation'}
+      <div class="result">
+        <div class="result-top"><span>В накопления с отпускных</span><span class="pill light">17,5%</span></div>
+        <div class="result-big">{formatBYN(vacation.save, false)}<small>Br</small></div>
+        <div class="split">
+          <div><span class="sdot" style="background:#7dd3c7"></span>Заморозить до зарплаты<b>{formatBYN(vacation.frozen, false)}</b></div>
+          <div><span class="sdot" style="background:#fbbf24"></span>На расходы<b>{formatBYN(vacation.spend, false)}</b></div>
+        </div>
+        <div class="keep"><span>Всего отпускных</span><b>{formatBYN(vacation.amount)}</b></div>
+        <div class="adv-note">17,5% берём только с части текущего месяца. Замороженное не трогаем до зарплаты.</div>
+        <div class="result-actions">
+          <button class="btn primary" onclick={applyVacation} disabled={applied}>{applied ? 'Записано' : 'Готово'}</button>
+        </div>
+      </div>
+    {:else}
+      <div class="result">
+        <div class="result-top"><span>В накопления с премии</span><span class="pill light">{app.inputs.bonusShare}%</span></div>
+        <div class="result-big">{formatBYN(bonus, false)}<small>Br</small></div>
+        <div class="split">
+          <div><span class="sdot" style="background:#fbbf24"></span>На расходы<b>{formatBYN(bonusSpend, false)}</b></div>
+        </div>
+        <div class="keep"><span>Всего премии</span><b>{formatBYN(parseMoney(app.inputs.bonusAmount))}</b></div>
+        <div class="adv-note">Накопительная часть идёт в цель, после её закрытия — в капитал.</div>
+        <div class="result-actions">
+          <button class="btn primary" onclick={applyBonus} disabled={applied}>{applied ? 'Записано' : 'Готово'}</button>
+        </div>
+      </div>
+    {/if}
+  </div>
+
+  <div class="page-secondary">
+    <div class="dnps-line">
+      <span class="dot"></span>
+      <span>{app.settings.dnpsEmployee.gt(0) ? `ДНПС уже удержан: ${formatBYN(app.settings.dnpsEmployee)}` : 'ДНПС не удержан'}</span>
+      <button class="link" onclick={() => openSheet('dnps')}>подробнее</button>
+    </div>
+
+    {#if app.payout === 'salary'}
+      <details class="why card">
+        <summary>Почему на карте {formatBYN(result.cardLeft, false)}, а не {formatBYN(result.life, false)}?</summary>
+        <div class="why-body">
+          <p>База до ДНПС — <b>{formatBYN(base(app.settings))}</b> ({formatBYN(app.settings.monthlyCard)} на карте + {formatBYN(app.settings.dnpsEmployee)} ДНПС).</p>
+          <p>80% на жизнь — {formatBYN(result.life)}; 20% в сбережения — {formatBYN(result.plan)}.</p>
+          <p>Долгосрочные сбережения: {formatPercent(app.settings.capitalShare)} перевода — <b>{formatBYN(result.split.capital)}</b>; остальное делится по режиму.</p>
+          <p>Перевод: {formatBYN(result.plan)} − {formatBYN(app.settings.dnpsEmployee)} = <b>{formatBYN(result.transfer)}</b>; с остатком — {formatBYN(result.salaryTransfer)}.</p>
+          {#if result.vacation}
+            <p>Отпускные {formatBYN(result.vacation.amount)}: заморожено {formatBYN(result.vacation.frozen)}, в копилку {formatBYN(result.vacation.save)}, на расходы {formatBYN(result.vacation.spend)}.</p>
+          {/if}
+          <p>На карте: {formatBYN(incoming)} − {formatBYN(result.totalTransfer)} = <b>{formatBYN(result.cardLeft)}</b>.</p>
+          <p>До аванса остаётся {formatBYN(result.cardLeft)}; 15-го придёт {formatBYN(app.settings.advance)} → всего {formatBYN(result.budget)}.</p>
+          <button class="link" onclick={() => openSheet('income')}>изменить доход</button>
+        </div>
+      </details>
+    {/if}
+
+    {#if app.payout !== 'advance'}
+      <div class="card">
+        <div class="section-title" style="margin-top:0">
+          <h2>{applied ? 'Сейчас в корзинах' : app.payout === 'salary' ? 'После перевода' : 'После начисления'}</h2><span>{applied ? 'факт' : 'прогноз'}</span>
+        </div>
+        <div class="srow"><span>Подушка</span><b>{formatBYN(app.portfolio.cushion.plus(previewSplit.cushion))}</b></div>
+        <div class="srow"><span>Цель</span><b>{formatBYN(app.portfolio.goal.plus(previewSplit.goal))}</b></div>
+        <div class="srow"><span>Капитал</span><b>{formatBYN(app.portfolio.capital.plus(previewSplit.capital))}</b></div>
+        <button class="link" style="margin-top:8px" onclick={() => openSheet('balances')}>Перевёл другую сумму? Скорректировать</button>
+      </div>
+    {/if}
+  </div>
+</div>
+

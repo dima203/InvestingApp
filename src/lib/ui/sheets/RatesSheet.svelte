@@ -1,0 +1,37 @@
+<script lang="ts">
+  import { app, closeSheet, setMoney, setRate } from '../../state.svelte';
+  import { cushionTarget } from '../../core/budget';
+  import { formatBYN, formatPercent } from '../../core/money';
+  import FieldInput from '../FieldInput.svelte';
+  import Sheet from '../Sheet.svelte';
+</script>
+
+{#snippet footer()}
+  <button class="btn primary" onclick={closeSheet}>Готово</button>
+{/snippet}
+
+<Sheet title="Ставки и правила" onclose={closeSheet} footer={footer}>
+  <p class="sheet-lead">Доходность и правила, которые редко меняются.</p>
+
+  <label class="sfield">
+    <span>Норма сбережений</span>
+    <FieldInput value={app.settings.savingsRate} percent onchange={(value) => setRate('savingsRate', value)} suffix="%" ariaLabel="Норма сбережений" />
+  </label>
+  <label class="sfield">
+    <span>Ставка подушки</span>
+    <FieldInput value={app.settings.cushionRate} percent onchange={(value) => setRate('cushionRate', value)} suffix="%" ariaLabel="Ставка подушки" />
+  </label>
+  <label class="sfield">
+    <span>Ставка капитала</span>
+    <FieldInput value={app.settings.depositRate} percent onchange={(value) => setRate('depositRate', value)} suffix="%" ariaLabel="Ставка капитала" />
+  </label>
+  <label class="sfield">
+    <span>Стартовый капитал</span>
+    <FieldInput value={app.settings.startCapital} onchange={(value) => setMoney('startCapital', value)} ariaLabel="Стартовый капитал" />
+  </label>
+
+  <div class="preview">
+    Подушка: <b>{formatBYN(cushionTarget(app.settings))}</b> · капитал {formatPercent(app.settings.depositRate)} · норма {formatPercent(app.settings.savingsRate)}
+  </div>
+  <p class="sheet-note">Доли подушки и долгосрочного капитала — {formatPercent(app.settings.cushionShare)} и {formatPercent(app.settings.capitalShare)}; меняются в листе «Режим».</p>
+</Sheet>

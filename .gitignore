@@ -239,3 +239,14 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+coverage/
+test-results/
+playwright-report/
+
+# IDE
+.idea/

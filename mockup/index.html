@@ -1,0 +1,1765 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мои 20% — v2, упрощённый макет</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #f2f5f1;
+    --surface: #ffffff;
+    --surface2: #f6f8f5;
+    --ink: #12211d;
+    --muted: #66766f;
+    --faint: #95a39d;
+    --border: #e2e8e3;
+    --primary: #0f766e;
+    --primary2: #0b5f58;
+    --soft: #ddf3ee;
+    --accent: #d97706;
+    --blue: #2563eb;
+    --violet: #7c3aed;
+    --danger: #b91c1c;
+    --shadow: 0 24px 70px rgba(18, 33, 29, .14);
+    --phone: #101917;
+  }
+  [data-theme="dark"] {
+    --bg: #0a110f;
+    --surface: #121d19;
+    --surface2: #17241f;
+    --ink: #e9f1ed;
+    --muted: #9cafA8;
+    --faint: #6f847c;
+    --border: #22342d;
+    --primary: #2dd4bf;
+    --primary2: #14b8a6;
+    --soft: #123b35;
+    --accent: #f59e0b;
+    --blue: #60a5fa;
+    --violet: #a78bfa;
+    --danger: #f87171;
+    --shadow: 0 30px 80px rgba(0, 0, 0, .55);
+    --phone: #050b09;
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 520px at 4% -6%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 70%),
+      radial-gradient(700px 420px at 100% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+      var(--bg);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+
+  /* topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; gap: 14px;
+    width: 100%; max-width: 1060px; margin: 0 auto;
+    padding: 13px 22px;
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--primary), var(--primary2));
+    color: #fff; font-size: 11px; font-weight: 800; letter-spacing: -.3px;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  .brand b { font-size: 14px; display: block; letter-spacing: -.2px; }
+  .brand small { display: block; color: var(--muted); font-size: 10px; margin-top: 1px; }
+  .tools { display: flex; gap: 7px; margin-left: auto; align-items: center; }
+  .tool-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: 11px; padding: 8px 10px; font-size: 11px; font-weight: 650;
+    text-decoration: none; color: var(--ink);
+  }
+  .tool-btn.ghost { background: transparent; color: var(--muted); }
+  .tool-btn:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
+
+  /* stage */
+  .stage {
+    display: grid; grid-template-columns: 390px minmax(280px, 330px);
+    justify-content: center; align-items: start; gap: 32px;
+    max-width: 1060px; margin: 0 auto; padding: 28px 22px 70px;
+  }
+  .phone-wrap { display: flex; justify-content: center; }
+  .phone {
+    width: 390px; height: 844px; background: var(--surface);
+    border: 8px solid var(--phone); border-radius: 48px;
+    box-shadow: var(--shadow); position: relative;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 106px; height: 24px; border-radius: 20px; background: var(--phone); z-index: 15; }
+  .statusbar { height: 38px; padding: 13px 24px 0; display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 650; color: var(--muted); flex: none; }
+  .status-right { display: flex; align-items: center; gap: 5px; }
+  .battery { width: 18px; height: 9px; border: 1.4px solid currentColor; border-radius: 3px; position: relative; }
+  .battery::after { content: ""; position: absolute; right: -3px; top: 2px; width: 2px; height: 3px; background: currentColor; border-radius: 1px; }
+  .battery i { display: block; height: 100%; width: 72%; background: currentColor; border-radius: 1.5px; }
+  .appbar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 20px 10px; }
+  .appbar .eyebrow { font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+  .appbar h1 { margin: 3px 0 0; font-size: 20px; letter-spacing: -.5px; }
+  .iconbtn { width: 34px; height: 34px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); display: grid; place-items: center; color: var(--muted); }
+  .phone-body { flex: 1; overflow-y: auto; padding: 0 18px 92px; scrollbar-width: none; scroll-behavior: smooth; }
+  .phone-body::-webkit-scrollbar { display: none; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* nav */
+  .tabbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 12px 13px; background: color-mix(in srgb, var(--surface) 93%, transparent); backdrop-filter: blur(18px); border-top: 1px solid var(--border); }
+  .navbtn { border: 0; background: transparent; color: var(--faint); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px 0; font-size: 9.5px; font-weight: 650; border-radius: 11px; }
+  .navbtn.active { color: var(--primary); background: color-mix(in srgb, var(--soft) 55%, transparent); }
+
+  /* shared */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 13px 14px; margin-bottom: 10px; }
+  .section-title { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 8px; }
+  .section-title h2 { margin: 0; font-size: 12px; letter-spacing: -.1px; }
+  .section-title span { font-size: 9px; color: var(--faint); }
+  .link { border: 0; background: none; color: var(--primary); font-size: 9.5px; font-weight: 700; padding: 0; }
+  .pill { display: inline-flex; align-items: center; padding: 3px 7px; border-radius: 999px; font-size: 8.5px; font-weight: 750; background: var(--soft); color: var(--primary); }
+  .pill.light { background: rgba(255,255,255,.16); color: #fff; }
+  .bar { height: 6px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--primary), #2dd4bf); transition: width .3s; }
+  .bar.amber > i { background: linear-gradient(90deg, var(--accent), #fbbf24); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); flex: none; }
+
+  .btn { border: 0; border-radius: 12px; padding: 11px 13px; font-size: 11px; font-weight: 750; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #fff; box-shadow: 0 7px 16px color-mix(in srgb, var(--primary) 24%, transparent); }
+  .btn.secondary { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
+  .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn.danger { background: color-mix(in srgb, var(--danger) 8%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 22%, transparent); color: var(--danger); }
+  .btn.small { padding: 7px 10px; font-size: 9.5px; border-radius: 10px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+  /* onboarding banner */
+  .onboard-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 14px; background: color-mix(in srgb, var(--soft) 70%, var(--surface)); border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border)); margin-bottom: 10px; }
+  .onboard-banner b { display: block; font-size: 10.5px; }
+  .onboard-banner span { display: block; font-size: 8.5px; color: var(--muted); margin-top: 1px; }
+
+  /* chips */
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 1px 0 9px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-width: 101px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); text-align: left; }
+  .chip .chip-txt { min-width: 0; }
+  .chip span { display: block; font-size: 8px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+  .chip b { display: block; font-size: 11px; margin-top: 1px; white-space: nowrap; text-transform: none; }
+  .chip svg { margin-left: auto; color: var(--faint); width: 12px; height: 12px; }
+
+  /* inputs */
+  .inputs { padding: 2px 14px; }
+  .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+  .field:last-child { border-bottom: 0; }
+  .flabel { font-size: 11px; font-weight: 650; }
+  .fhint { font-size: 9px; color: var(--faint); margin-top: 1px; }
+  .amount { display: flex; align-items: center; gap: 4px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; }
+  .amount:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent); }
+  .amount input { width: 100px; border: 0; outline: 0; background: transparent; text-align: right; font-size: 15px; font-weight: 750; padding: 0; font-variant-numeric: tabular-nums; }
+  .amount span { font-size: 9px; color: var(--faint); font-weight: 650; }
+
+  .type-link { text-align: right; margin: -3px 2px 8px; }
+
+  /* result */
+  .result { border-radius: 22px; padding: 17px; color: #fff; background: linear-gradient(140deg, #0f766e 0%, #0d625b 58%, #124a45 100%); box-shadow: 0 12px 28px color-mix(in srgb, var(--primary) 24%, transparent); position: relative; overflow: hidden; }
+  .result::after { content: ""; position: absolute; width: 150px; height: 150px; border-radius: 50%; right: -55px; top: -60px; background: rgba(255,255,255,.08); }
+  .result-top { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; opacity: .8; position: relative; z-index: 1; }
+  .result-big { font-size: 38px; font-weight: 800; letter-spacing: -1.6px; margin: 6px 0 2px; position: relative; z-index: 1; font-variant-numeric: tabular-nums; }
+  .result-big small { font-size: 13px; font-weight: 650; opacity: .7; margin-left: 4px; letter-spacing: 0; }
+  .split { display: grid; gap: 5px; margin: 11px 0 10px; position: relative; z-index: 1; }
+  .split div { display: flex; align-items: center; gap: 6px; font-size: 10.5px; opacity: .92; }
+  .split b { margin-left: auto; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .sdot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .keep { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,.18); padding-top: 9px; font-size: 10.5px; position: relative; z-index: 1; }
+  .keep b { font-size: 14px; font-variant-numeric: tabular-nums; }
+  .adv-note { font-size: 9px; opacity: .72; margin-top: 3px; position: relative; z-index: 1; }
+  .result-actions { display: flex; gap: 7px; margin-top: 13px; position: relative; z-index: 1; }
+  .result-actions .btn.primary { flex: 1; background: #fff; color: var(--primary); box-shadow: none; }
+  .result-actions .btn.icon { width: 42px; padding: 0; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.1); }
+
+  .warn { display: flex; gap: 6px; font-size: 9.5px; color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 11px; padding: 8px 10px; margin-top: 8px; line-height: 1.45; }
+  .dnps-line { display: flex; align-items: center; gap: 6px; font-size: 9px; color: var(--muted); padding: 8px 2px 0; }
+  .dnps-line .link { margin-left: auto; }
+
+  .why { margin-top: 8px; padding: 11px 13px; }
+  .why summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 650; }
+  .why summary::-webkit-details-marker { display: none; }
+  .why summary::after { content: "+"; color: var(--faint); font-size: 14px; }
+  .why[open] summary::after { content: "−"; }
+  .why-body { font-size: 9.5px; color: var(--muted); line-height: 1.55; margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border); }
+  .why-body b { color: var(--ink); }
+
+  /* goals */
+  .goal-top { display: flex; align-items: center; gap: 9px; }
+  .goal-badge { width: 34px; height: 34px; border-radius: 11px; background: var(--soft); color: var(--primary); display: grid; place-items: center; flex: none; }
+  .goal-top > div:nth-child(2) { flex: 1; min-width: 0; }
+  .goal-top b { display: block; font-size: 12px; }
+  .goal-top span { display: block; font-size: 9px; color: var(--faint); margin-top: 1px; }
+  .goal-amount { display: flex; align-items: baseline; gap: 4px; margin: 13px 0 7px; }
+  .goal-amount b { font-size: 23px; letter-spacing: -.8px; font-variant-numeric: tabular-nums; }
+  .goal-amount span { font-size: 9.5px; color: var(--faint); }
+  .goal-amount.small b { font-size: 18px; letter-spacing: -.5px; }
+  .meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 9px; color: var(--muted); }
+  .meta b { color: var(--ink); }
+  .row-head { display: flex; align-items: center; gap: 9px; }
+  .row-head > div:nth-child(2) { flex: 1; }
+  .row-head b { display: block; font-size: 11px; }
+  .row-head span { display: block; font-size: 8.5px; color: var(--faint); margin-top: 1px; }
+  .row-ico { width: 30px; height: 30px; border-radius: 9px; background: var(--surface2); color: var(--muted); display: grid; place-items: center; flex: none; }
+  .pension-card { background: linear-gradient(140deg, color-mix(in srgb, var(--primary) 10%, var(--surface)), var(--surface)); }
+  .pension-big { font-size: 27px; font-weight: 800; letter-spacing: -1px; margin: 11px 0 5px; font-variant-numeric: tabular-nums; }
+  .pension-big small { font-size: 10px; font-weight: 600; color: var(--faint); }
+  .payout-toggle { display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 3px; background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; }
+  .payout-toggle button { border: 0; background: transparent; color: var(--muted); font-size: 9px; font-weight: 700; border-radius: 7px; padding: 4px 7px; }
+  .payout-toggle button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .pension-meta { font-size: 9.5px; color: var(--muted); margin-top: 8px; }
+  .pension-meta b { color: var(--ink); }
+  .capital-row { display: flex; align-items: center; gap: 9px; }
+  .capital-row > div:nth-child(2) { flex: 1; }
+  .capital-row b { display: block; font-size: 10.5px; }
+  .capital-row span { display: block; font-size: 8.5px; color: var(--faint); margin-top: 1px; }
+
+  /* more */
+  .profile-card { display: flex; align-items: center; gap: 9px; padding: 11px 12px; border-radius: 15px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 4px; }
+  .profile-card .avatar { width: 34px; height: 34px; border-radius: 11px; background: var(--soft); color: var(--primary); display: grid; place-items: center; font-weight: 800; font-size: 11px; }
+  .profile-card > div:nth-child(2) { flex: 1; }
+  .profile-card b { display: block; font-size: 10.5px; }
+  .profile-card span { display: block; font-size: 8.5px; color: var(--faint); margin-top: 1px; }
+  .group-title { font-size: 8.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); font-weight: 750; margin: 15px 4px 6px; }
+  .list { padding: 3px 14px; }
+  .row { display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px 0; border: 0; border-bottom: 1px dashed var(--border); background: none; text-align: left; }
+  .row:last-child { border-bottom: 0; }
+  .row-main { flex: 1; min-width: 0; }
+  .row-main b { display: block; font-size: 10.5px; }
+  .row-main span { display: block; font-size: 8.5px; color: var(--faint); margin-top: 1px; }
+  .row-val { font-size: 9.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .row .chev { color: var(--faint); width: 12px; height: 12px; }
+  .row.danger .row-main b { color: var(--danger); }
+
+  /* sheet */
+  .sheet-overlay { position: absolute; inset: 0; z-index: 20; background: rgba(5, 12, 9, .5); opacity: 0; pointer-events: none; transition: .2s; }
+  .sheet-overlay.show { opacity: 1; pointer-events: auto; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 88%; display: flex; flex-direction: column; background: var(--surface); border-radius: 22px 22px 0 0; box-shadow: 0 -18px 50px rgba(0,0,0,.22); transform: translateY(105%); transition: transform .26s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
+  .sheet.show { transform: none; }
+  .sheet-grip { width: 34px; height: 4px; border-radius: 99px; background: var(--border); margin: 8px auto 0; flex: none; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 18px 5px; flex: none; }
+  .sheet-head h3 { margin: 0; font-size: 15px; letter-spacing: -.3px; }
+  .sheet-close { border: 0; background: var(--surface2); width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+  .sheet-body { padding: 4px 18px 12px; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: none; }
+  .sheet-body::-webkit-scrollbar { display: none; }
+  .sheet-foot { padding: 10px 18px 17px; border-top: 1px solid var(--border); display: flex; gap: 7px; flex: none; }
+  .sheet-foot .btn { flex: 1; }
+  .sheet-lead { font-size: 10px; color: var(--muted); line-height: 1.5; margin: 3px 0 8px; }
+  .sfield { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .sfield > span { font-size: 10.5px; font-weight: 600; }
+  .sfield .amount input { width: 92px; font-size: 13px; }
+  .sfield input[type="text"] { width: 150px; text-align: right; background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 7px 8px; font-size: 11px; }
+  .srow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 10px; color: var(--muted); }
+  .srow b { color: var(--ink); font-size: 10.5px; }
+  .srow:last-child { border-bottom: 0; }
+  .toggle-row { cursor: pointer; }
+  .switch { position: relative; width: 38px; height: 22px; flex: none; display: inline-block; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch i { position: absolute; inset: 0; background: var(--border); border-radius: 99px; transition: .2s; }
+  .switch i::after { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .switch input:checked + i { background: var(--primary); }
+  .switch input:checked + i::after { transform: translateX(16px); }
+  .preview { background: var(--soft); color: var(--primary); border-radius: 11px; padding: 9px 11px; font-size: 9.5px; font-weight: 600; line-height: 1.45; margin-top: 9px; }
+  .chain { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; margin-top: 9px; }
+  .chain div { display: flex; justify-content: space-between; gap: 8px; font-size: 9px; color: var(--muted); padding: 3px 0; }
+  .chain b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .chain .sum { border-top: 1px dashed var(--border); margin-top: 3px; padding-top: 5px; color: var(--ink); font-weight: 650; }
+  .chain .sum b { font-size: 10px; }
+  .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 3px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; }
+  .segmented button { border: 0; background: transparent; color: var(--muted); font-size: 9.5px; font-weight: 700; border-radius: 7px; padding: 7px 4px; }
+  .segmented button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .range { width: 100%; accent-color: var(--primary); height: 20px; margin: 4px 0; }
+  .mode-list { display: grid; gap: 6px; margin-top: 4px; }
+  .mode-option { display: flex; align-items: flex-start; gap: 9px; width: 100%; text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 10px; }
+  .mode-option .radio { width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid var(--border); display: grid; place-items: center; flex: none; margin-top: 1px; }
+  .mode-option.active { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: color-mix(in srgb, var(--soft) 45%, var(--surface)); }
+  .mode-option.active .radio { border-color: var(--primary); background: var(--primary); }
+  .mode-option.active .radio::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+  .mode-option b { display: block; font-size: 10.5px; }
+  .mode-option small { display: block; font-size: 8.5px; color: var(--faint); margin-top: 1px; line-height: 1.4; }
+  .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 5px; }
+  .choice { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 11px; text-align: left; }
+  .choice b { display: block; font-size: 11px; }
+  .choice span { display: block; font-size: 8.5px; color: var(--faint); margin-top: 2px; }
+  .choice.active { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: color-mix(in srgb, var(--soft) 50%, var(--surface)); }
+  .sheet-note { font-size: 8.5px; color: var(--faint); line-height: 1.5; margin-top: 9px; }
+
+  /* chart */
+  .chart-card { border: 1px solid var(--border); border-radius: 13px; padding: 7px 6px 3px; margin-top: 9px; }
+  .chart { width: 100%; height: auto; display: block; }
+  .chart .grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; }
+  .chart .axis { fill: var(--faint); font-size: 7.5px; font-weight: 600; }
+  .chart .area { fill: url(#areaGrad2); }
+  .chart .line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .chart .line.total { stroke: var(--primary); stroke-width: 2.4; }
+  .chart .line.goal { stroke: var(--accent); }
+  .chart .line.cushion { stroke: var(--blue); }
+  .chart .line.capital { stroke: var(--violet); stroke-dasharray: 4 3; }
+  .chart .grad-a { stop-color: var(--primary); stop-opacity: .22; }
+  .chart .grad-b { stop-color: var(--primary); stop-opacity: 0; }
+  .chart-legend { display: flex; gap: 9px; flex-wrap: wrap; padding: 4px 2px 2px; font-size: 8.5px; color: var(--muted); }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .chart-legend i { width: 9px; height: 3px; border-radius: 2px; display: inline-block; }
+  .chart-legend .total { background: var(--primary); }
+  .chart-legend .goal { background: var(--accent); }
+  .chart-legend .cushion { background: var(--blue); }
+  .chart-legend .capital { background: var(--violet); }
+  .sim-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; }
+  .sim-stats div { background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 6px 7px; }
+  .sim-stats small { display: block; font-size: 7.5px; color: var(--faint); }
+  .sim-stats b { display: block; font-size: 10px; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 9px; margin-top: 8px; }
+  .cmp th { text-align: right; font-size: 8px; color: var(--faint); font-weight: 650; padding: 0 2px 5px; }
+  .cmp th:first-child, .cmp td:first-child { text-align: left; }
+  .cmp td { text-align: right; padding: 6px 2px; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .cmp tr.sel td { background: color-mix(in srgb, var(--soft) 55%, transparent); }
+  .cmp tbody tr { cursor: pointer; }
+
+  /* onboarding */
+  .onb-progress { height: 4px; border-radius: 99px; background: var(--surface2); overflow: hidden; margin: 3px 0 15px; }
+  .onb-progress i { display: block; height: 100%; background: var(--primary); transition: width .25s; }
+  .onb-kicker { font-size: 8.5px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+  .onb-title { font-size: 19px; letter-spacing: -.5px; margin: 4px 0 4px; }
+  .onb-lead { font-size: 10px; color: var(--muted); line-height: 1.5; margin: 0 0 10px; }
+  .onb-hint { font-size: 8.5px; color: var(--faint); margin-top: 7px; line-height: 1.45; }
+
+  /* notes */
+  .notes { position: sticky; top: 84px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; box-shadow: 0 16px 44px rgba(18,33,29,.07); }
+  .notes-top { display: flex; align-items: center; gap: 7px; }
+  .notes-kicker { font-size: 8.5px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+  .notes h2 { font-size: 18px; letter-spacing: -.4px; margin: 8px 0 4px; }
+  .notes-lead { font-size: 10.5px; color: var(--muted); line-height: 1.5; margin: 0 0 8px; }
+  .changes { list-style: none; margin: 0; padding: 0; }
+  .changes li { padding: 8px 0; border-bottom: 1px dashed var(--border); }
+  .changes li:last-child { border-bottom: 0; }
+  .changes b { display: block; font-size: 10px; }
+  .changes span { display: block; font-size: 9px; color: var(--faint); margin-top: 1px; }
+  .notes-check { margin-top: 10px; padding: 10px; border-radius: 11px; background: var(--surface2); border: 1px dashed var(--border); }
+  .notes-check b { display: block; font-size: 9px; margin-bottom: 3px; }
+  .notes-check span { display: block; font-size: 9px; color: var(--muted); line-height: 1.5; }
+  .notes-links { display: flex; justify-content: space-between; margin-top: 11px; }
+  .notes-links a { font-size: 9.5px; color: var(--primary); font-weight: 700; text-decoration: none; }
+  .hide-notes .notes { display: none; }
+  .hide-notes .stage { grid-template-columns: 390px; }
+
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 14px); background: var(--ink); color: var(--surface); padding: 9px 14px; border-radius: 11px; font-size: 10.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: .2s; z-index: 90; box-shadow: 0 12px 30px rgba(0,0,0,.25); max-width: 86vw; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 900px) {
+    .topbar { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+    .brand small { display: none; }
+    .stage { grid-template-columns: 1fr; padding: 12px 10px 36px; gap: 14px; }
+    .notes { position: static; }
+    .phone { width: 100%; height: calc(100dvh - 130px); min-height: 620px; border-width: 0; border-radius: 0; box-shadow: none; }
+    .notch { display: none; }
+    .statusbar { padding-top: 10px; }
+    .tabbar { position: static; }
+    .hide-notes .stage { grid-template-columns: 1fr; }
+    .tool-btn span { display: none; }
+  }
+  @media (max-width: 420px) {
+    .phone-body { padding-left: 14px; padding-right: 14px; }
+    .result-big { font-size: 34px; }
+    .amount input { width: 86px; }
+    .notes { padding: 16px; }
+  }
+  @media print {
+    .topbar, .notes, .tabbar, .toast { display: none !important; }
+    .phone { border: 0; box-shadow: none; height: auto; }
+    .stage { display: block; padding: 0; }
+    .phone-body { overflow: visible; }
+    .screen { display: block !important; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16" cy="14" r="1.2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h8"/><path d="M16 6h4"/><circle cx="14" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h8"/><path d="M16 18h4"/><circle cx="14" cy="18" r="2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M4 3h16"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">20%</div>
+    <div><b>Мои 20%</b><small>v2 · упрощённый макет</small></div>
+  </div>
+  <div class="tools">
+    <a class="tool-btn ghost" href="v1/index.html">v1</a>
+    <button class="tool-btn" id="notesBtn"><svg class="i"><use href="#i-info"/></svg><span>Пояснения</span></button>
+    <button class="tool-btn" id="themeBtn"><svg class="i"><use href="#i-moon"/></svg><span>Тёмная</span></button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <section class="phone-wrap">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="status-right"><span>5G</span><span class="battery"><i></i></span></div>
+      </div>
+      <div class="appbar">
+        <div>
+          <div class="eyebrow" id="eyebrow">1 декабря, понедельник</div>
+          <h1 id="title">День зарплаты</h1>
+        </div>
+        <button class="iconbtn" id="helpBtn" aria-label="Помощь"><svg class="i"><use href="#i-info"/></svg></button>
+      </div>
+
+      <div class="phone-body" id="phoneBody">
+
+        <section class="screen active" id="screen-today">
+          <div class="onboard-banner" id="onboardBanner">
+            <div><b>Настроим за 3 шага</b><span>доход → цель → подушка</span></div>
+            <button class="btn primary small" id="onboardStart">Начать</button>
+          </div>
+
+          <div class="chips">
+            <button class="chip" data-sheet="income"><span class="chip-txt"><span>Зарплата</span><b id="chipIncome">1 720</b></span><svg class="i"><use href="#i-chev"/></svg></button>
+            <button class="chip" data-sheet="goal"><span class="chip-txt"><span>Цель</span><b id="chipGoal">5 000</b></span><svg class="i"><use href="#i-chev"/></svg></button>
+            <button class="chip" data-sheet="mode"><span class="chip-txt"><span>Режим</span><b id="chipMode">Баланс</b></span><svg class="i"><use href="#i-chev"/></svg></button>
+          </div>
+
+          <div class="card inputs">
+            <div class="field">
+              <div><div class="flabel">Остаток на карте</div><div class="fhint">перед зарплатой</div></div>
+              <div class="amount"><input id="inpRemainder" value="0,00" inputmode="decimal" aria-label="Остаток на карте"><span>Br</span></div>
+            </div>
+            <div class="field">
+              <div><div class="flabel">Пришло на карту</div><div class="fhint">остаток после аванса</div></div>
+              <div class="amount"><input id="inpReceived" value="867,80" inputmode="decimal" aria-label="Пришло на карту"><span>Br</span></div>
+            </div>
+          </div>
+
+          <div class="type-link"><button class="link" data-sheet="other">Это не зарплата? Аванс · отпускные · премия</button></div>
+
+          <div class="result">
+            <div class="result-top"><span>Перевести в копилку</span><span class="pill light">авто</span></div>
+            <div class="result-big"><span id="resTotal">291,80</span><small>Br</small></div>
+            <div class="split">
+              <div><span class="sdot" style="background:#7dd3c7"></span>Подушка<b id="resCushion">100,00</b></div>
+              <div><span class="sdot" style="background:#fbbf24"></span>Цель<b id="resGoal">191,80</b></div>
+              <div id="resCapitalRow" class="hidden"><span class="sdot" style="background:#c4b5fd"></span>Капитал<b id="resCapital">0,00</b></div>
+            </div>
+            <div class="keep"><span>Оставить на карте</span><b><span id="resCard">576,00</span> Br</b></div>
+            <div class="adv-note" id="advNote">+ аванс 800,00 → <b>1 376,00</b> на месяц</div>
+            <div class="result-actions">
+              <button class="btn primary" id="doneBtn">Готово</button>
+              <button class="btn icon" id="copyBtn" aria-label="Скопировать чек-лист"><svg class="i"><use href="#i-copy"/></svg></button>
+            </div>
+          </div>
+
+          <div class="warn hidden" id="warn"></div>
+          <div class="dnps-line"><span class="dot"></span><span id="dnpsText">ДНПС уже удержан: 52,20 Br</span><button class="link" data-sheet="dnps">подробнее</button></div>
+
+          <details class="why card">
+            <summary>Почему на карте 576, а не 1 376?</summary>
+            <div class="why-body" id="whyBody"></div>
+          </details>
+        </section>
+
+        <section class="screen" id="screen-goals">
+          <div class="section-title"><h2>Цель</h2><span class="pill" id="goalPill">42%</span></div>
+          <div class="card">
+            <div class="goal-top">
+              <div class="goal-badge"><svg class="i"><use href="#i-target"/></svg></div>
+              <div><b id="goalName">Покупка ПК</b><span id="goalSub">осталось 2 900 · 13 мес.</span></div>
+              <button class="iconbtn" data-sheet="goal" aria-label="Изменить цель"><svg class="i"><use href="#i-sliders"/></svg></button>
+            </div>
+            <div class="goal-amount"><b id="goalNow">2 100,00</b><span>/ <span id="goalTarget">5 000,00</span> Br</span></div>
+            <div class="bar"><i id="goalBar" style="width:42%"></i></div>
+            <div class="meta"><span id="goalDate">Январь 2028</span><span id="goalUsd">USD: выкл.</span></div>
+          </div>
+
+          <div class="card">
+            <div class="row-head">
+              <div class="row-ico"><svg class="i"><use href="#i-shield"/></svg></div>
+              <div><b>Подушка</b><span id="cushionSub">3 месяца расходов</span></div>
+              <button class="link" data-sheet="cushion">Изменить</button>
+            </div>
+            <div class="goal-amount small"><b id="cushionNow">2 000,00</b><span>/ <span id="cushionTarget">4 128,00</span> Br</span></div>
+            <div class="bar amber"><i id="cushionBar" style="width:48%"></i></div>
+            <div class="meta"><span><b id="cushionMonths">1,45</b> мес. жизни</span><span id="cushionPct">48%</span></div>
+          </div>
+
+          <div class="card pension-card">
+            <div class="row-head">
+              <div class="row-ico"><svg class="i"><use href="#i-spark"/></svg></div>
+              <div><b>Пенсия · ДНПС</b><span id="pensionSub">20 лет · 3%</span></div>
+              <button class="link" data-sheet="dnps">Подробнее</button>
+            </div>
+            <div class="pension-big"><span id="pensionFv">78 023</span> <small>Br</small></div>
+            <div class="payout-toggle" id="payoutToggle">
+              <button data-payout="5" class="active">5 лет</button>
+              <button data-payout="10">10 лет</button>
+            </div>
+            <div class="pension-meta">Прибавка <b id="pensionMonthly">1 300,39 Br/мес</b></div>
+          </div>
+
+          <div class="card capital-row">
+            <div class="row-ico"><svg class="i"><use href="#i-coins"/></svg></div>
+            <div><b>Долгосрочный капитал</b><span id="capitalSub">0,00 Br · 12,15%</span></div>
+            <button class="link" data-sheet="capital">Лесенка</button>
+          </div>
+
+          <button class="btn secondary" data-sheet="simulator" style="width:100%"><svg class="i"><use href="#i-chart"/></svg>Сравнить стратегии</button>
+        </section>
+
+        <section class="screen" id="screen-more">
+          <div class="profile-card">
+            <div class="avatar">О</div>
+            <div><b>Основной профиль</b><span>сохраняется на устройстве</span></div>
+            <button class="link" data-sheet="profiles">Сменить</button>
+          </div>
+
+          <div class="group-title">Расчёт</div>
+          <div class="list card">
+            <button class="row" data-sheet="income"><span class="row-ico"><svg class="i"><use href="#i-wallet"/></svg></span><span class="row-main"><b>Доход и аванс</b><span>на карту, ДНПС, аванс</span></span><span class="row-val" id="rowIncome">1 668</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row" data-sheet="dnps"><span class="row-ico"><svg class="i"><use href="#i-spark"/></svg></span><span class="row-main"><b>ДНПС</b><span>удержание и прогноз</span></span><span class="row-val" id="rowDnps">52,20</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row" data-sheet="cushion"><span class="row-ico"><svg class="i"><use href="#i-shield"/></svg></span><span class="row-main"><b>Подушка</b><span>3 или 6 месяцев</span></span><span class="row-val" id="rowCushion">3 мес.</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row" data-sheet="goal"><span class="row-ico"><svg class="i"><use href="#i-target"/></svg></span><span class="row-main"><b>Цель</b><span>название и стоимость</span></span><span class="row-val" id="rowGoal">5 000</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row" data-sheet="rates"><span class="row-ico"><svg class="i"><use href="#i-chart"/></svg></span><span class="row-main"><b>Ставки и правила</b><span>подушка и капитал</span></span><span class="row-val" id="rowRates">5% · 12,15%</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row" data-sheet="simulator"><span class="row-ico"><svg class="i"><use href="#i-chart"/></svg></span><span class="row-main"><b>Сценарии</b><span>график на 1–20 лет</span></span><span class="row-val" id="rowScenarios">10 лет</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+          </div>
+
+          <div class="group-title">Данные и помощь</div>
+          <div class="list card">
+            <button class="row" data-sheet="profiles"><span class="row-ico"><svg class="i"><use href="#i-file"/></svg></span><span class="row-main"><b>Профили</b><span>Основной · Консервативный · Цель</span></span><span class="row-val" id="rowProfile">Основной</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row" data-sheet="data"><span class="row-ico"><svg class="i"><use href="#i-download"/></svg></span><span class="row-main"><b>Резервная копия</b><span>JSON и CSV</span></span><span class="row-val">экспорт</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row" id="helpOnboardRow"><span class="row-ico"><svg class="i"><use href="#i-info"/></svg></span><span class="row-main"><b>Мастер настройки</b><span>3 вопроса</span></span><span class="row-val">заново</span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row" data-sheet="help"><span class="row-ico"><svg class="i"><use href="#i-info"/></svg></span><span class="row-main"><b>Как это работает</b><span>логика расчёта</span></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row" data-sheet="zen"><span class="row-ico"><svg class="i"><use href="#i-file"/></svg></span><span class="row-main"><b>Инструкция для Дзен-мани</b><span>счета и переводы</span></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row" data-sheet="about"><span class="row-ico"><svg class="i"><use href="#i-info"/></svg></span><span class="row-main"><b>О приложении</b><span>v2.0 · схема 1</span></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+            <button class="row danger" id="resetBtn"><span class="row-ico"><svg class="i"><use href="#i-refresh"/></svg></span><span class="row-main"><b>Сбросить данные</b><span>настройки и история</span></span><svg class="i chev"><use href="#i-chev"/></svg></button>
+          </div>
+
+          <div class="sheet-note" style="text-align:center;margin-top:12px">Данные не уходят в сеть · без аккаунта</div>
+        </section>
+
+      </div>
+
+      <nav class="tabbar" aria-label="Навигация">
+        <button class="navbtn active" data-screen="today"><svg class="i"><use href="#i-wallet"/></svg>Сегодня</button>
+        <button class="navbtn" data-screen="goals"><svg class="i"><use href="#i-target"/></svg>Цели</button>
+        <button class="navbtn" data-screen="more"><svg class="i"><use href="#i-sliders"/></svg>Ещё</button>
+      </nav>
+
+      <div class="sheet-overlay" id="sheetOverlay"></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-grip"></div>
+        <div class="sheet-head"><h3 id="sheetTitle"></h3><button class="sheet-close" id="sheetClose" aria-label="Закрыть">✕</button></div>
+        <div class="sheet-body" id="sheetBody"></div>
+        <div class="sheet-foot" id="sheetFoot"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="notes" id="notes">
+    <div class="notes-top"><span class="pill">v2</span><span class="notes-kicker">упрощённый макет</span></div>
+    <h2>Что изменилось</h2>
+    <p class="notes-lead">Главный экран решает одну задачу — день зарплаты. Всё остальное убрано на второй план.</p>
+    <ul class="changes">
+      <li><b>3 вкладки</b><span>Сегодня · Цели · Ещё</span></li>
+      <li><b>2 поля вместо 10</b><span>остаток и пришло</span></li>
+      <li><b>Параметры в чипах</b><span>зарплата, цель, режим</span></li>
+      <li><b>Настройки — листами</b><span>один экран = одна задача</span></li>
+      <li><b>Онбординг 3 шага</b><span>доход → цель → подушка</span></li>
+      <li><b>Один главный CTA</b><span>«Готово»</span></li>
+    </ul>
+    <div class="notes-check">
+      <b>Как проверить</b>
+      <span>Нажмите чип «Зарплата» или «Цель». Введите остаток 100 — перевод станет 391,80. Раскройте «Почему 576». Откройте «Это не зарплата». Запустите мастер настройки.</span>
+    </div>
+    <div class="notes-links"><a href="v1/index.html">Макет v1</a><a href="../ТЗ_калькулятор_накоплений.md">Полное ТЗ</a></div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const nf2 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf0 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+  const parseNum = (v) => {
+    const n = Number(String(v).replace(/\s|\u00a0/g, "").replace(",", "."));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const fmt = (n) => nf2.format(Number.isFinite(n) ? n : 0);
+  const fmt0 = (n) => nf0.format(Number.isFinite(n) ? n : 0);
+  const pct = (n) => String(Number((Number.isFinite(n) ? n : 0).toFixed(2))).replace(".", ",");
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const DEFAULTS = {
+    monthlyCard: 1667.80,
+    dnpsEmployee: 52.20,
+    dnpsTotal: 113.16,
+    advance: 800,
+    savingsRate: 0.20,
+    refinance: 0.0925,
+    years: 20,
+    payout: 5,
+    start: 2000,
+    cushionMonths: 3,
+    cushionRate: 0.05,
+    depositRate: 0.1215,
+    cushionFlow: 100,
+    goal: 5000,
+    goalName: "Покупка ПК",
+    usdOn: false,
+    usdRate: 3.2,
+    mode: 1,
+    horizon: 10,
+    goalSaved: 2100,
+    cushionSaved: 2000,
+    excessMode: "save",
+    onboarded: false
+  };
+  const state = Object.assign({}, DEFAULTS);
+
+  try {
+    const raw = localStorage.getItem("m20-v2-state");
+    if (raw) {
+      const saved = JSON.parse(raw);
+      Object.keys(DEFAULTS).forEach((k) => {
+        if (!(k in saved)) return;
+        if (typeof DEFAULTS[k] === "boolean") state[k] = !!saved[k];
+        else if (typeof DEFAULTS[k] === "number") {
+          const n = Number(saved[k]);
+          if (Number.isFinite(n)) state[k] = n;
+        } else state[k] = saved[k];
+      });
+    }
+  } catch (e) { /* ignore */ }
+
+  let theme = localStorage.getItem("m20-v2-theme") || "light";
+
+  function base() { return state.monthlyCard + state.dnpsEmployee; }
+  function life() { return base() * (1 - state.savingsRate); }
+  function plan() { return base() * state.savingsRate; }
+  function transfer() { return Math.max(plan() - state.dnpsEmployee, 0); }
+  function cushionTarget() { return life() * state.cushionMonths; }
+  function dnpsFv() {
+    const p = state.dnpsTotal;
+    const r = state.refinance / 12;
+    const n = state.years * 12;
+    if (p <= 0) return 0;
+    return r === 0 ? p * n : p * (Math.pow(1 + r, n) - 1) / r;
+  }
+  function modeLabel(m) { return { 1: "Баланс", 2: "Цель", 3: "Буст" }[m] || "Баланс"; }
+  function addMonths(date, m) {
+    const d = new Date(date.getTime());
+    d.setMonth(d.getMonth() + m);
+    return d;
+  }
+  function monthName(m) {
+    const d = addMonths(new Date(2026, 11, 1), m);
+    const s = d.toLocaleDateString("ru-RU", { month: "long", year: "numeric" }).replace(" г.", "");
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function simulate(mode, years, opts = {}) {
+    const months = Math.max(1, Math.round(years * 12));
+    let cushion = opts.cushion != null ? opts.cushion : (mode === 3 ? 0 : state.start);
+    let goal = opts.goal != null ? opts.goal : (mode === 3 ? state.start : 0);
+    let capital = opts.capital != null ? opts.capital : 0;
+    let dnp = opts.dnp != null ? opts.dnp : 0;
+    const flow = transfer();
+    const targetGoal = state.goal;
+    const targetCushion = cushionTarget();
+    const rC = state.cushionRate / 12;
+    const rG = state.depositRate / 12;
+    let goalMonth = goal >= targetGoal ? 0 : null;
+    let cushionMonth = cushion >= targetCushion ? 0 : null;
+    const all = [{ m: 0, cushion, goal, capital, dnp, total: cushion + goal + capital }];
+
+    for (let m = 1; m <= months; m++) {
+      cushion *= 1 + rC;
+      goal *= 1 + rG;
+      capital *= 1 + rG;
+      dnp *= 1 + state.refinance / 12;
+
+      if (mode === 2) {
+        let left = flow;
+        const toGoal = Math.min(left, Math.max(targetGoal - goal, 0));
+        goal += toGoal; left -= toGoal;
+        const toCushion = Math.min(left, Math.max(targetCushion - cushion, 0));
+        cushion += toCushion; left -= toCushion;
+        capital += left;
+      } else {
+        const cShare = Math.min(state.cushionFlow, flow);
+        const gShare = flow - cShare;
+        const toCushion = Math.min(cShare, Math.max(targetCushion - cushion, 0));
+        cushion += toCushion;
+        const cushionOverflow = cShare - toCushion;
+        const toGoal = Math.min(gShare, Math.max(targetGoal - goal, 0));
+        goal += toGoal;
+        const goalOverflow = gShare - toGoal;
+        const goalToCushion = Math.min(goalOverflow, Math.max(targetCushion - cushion, 0));
+        cushion += goalToCushion;
+        capital += cushionOverflow + (goalOverflow - goalToCushion);
+      }
+      dnp += state.dnpsTotal;
+
+      if (goalMonth === null && goal >= targetGoal) goalMonth = m;
+      if (cushionMonth === null && cushion >= targetCushion) cushionMonth = m;
+      all.push({ m, cushion, goal, capital, dnp, total: cushion + goal + capital });
+    }
+    return { all, goalMonth, cushionMonth, end: all[all.length - 1] };
+  }
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  let saveTimer = null;
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem("m20-v2-state", JSON.stringify(state)); } catch (e) { /* ignore */ }
+    }, 300);
+  }
+
+  function refreshReceived() {
+    const el = $("#inpReceived");
+    if (!el) return;
+    el.value = fmt(Math.max(0, state.monthlyCard - state.advance));
+  }
+
+  function todayAllocation(R, S, A) {
+    const t = transfer();
+    const expected = Math.max(0, state.monthlyCard - A);
+    const excess = Math.max(0, S - expected);
+    let extraSavings = 0;
+    if (state.excessMode === "save") extraSavings = excess;
+    else if (state.excessMode === "split") extraSavings = excess * 0.2;
+    const total = Math.min(t + R + extraSavings, R + S);
+    const card = Math.max(0, R + S - total);
+    const budget = card + A;
+    const targetC = cushionTarget();
+    const targetG = state.goal;
+    let c = 0, g = 0, cap = 0;
+    if (state.mode === 2) {
+      g = Math.min(total, Math.max(targetG - state.goalSaved, 0));
+      c = Math.min(total - g, Math.max(targetC - state.cushionSaved, 0));
+      cap = total - g - c;
+    } else {
+      const cWanted = Math.min(state.cushionFlow + R, total);
+      const cRoom = Math.max(targetC - state.cushionSaved, 0);
+      c = Math.min(cWanted, cRoom);
+      const gRoom = Math.max(targetG - state.goalSaved, 0);
+      g = Math.min(Math.max(0, total - c), gRoom);
+      const goalWanted = Math.max(0, total - c);
+      if (goalWanted > g && c < cRoom) {
+        c += Math.min(goalWanted - g, cRoom - c);
+      }
+      cap = total - c - g;
+      if (cap < 0) cap = 0;
+    }
+    return { total, card, budget, c, g, cap, t, expected, excess, extraSavings };
+  }
+
+  function renderToday() {
+    const R = Math.max(0, parseNum($("#inpRemainder").value));
+    const S = Math.max(0, parseNum($("#inpReceived").value));
+    const A = Math.max(0, state.advance);
+    const a = todayAllocation(R, S, A);
+
+    const excessLabel = () => ({
+      save: "в накопления",
+      split: "80/20",
+      card: "на карту"
+    }[state.excessMode] || "в накопления");
+
+    $("#chipIncome").textContent = fmt0(state.monthlyCard);
+    $("#chipGoal").textContent = fmt0(state.goal);
+    $("#chipMode").textContent = modeLabel(state.mode);
+
+    $("#resTotal").textContent = fmt(a.total);
+    $("#resCushion").textContent = fmt(a.c);
+    $("#resGoal").textContent = fmt(a.g);
+    $("#resCard").textContent = fmt(a.card);
+    $("#resCapitalRow").classList.toggle("hidden", a.cap < 0.005);
+    $("#resCapital").textContent = fmt(a.cap);
+    $("#advNote").innerHTML = A > 0.005
+      ? "+ аванс " + fmt(A) + " → <b>" + fmt(a.budget) + "</b> на месяц"
+      : "Без аванса · бюджет " + fmt(a.budget) + " Br";
+    $("#dnpsText").textContent = state.dnpsEmployee > 0
+      ? "ДНПС уже удержан: " + fmt(state.dnpsEmployee) + " Br"
+      : "ДНПС не удержан";
+    $("#whyBody").innerHTML =
+      "База до ДНПС — <b>" + fmt(base()) + " Br</b> (" + fmt(state.monthlyCard) + " на карте + " + fmt(state.dnpsEmployee) + " ДНПС).<br>" +
+      "80% на жизнь — " + fmt(life()) + " Br; 20% в сбережения — " + fmt(plan()) + " Br.<br>" +
+      "Перевод: " + fmt(plan()) + " − " + fmt(state.dnpsEmployee) + " = <b>" + fmt(a.t) + " Br</b>; итого — <b>" + fmt(a.total) + " Br</b>.<br>" +
+      "На карте: " + fmt(S) + " − " + fmt(a.total) + " = <b>" + fmt(a.card) + " Br</b>.<br>" +
+      "15-го придёт аванс " + fmt(A) + " → всего <b>" + fmt(a.budget) + " Br</b>. " +
+      (a.excess > 0.005
+        ? "Превышение " + fmt(a.excess) + " Br: " + excessLabel() + ".<br>"
+        : "") +
+      '<button class="link" data-sheet="income">изменить аванс</button>';
+
+    const warn = $("#warn");
+    if (a.excess > 1) {
+      warn.classList.remove("hidden");
+      warn.textContent = "Пришло на " + fmt(a.excess) + " Br больше плана. Превышение: " + excessLabel() + ". Бюджет " + fmt(a.budget) + " Br.";
+    } else if (S < a.expected - 1) {
+      warn.classList.remove("hidden");
+      warn.textContent = "Пришло на " + fmt(a.expected - S) + " Br меньше плана. Бюджет " + fmt(a.budget) + " Br вместо " + fmt(life()) + " Br.";
+    } else {
+      warn.classList.add("hidden");
+    }
+    $("#onboardBanner").classList.toggle("hidden", !!state.onboarded);
+  }
+
+  function renderGoals() {
+    const target = state.goal;
+    const pct = target > 0 ? clamp(state.goalSaved / target * 100, 0, 100) : 0;
+    const sim = simulate(state.mode, 20, { goal: state.goalSaved, cushion: state.cushionSaved });
+    $("#goalName").textContent = state.goalName;
+    $("#goalNow").textContent = fmt(state.goalSaved);
+    $("#goalTarget").textContent = fmt(target);
+    $("#goalPill").textContent = Math.round(pct) + "%";
+    $("#goalBar").style.width = pct + "%";
+    $("#goalSub").textContent = sim.goalMonth == null
+      ? "цель не достигается"
+      : "осталось " + fmt(Math.max(0, target - state.goalSaved)) + " · " + sim.goalMonth + " мес.";
+    $("#goalDate").textContent = sim.goalMonth == null ? "—" : monthName(sim.goalMonth);
+    $("#goalUsd").textContent = state.usdOn ? "≈ $" + fmt0(state.goalSaved / (state.usdRate || 3.2)) : "USD: выкл.";
+
+    const cTarget = cushionTarget();
+    const cPct = cTarget > 0 ? clamp(state.cushionSaved / cTarget * 100, 0, 100) : 0;
+    $("#cushionNow").textContent = fmt(state.cushionSaved);
+    $("#cushionTarget").textContent = fmt(cTarget);
+    $("#cushionSub").textContent = state.cushionMonths + " мес. расходов";
+    $("#cushionBar").style.width = cPct + "%";
+    $("#cushionMonths").textContent = fmt(state.cushionSaved / Math.max(1, life()));
+    $("#cushionPct").textContent = Math.round(cPct) + "%";
+
+    const fv = dnpsFv();
+    $("#pensionFv").textContent = fmt0(fv);
+    $("#pensionSub").textContent = state.years + " лет" + (state.dnpsTotal > 0 ? " · " + fmt(state.dnpsTotal) + " Br/мес" : " · нет ДНПС");
+    $("#pensionMonthly").textContent = fmt(fv / (state.payout * 12)) + " Br/мес";
+    $$("#payoutToggle [data-payout]").forEach((b) => b.classList.toggle("active", Number(b.dataset.payout) === state.payout));
+    $("#capitalSub").textContent = "0,00 Br · " + fmt(state.depositRate * 100) + "%";
+  }
+
+  function renderMore() {
+    $("#rowIncome").textContent = fmt0(state.monthlyCard);
+    $("#rowDnps").textContent = state.dnpsEmployee > 0 ? fmt(state.dnpsEmployee) : "нет";
+    $("#rowCushion").textContent = state.cushionMonths + " мес.";
+    $("#rowGoal").textContent = fmt0(state.goal);
+    $("#rowRates").textContent = pct(state.cushionRate * 100) + "% · " + pct(state.depositRate * 100) + "%";
+    $("#rowScenarios").textContent = state.horizon + " лет";
+    $("#rowProfile").textContent = "Основной";
+  }
+
+  function renderAll() {
+    renderToday();
+    renderGoals();
+    renderMore();
+    scheduleSave();
+  }
+
+  function showScreen(name) {
+    $$(".screen").forEach((s) => s.classList.toggle("active", s.id === "screen-" + name));
+    $$(".navbtn").forEach((b) => b.classList.toggle("active", b.dataset.screen === name));
+    const meta = {
+      today: ["1 декабря, понедельник", "День зарплаты"],
+      goals: ["Прогресс", "Цели"],
+      more: ["Настройки и данные", "Ещё"]
+    }[name] || ["", "Мои 20%"];
+    $("#eyebrow").textContent = meta[0];
+    $("#title").textContent = meta[1];
+    $("#phoneBody").scrollTop = 0;
+    if (name === "goals") renderGoals();
+    if (name === "more") renderMore();
+    scheduleSave();
+  }
+
+  /* ---------------- sheets ---------------- */
+  let sheetName = null;
+  let obStep = 1;
+  let obMonths = 3;
+
+  const TITLES = {
+    income: "Доход и аванс",
+    goal: "Цель",
+    mode: "Режим распределения",
+    other: "Другое поступление",
+    cushion: "Подушка",
+    dnps: "ДНПС",
+    rates: "Ставки и правила",
+    simulator: "Сценарии",
+    profiles: "Профили",
+    data: "Резервная копия",
+    help: "Как это работает",
+    zen: "Инструкция для Дзен-мани",
+    about: "О приложении",
+    capital: "Долгосрочный капитал",
+    onboarding: "Настройка"
+  };
+
+  function openSheet(name) {
+    sheetName = name;
+    if (name === "onboarding") { obStep = 1; obMonths = state.cushionMonths; }
+    $("#sheetTitle").textContent = TITLES[name] || "";
+    $("#sheetBody").innerHTML = sheetHtml(name);
+    $("#sheetFoot").innerHTML = sheetFoot(name);
+    $("#sheetOverlay").classList.add("show");
+    $("#sheet").classList.add("show");
+    bindSheet(name);
+    updateSheetPreview(name);
+    if (name === "simulator") drawSim();
+  }
+
+  function closeSheet() {
+    $("#sheet").classList.remove("show");
+    $("#sheetOverlay").classList.remove("show");
+    sheetName = null;
+  }
+
+  function sheetFoot(name) {
+    if (name === "onboarding") {
+      return '<button class="btn ghost" id="obSkip">Пропустить</button><button class="btn primary" id="obNext">Далее</button>';
+    }
+    if (name === "simulator") {
+      return '<button class="btn secondary" id="shDone">Закрыть</button>';
+    }
+    return '<button class="btn primary" id="shDone">Готово</button>';
+  }
+
+  function sheetHtml(name) {
+    if (name === "income") {
+      return '<p class="sheet-lead">Налоги уже учтены в сумме на карте. ДНПС — отдельно, если вы участвуете.</p>' +
+        '<label class="sfield"><span>На карту за месяц</span><span class="amount"><input data-bind="monthlyCard" value="' + fmt(state.monthlyCard) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<label class="sfield"><span>ДНПС удержано</span><span class="amount"><input data-bind="dnpsEmployee" value="' + fmt(state.dnpsEmployee) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<label class="sfield"><span>Аванс 15-го</span><span class="amount"><input data-bind="advance" value="' + fmt(state.advance) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<div class="chain" id="shChain">' +
+        '<div><span>На карту за месяц</span><b id="shChainCard"></b></div>' +
+        '<div><span>+ ДНПС удержано</span><b id="shChainDnps"></b></div>' +
+        '<div class="sum"><span>= база до ДНПС</span><b id="shChainBase"></b></div>' +
+        '<div><span>80% на жизнь</span><b id="shChainLife"></b></div>' +
+        '<div><span>20% в сбережения</span><b id="shChainSave"></b></div>' +
+        '<div><span>− ДНПС</span><b id="shChainDnps2"></b></div>' +
+        '<div class="sum"><span>= перевод с карты</span><b id="shChainTransfer"></b></div>' +
+        '<div><span>− аванс</span><b id="shChainAdvance"></b></div>' +
+        '<div class="sum"><span>= основная выплата</span><b id="shChainMain"></b></div>' +
+        '</div>' +
+        '<div class="sfield" style="display:block"><span>Что делать с превышением</span>' +
+        '<div class="segmented" id="excessMode" style="margin-top:6px">' +
+        '<button data-excess="save"' + (state.excessMode === "save" ? ' class="active"' : '') + '>В накопления</button>' +
+        '<button data-excess="split"' + (state.excessMode === "split" ? ' class="active"' : '') + '>80/20</button>' +
+        '<button data-excess="card"' + (state.excessMode === "card" ? ' class="active"' : '') + '>На карту</button>' +
+        '</div></div>' +
+        '<div class="preview" id="shPreview"></div>' +
+        '<p class="sheet-note">Налоги, льготы и медстрахование не моделируются: «на карту» — это фактическая сумма. Если ДНПС нет, оставьте 0. «В накопления» сохраняет бюджет на жизнь; «80/20» делит превышение; «На карту» оставляет всё на карте.</p>';
+    }
+    if (name === "goal") {
+      return '<p class="sheet-lead">Одна цель. Приложение посчитает дату по текущему балансу и режиму.</p>' +
+        '<label class="sfield"><span>Название</span><input type="text" data-bind="goalName" data-kind="text" value="' + escapeHtml(state.goalName) + '"></label>' +
+        '<label class="sfield"><span>Стоимость</span><span class="amount"><input data-bind="goal" value="' + fmt(state.goal) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<div class="srow"><span>Осталось</span><b id="shGoalLeft">' + fmt(Math.max(0, state.goal - state.goalSaved)) + ' Br</b></div>' +
+        '<label class="srow toggle-row"><span>Пересчёт в USD</span><span class="switch"><input type="checkbox" data-toggle="usdOn"' + (state.usdOn ? ' checked' : '') + '><i></i></span></label>' +
+        '<label class="sfield" id="shUsdRow"><span>Курс USD/BYN</span><span class="amount"><input data-bind="usdRate" value="' + fmt(state.usdRate) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<div class="preview" id="shGoalPreview"></div>';
+    }
+    if (name === "mode") {
+      return '<p class="sheet-lead">Один режим на все месяцы. Его можно менять в любой момент.</p>' +
+        '<div class="mode-list">' +
+        modeOption(1, "Равномерно", "100 Br в подушку, 191,80 — в цель") +
+        modeOption(2, "Сначала цель", "Весь поток в цель, потом подушка") +
+        modeOption(3, "Старт в цель", "2 000 Br сразу в цель, подушка с нуля") +
+        '</div>' +
+        '<div class="preview" id="shModePreview"></div>';
+    }
+    if (name === "other") {
+      return '<p class="sheet-lead">Разовый расчёт. Он не меняет основную зарплату.</p>' +
+        '<div class="segmented" id="otherTabs"><button data-other="advance">Аванс</button><button data-other="vacation" class="active">Отпускные</button><button data-other="bonus">Премия</button></div>' +
+        '<div id="otherBody" style="margin-top:9px"></div>';
+    }
+    if (name === "cushion") {
+      return '<p class="sheet-lead">Сколько месяцев жизни должна закрывать подушка.</p>' +
+        '<div class="choice-row" id="shCushionChoices">' +
+        '<button class="choice' + (state.cushionMonths === 3 ? ' active' : '') + '" data-cmonths="3"><b>3 месяца</b><span>' + fmt(life() * 3) + ' Br</span></button>' +
+        '<button class="choice' + (state.cushionMonths === 6 ? ' active' : '') + '" data-cmonths="6"><b>6 месяцев</b><span>' + fmt(life() * 6) + ' Br</span></button>' +
+        '</div>' +
+        '<div class="preview" id="shCushionPreview"></div>';
+    }
+    if (name === "dnps") {
+      return '<p class="sheet-lead">ДНПС не моделируется: вводите фактические суммы из расчётного листка и приложения «Стравита».</p>' +
+        '<label class="sfield"><span>Удержано на ДНПС</span><span class="amount"><input data-bind="dnpsEmployee" value="' + fmt(state.dnpsEmployee) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<label class="sfield"><span>Всего в ДНПС с работодателем</span><span class="amount"><input data-bind="dnpsTotal" value="' + fmt(state.dnpsTotal) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<label class="sfield"><span>Ставка рефинансирования</span><span class="amount"><input data-bind="refinance" data-scale="100" value="' + fmt(state.refinance * 100) + '" inputmode="decimal"><span>%</span></span></label>' +
+        '<label class="sfield"><span>Срок до пенсии</span><span class="amount"><input data-bind="years" value="' + state.years + '" inputmode="numeric"><span>лет</span></span></label>' +
+        '<div class="srow"><span>Срок выплаты</span><span class="segmented" id="shPayout" style="width:130px"><button data-payout="5"' + (state.payout === 5 ? ' class="active"' : '') + '>5 лет</button><button data-payout="10"' + (state.payout === 10 ? ' class="active"' : '') + '>10 лет</button></span></div>' +
+        '<div class="preview" id="shDnpsPreview"></div>' +
+        '<p class="sheet-note">«Всего с работодателем» нужно только для прогноза пенсии. Если не знаете — оставьте 0: дневной бюджет от этого не зависит.</p>';
+    }
+    if (name === "rates") {
+      return '<p class="sheet-lead">Доходность и правила, которые редко меняются.</p>' +
+        '<label class="sfield"><span>Норма сбережений</span><span class="amount"><input data-bind="savingsRate" data-scale="100" value="' + fmt(state.savingsRate * 100) + '" inputmode="decimal"><span>%</span></span></label>' +
+        '<label class="sfield"><span>Ставка подушки</span><span class="amount"><input data-bind="cushionRate" data-scale="100" value="' + fmt(state.cushionRate * 100) + '" inputmode="decimal"><span>%</span></span></label>' +
+        '<label class="sfield"><span>Ставка капитала</span><span class="amount"><input data-bind="depositRate" data-scale="100" value="' + fmt(state.depositRate * 100) + '" inputmode="decimal"><span>%</span></span></label>' +
+        '<label class="sfield"><span>Стартовый капитал</span><span class="amount"><input data-bind="start" value="' + fmt(state.start) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<div class="preview" id="shRatesPreview"></div>' +
+        '<p class="sheet-note">Поток в подушку 100 Br/мес — параметр режима «Равномерно».</p>';
+    }
+    if (name === "simulator") {
+      return '<p class="sheet-lead">Как растут корзины при разных режимах. ДНПС считается отдельно.</p>' +
+        '<div class="srow" style="border:0;padding-top:0"><span>Горизонт</span><b><span id="simYears">' + state.horizon + '</span> лет</b></div>' +
+        '<input type="range" class="range" id="simHorizon" min="1" max="20" step="1" value="' + state.horizon + '">' +
+        '<div class="segmented" id="simModes" style="margin-top:5px">' +
+        '<button data-mode="1"' + (state.mode === 1 ? ' class="active"' : '') + '>Баланс</button>' +
+        '<button data-mode="2"' + (state.mode === 2 ? ' class="active"' : '') + '>Цель</button>' +
+        '<button data-mode="3"' + (state.mode === 3 ? ' class="active"' : '') + '>Буст</button>' +
+        '</div>' +
+        '<div class="chart-legend"><span><i class="total"></i>Всего</span><span><i class="goal"></i>Цель</span><span><i class="cushion"></i>Подушка</span><span><i class="capital"></i>Капитал</span></div>' +
+        '<div class="chart-card"><svg class="chart" id="simChart" viewBox="0 0 340 160"></svg></div>' +
+        '<div class="sim-stats"><div><small>Цель</small><b id="simGoal">—</b></div><div><small>Подушка</small><b id="simCushion">—</b></div><div><small>Капитал</small><b id="simCapital">—</b></div></div>' +
+        '<table class="cmp"><thead><tr><th>Режим</th><th>Цель</th><th>Подушка</th><th>Капитал</th></tr></thead><tbody id="simTableBody"></tbody></table>' +
+        '<button class="btn primary" id="simApply" style="width:100%;margin-top:9px">Применить режим</button>';
+    }
+    if (name === "profiles") {
+      return '<p class="sheet-lead">Готовые наборы настроек. Загрузка заменит текущие параметры.</p>' +
+        profileRow("basic", "О", "Основной", "20% · подушка 3 мес.") +
+        profileRow("conservative", "К", "Консервативный", "25% · подушка 6 мес. · 10%") +
+        profileRow("goal2027", "Ц", "Цель 2027", "режим «Сначала цель» · 13%");
+    }
+    if (name === "data") {
+      return '<p class="sheet-lead">Настройки и балансы сохраняются только на этом устройстве.</p>' +
+        '<button class="btn primary" id="dataExport" style="width:100%"><svg class="i"><use href="#i-download"/></svg>Скачать JSON</button>' +
+        '<div class="btn-row" style="margin-top:7px"><button class="btn secondary" id="dataImport"><svg class="i"><use href="#i-upload"/></svg>Импорт</button><button class="btn secondary" id="dataCsv"><svg class="i"><use href="#i-file"/></svg>CSV</button></div>' +
+        '<p class="sheet-note">JSON — полная резервная копия. CSV — график платежей для таблицы.</p>' +
+        '<div class="preview" style="margin-top:10px"><svg class="i" style="width:12px;height:12px;vertical-align:-2px"><use href="#i-lock"/></svg> Без аккаунта и сетевых запросов.</div>';
+    }
+    if (name === "help") {
+      return '<p class="sheet-lead">Три идеи, которые объясняют приложение.</p>' +
+        '<div class="changes" style="margin-top:0">' +
+        '<li><b>1. Два поля</b><span>Остаток на карте и пришедшая сумма. Остальное приложение знает.</span></li>' +
+        '<li><b>2. Параметры — в чипах</b><span>Зарплата, цель и режим меняются в одном касании.</span></li>' +
+        '<li><b>3. Настройки — в «Ещё»</b><span>Ставки и ДНПС нужны редко, поэтому они не мешают.</span></li>' +
+        '</div>' +
+        '<button class="btn secondary" id="helpOnboard" style="width:100%;margin-top:10px">Показать мастер настройки</button>' +
+        '<p class="sheet-note">Полное ТЗ: <a class="link" href="../ТЗ_калькулятор_накоплений.md">открыть</a></p>';
+    }
+    if (name === "zen") {
+      return '<div class="changes">' +
+        '<li><b>Счета</b><span>«Подушка» (отзывный), «Цель» (безотзывный), «ДНПС» (учётный), «Капитал».</span></li>' +
+        '<li><b>Настройки</b><span>Включите «Считать накопительным» и исключите из свободного баланса.</span></li>' +
+        '<li><b>Переводы 1-го числа</b><span>291,80 Br на подушку/цель; 52,20 Br — в учётный счёт ДНПС.</span></li>' +
+        '<li><b>Сбережения</b><span>Не считайте категорию расходом.</span></li>' +
+        '<li><b>Отпускные</b><span>17,5% — в накопления, замороженную часть не тратьте.</span></li>' +
+        '</div>' +
+        '<button class="btn primary" id="copyZen" style="width:100%;margin-top:10px"><svg class="i"><use href="#i-copy"/></svg>Скопировать</button>';
+    }
+    if (name === "about") {
+      return '<div class="srow"><span>Версия</span><b>2.0 · макет</b></div>' +
+        '<div class="srow"><span>Схема данных</span><b>v1 · миграции</b></div>' +
+        '<div class="srow"><span>Хранилище</span><b>localStorage</b></div>' +
+        '<div class="srow"><span>Целевой стек</span><b>TypeScript + Svelte</b></div>' +
+        '<div class="srow"><span>Приватность</span><b>без аккаунта</b></div>' +
+        '<p class="sheet-note">Python не требуется: расчёты простые, поэтому выбран лёгкий статический фронтенд для GitHub Pages.</p>';
+    }
+    if (name === "capital") {
+      return '<p class="sheet-lead">Долгосрочный капитал — безотзывный вклад. Пополнения обычно доступны только первые 6 месяцев.</p>' +
+        '<div class="srow"><span>Текущий баланс</span><b>0,00 Br</b></div>' +
+        '<div class="srow"><span>Ставка</span><b>' + fmt(state.depositRate * 100) + '%</b></div>' +
+        '<div class="srow"><span>Окно пополнения</span><b>6 месяцев</b></div>' +
+        '<p class="sheet-note">Когда окно закрывается, приложение напомнит открыть следующий параллельный вклад — «лесенка».</p>' +
+        '<button class="btn secondary" id="capitalOk" style="width:100%;margin-top:10px">Понятно</button>';
+    }
+    if (name === "onboarding") {
+      return renderOnboardHtml();
+    }
+    return "";
+  }
+
+  function modeOption(value, title, sub) {
+    return '<button class="mode-option' + (state.mode === value ? ' active' : '') + '" data-mode-opt="' + value + '">' +
+      '<span class="radio"></span><span><b>' + title + '</b><small>' + sub + '</small></span></button>';
+  }
+
+  function profileRow(preset, letter, name, sub) {
+    return '<div class="srow" style="align-items:center"><span style="display:flex;align-items:center;gap:8px"><span class="row-ico" style="width:28px;height:28px;border-radius:8px">' + letter + '</span><span><b style="display:block">' + name + '</b><span style="display:block;font-size:8.5px;color:var(--faint);margin-top:1px">' + sub + '</span></span></span><button class="btn secondary small" data-preset="' + preset + '">Загрузить</button></div>';
+  }
+
+  function bindSheet(name) {
+    $$("#sheetBody [data-bind]").forEach((el) => {
+      el.addEventListener("input", () => {
+        const key = el.dataset.bind;
+        const scale = Number(el.dataset.scale || 1);
+        if (el.dataset.kind === "text") state[key] = el.value;
+        else state[key] = parseNum(el.value) / scale;
+        if (key === "monthlyCard" || key === "advance" || key === "dnpsEmployee" || key === "dnpsTotal") state[key] = Math.max(0, state[key]);
+        if (key === "goal" || key === "start") state[key] = Math.max(0, state[key]);
+        if (key === "years") state[key] = clamp(Math.round(state[key]), 1, 40);
+        if (key === "usdRate") state[key] = Math.max(0.01, state[key]);
+        if (key === "savingsRate") state[key] = clamp(state[key], 0, 1);
+        if (key === "cushionRate" || key === "depositRate") state[key] = clamp(state[key], 0, 0.3);
+        if (key === "refinance") state[key] = clamp(state[key], 0, 0.5);
+        if (key === "dnpsEmployee" && state.dnpsEmployee <= 0) state.dnpsTotal = 0;
+        if (key === "monthlyCard" || key === "advance") refreshReceived();
+        renderAll();
+        updateSheetPreview(name);
+      });
+    });
+
+    $$("#sheetBody [data-toggle]").forEach((el) => {
+      el.addEventListener("change", () => {
+        state[el.dataset.toggle] = el.checked;
+        renderAll();
+        updateSheetPreview(name);
+      });
+    });
+
+    $$("#sheetBody [data-excess]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.excessMode = b.dataset.excess;
+        $$("#sheetBody [data-excess]").forEach((x) => x.classList.toggle("active", x === b));
+        renderAll();
+        updateSheetPreview(name);
+      });
+    });
+
+    $$("#sheetBody [data-mode-opt]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.mode = Number(b.dataset.modeOpt);
+        $$("#sheetBody [data-mode-opt]").forEach((x) => x.classList.toggle("active", x === b));
+        renderAll();
+        updateSheetPreview(name);
+      });
+    });
+
+    $$("#sheetBody [data-cmonths]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.cushionMonths = Number(b.dataset.cmonths) === 6 ? 6 : 3;
+        $$("#sheetBody [data-cmonths]").forEach((x) => x.classList.toggle("active", x === b));
+        renderAll();
+        updateSheetPreview(name);
+      });
+    });
+
+    $$("#sheetBody [data-preset]").forEach((b) => {
+      b.addEventListener("click", () => {
+        applyPreset(b.dataset.preset);
+        closeSheet();
+        toast("Профиль загружен");
+      });
+    });
+
+    if (name === "other") {
+      $$("#otherTabs button").forEach((b) => {
+        b.addEventListener("click", () => {
+          $$("#otherTabs button").forEach((x) => x.classList.toggle("active", x === b));
+          renderOther(b.dataset.other);
+        });
+      });
+      renderOther("vacation");
+    }
+
+    if (name === "simulator") {
+      $("#simHorizon").addEventListener("input", (e) => {
+        state.horizon = clamp(Math.round(parseNum(e.target.value)), 1, 20);
+        $("#simYears").textContent = state.horizon;
+        drawSim();
+        renderMore();
+        scheduleSave();
+      });
+      $$("#simModes button").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.mode = Number(b.dataset.mode);
+          $$("#simModes button").forEach((x) => x.classList.toggle("active", x === b));
+          drawSim();
+          renderAll();
+        });
+      });
+      $("#simApply").addEventListener("click", () => {
+        closeSheet();
+        toast("Режим применён");
+      });
+      $("#simTableBody").addEventListener("click", (e) => {
+        const tr = e.target.closest("tr[data-mode]");
+        if (!tr) return;
+        state.mode = Number(tr.dataset.mode);
+        $$("#simModes button").forEach((x) => x.classList.toggle("active", Number(x.dataset.mode) === state.mode));
+        drawSim();
+        renderAll();
+      });
+    }
+
+    if (name === "data") {
+      $("#dataExport").addEventListener("click", exportJson);
+      $("#dataImport").addEventListener("click", () => $("#importFile").click());
+      $("#dataCsv").addEventListener("click", exportCsv);
+    }
+
+    if (name === "help") {
+      $("#helpOnboard").addEventListener("click", () => {
+        closeSheet();
+        openSheet("onboarding");
+      });
+    }
+
+    if (name === "zen") {
+      $("#copyZen").addEventListener("click", () => copyText(ZEN_TEXT));
+    }
+
+    if (name === "capital") {
+      $("#capitalOk").addEventListener("click", closeSheet);
+    }
+
+    if (name === "onboarding") {
+      bindOnboarding();
+    }
+
+    const done = $("#shDone");
+    if (done) done.addEventListener("click", closeSheet);
+  }
+
+  function updateSheetPreview(name) {
+    if (name === "income") {
+      const c = state.monthlyCard;
+      const d = state.dnpsEmployee;
+      const n = base();
+      const main = Math.max(0, c - state.advance);
+      const set = (id, v) => { const el = $(id); if (el) el.textContent = fmt(v) + " Br"; };
+      set("#shChainCard", c);
+      set("#shChainDnps", d);
+      set("#shChainBase", n);
+      set("#shChainLife", life());
+      set("#shChainSave", plan());
+      set("#shChainDnps2", d);
+      set("#shChainTransfer", transfer());
+      set("#shChainAdvance", state.advance);
+      set("#shChainMain", main);
+      const p = $("#shPreview");
+      if (p) p.innerHTML = "Основная выплата: <b>" + fmt(main) + " Br</b> · перевод " + fmt(transfer()) + " Br";
+    }
+    if (name === "goal") {
+      const left = $("#shGoalLeft");
+      if (left) left.textContent = fmt(Math.max(0, state.goal - state.goalSaved)) + " Br";
+      const row = $("#shUsdRow");
+      if (row) row.classList.toggle("hidden", !state.usdOn);
+      const p = $("#shGoalPreview");
+      if (p) {
+        const sim = simulate(state.mode, 20, { goal: state.goalSaved, cushion: state.cushionSaved });
+        p.innerHTML = sim.goalMonth == null
+          ? "Цель не достигается за 20 лет при текущем потоке."
+          : "Ориентировочно <b>" + sim.goalMonth + " мес.</b> · " + monthName(sim.goalMonth) + (state.usdOn ? " · ≈ $" + fmt0(state.goal / state.usdRate) : "");
+      }
+    }
+    if (name === "mode") {
+      const p = $("#shModePreview");
+      if (p) p.textContent = "Сейчас: " + modeLabel(state.mode) + " · перевод " + fmt(transfer()) + " Br/мес";
+    }
+    if (name === "cushion") {
+      const p = $("#shCushionPreview");
+      if (p) p.innerHTML = "Сейчас <b>" + fmt(state.cushionSaved) + " / " + fmt(cushionTarget()) + " Br</b> · " + fmt(state.cushionSaved / Math.max(1, life())) + " мес. жизни";
+    }
+    if (name === "dnps") {
+      const fv = dnpsFv();
+      const p = $("#shDnpsPreview");
+      if (p) p.innerHTML = state.dnpsTotal > 0
+        ? "Удержание <b>" + fmt(state.dnpsEmployee) + " Br</b> · в «Стравиту» <b>" + fmt(state.dnpsTotal) + " Br/мес</b> · капитал <b>" + fmt0(fv) + " Br</b> · прибавка " + fmt(fv / (state.payout * 12)) + " Br/мес"
+        : "Укажите сумму в ДНПС с работодателем, чтобы увидеть прогноз. Дневной бюджет от неё не зависит.";
+      syncPayoutButtons();
+    }
+    if (name === "rates") {
+      const p = $("#shRatesPreview");
+      if (p) p.innerHTML = "Подушка: <b>" + fmt(cushionTarget()) + " Br</b> · капитал " + fmt(state.depositRate * 100) + "% · норма " + Math.round(state.savingsRate * 100) + "%";
+    }
+  }
+
+  function syncPayoutButtons() {
+    $$("#payoutToggle [data-payout], #shPayout [data-payout]").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.payout) === state.payout);
+    });
+  }
+
+  /* ---------------- other income ---------------- */
+  let otherType = "vacation";
+
+  function renderOther(type) {
+    otherType = type;
+    const body = $("#otherBody");
+    if (!body) return;
+    if (type === "advance") {
+      body.innerHTML = '<label class="sfield"><span>Сумма аванса</span><span class="amount"><input id="otherAmount" value="' + fmt(state.advance) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<div class="preview" id="otherResult"></div>' +
+        '<p class="sheet-note">Аванс не дробится и остаётся на карте. Все переводы — 1-го числа.</p>';
+    } else if (type === "vacation") {
+      body.innerHTML = '<label class="sfield"><span>Сумма отпускных</span><span class="amount"><input id="otherAmount" value="1 000,00" inputmode="decimal"><span>Br</span></span></label>' +
+        '<label class="sfield"><span>Всего дней</span><span class="amount"><input id="otherDays" value="14" inputmode="numeric"><span>дн.</span></span></label>' +
+        '<label class="sfield"><span>Дней на следующий месяц</span><span class="amount"><input id="otherNext" value="5" inputmode="numeric"><span>дн.</span></span></label>' +
+        '<div class="preview" id="otherResult"></div>' +
+        '<p class="sheet-note">Замороженная часть — деньги следующего месяца. С неё сбережение не удерживается.</p>';
+    } else {
+      body.innerHTML = '<label class="sfield"><span>Сумма премии</span><span class="amount"><input id="otherAmount" value="1 000,00" inputmode="decimal"><span>Br</span></span></label>' +
+        '<div class="sfield"><span>Доля в накопления</span><b><span id="otherPct">70</span>%</b></div>' +
+        '<input type="range" class="range" id="otherRange" min="50" max="80" step="5" value="70">' +
+        '<div class="preview" id="otherResult"></div>' +
+        '<p class="sheet-note">Накопительная часть идёт в цель, после её закрытия — в капитал.</p>';
+    }
+    bindOther();
+    updateOther();
+  }
+
+  function bindOther() {
+    $$("#otherBody input").forEach((el) => {
+      el.addEventListener("input", updateOther);
+    });
+    const range = $("#otherRange");
+    if (range) range.addEventListener("input", updateOther);
+  }
+
+  function updateOther() {
+    const amount = Math.max(0, parseNum($("#otherAmount") ? $("#otherAmount").value : 0));
+    const out = $("#otherResult");
+    if (!out) return;
+    if (otherType === "advance") {
+      const R = Math.max(0, parseNum($("#inpRemainder").value));
+      out.innerHTML = "На карте после аванса: <b>" + fmt(R + amount) + " Br</b> · план " + fmt(life()) + " Br";
+    } else if (otherType === "vacation") {
+      const days = Math.max(1, Math.floor(parseNum($("#otherDays").value)));
+      const next = clamp(Math.floor(parseNum($("#otherNext").value)), 0, days);
+      const frozen = amount * next / days;
+      const current = amount - frozen;
+      const save = current * 0.175;
+      const spend = current - save;
+      out.innerHTML = "Заморозить: <b>" + fmt(frozen) + " Br</b><br>В накопления: <b>" + fmt(save) + " Br</b><br>На расходы: <b>" + fmt(spend) + " Br</b>";
+    } else {
+      const pct = clamp(parseNum($("#otherRange").value), 50, 80);
+      $("#otherPct").textContent = pct;
+      out.innerHTML = "В накопления: <b>" + fmt(amount * pct / 100) + " Br</b><br>На расходы: " + fmt(amount * (1 - pct / 100)) + " Br";
+    }
+  }
+
+  /* ---------------- onboarding ---------------- */
+  function renderOnboardHtml() {
+    const width = (obStep / 3) * 100;
+    if (obStep === 1) {
+      return '<div class="onb-progress"><i style="width:' + width + '%"></i></div>' +
+        '<div class="onb-kicker">Шаг 1 из 3</div>' +
+        '<div class="onb-title">Сколько приходит на карту за месяц?</div>' +
+        '<p class="onb-lead">После всех налогов. Налоги не моделируем — берём фактическую сумму.</p>' +
+        '<label class="sfield"><span>На карту за месяц</span><span class="amount"><input id="obNet" value="' + fmt(state.monthlyCard) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<label class="sfield"><span>ДНПС удержано</span><span class="amount"><input id="obDnps" value="' + fmt(state.dnpsEmployee) + '" inputmode="decimal"><span>Br</span></span></label>' +
+        '<div class="onb-hint">Оба числа — из расчётного листка. Если ДНПС нет, оставьте 0.</div>';
+    }
+    if (obStep === 2) {
+      return '<div class="onb-progress"><i style="width:' + width + '%"></i></div>' +
+        '<div class="onb-kicker">Шаг 2 из 3</div>' +
+        '<div class="onb-title">На что копите?</div>' +
+        '<p class="onb-lead">Одна цель — так проще. Название и стоимость можно поменять позже.</p>' +
+        '<label class="sfield"><span>Название</span><input type="text" id="obGoalName" value="' + escapeHtml(state.goalName) + '"></label>' +
+        '<label class="sfield"><span>Стоимость</span><span class="amount"><input id="obGoal" value="' + fmt(state.goal) + '" inputmode="decimal"><span>Br</span></span></label>';
+    }
+    return '<div class="onb-progress"><i style="width:' + width + '%"></i></div>' +
+      '<div class="onb-kicker">Шаг 3 из 3</div>' +
+      '<div class="onb-title">Подушка на сколько месяцев?</div>' +
+      '<p class="onb-lead">Резерв на случай потери дохода. Обычно 3–6 месяцев.</p>' +
+      '<div class="choice-row">' +
+      '<button class="choice' + (obMonths === 3 ? ' active' : '') + '" data-obmonths="3"><b>3 месяца</b><span>' + fmt(life() * 3) + ' Br</span></button>' +
+      '<button class="choice' + (obMonths === 6 ? ' active' : '') + '" data-obmonths="6"><b>6 месяцев</b><span>' + fmt(life() * 6) + ' Br</span></button>' +
+      '</div>' +
+      '<div class="onb-hint">Потом всё это можно изменить в «Ещё».</div>';
+  }
+
+  function bindOnboarding() {
+    const next = $("#obNext");
+    if (next) next.textContent = obStep === 3 ? "Начать" : "Далее";
+    const skip = $("#obSkip");
+    if (skip) skip.addEventListener("click", finishOnboarding);
+    if (next) next.addEventListener("click", () => {
+      if (obStep === 1) {
+        state.monthlyCard = Math.max(0, parseNum($("#obNet").value));
+        state.dnpsEmployee = Math.max(0, parseNum($("#obDnps").value));
+        if (state.dnpsEmployee <= 0) state.dnpsTotal = 0;
+        else if (state.dnpsTotal <= 0) state.dnpsTotal = 113.16;
+        refreshReceived();
+        obStep = 2;
+        renderSheet("onboarding");
+      } else if (obStep === 2) {
+        const name = $("#obGoalName").value.trim();
+        if (name) state.goalName = name.slice(0, 60);
+        state.goal = Math.max(1, parseNum($("#obGoal").value));
+        obStep = 3;
+        renderSheet("onboarding");
+      } else {
+        state.cushionMonths = obMonths;
+        finishOnboarding();
+      }
+    });
+    $$("#sheetBody [data-obmonths]").forEach((b) => {
+      b.addEventListener("click", () => {
+        obMonths = Number(b.dataset.obmonths) === 6 ? 6 : 3;
+        $$("#sheetBody [data-obmonths]").forEach((x) => x.classList.toggle("active", x === b));
+      });
+    });
+  }
+
+  function renderSheet(name) {
+    $("#sheetBody").innerHTML = sheetHtml(name);
+    $("#sheetFoot").innerHTML = sheetFoot(name);
+    bindSheet(name);
+    updateSheetPreview(name);
+  }
+
+  function finishOnboarding() {
+    state.onboarded = true;
+    state.cushionMonths = obMonths;
+    try { localStorage.setItem("m20-v2-state", JSON.stringify(state)); } catch (e) { /* ignore */ }
+    closeSheet();
+    renderAll();
+    toast("Готово. Можно считать");
+  }
+
+  /* ---------------- simulator ---------------- */
+  function compact(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".", ",") + " млн";
+    if (n >= 1e3) return Math.round(n / 1e3) + " тыс.";
+    return fmt0(n);
+  }
+
+  function drawSim() {
+    const svg = $("#simChart");
+    if (!svg) return;
+    const sim = simulate(state.mode, state.horizon);
+    const all = sim.all;
+    const W = 340, H = 160, L = 31, R = 6, T = 10, B = 21;
+    const N = all.length - 1;
+    const max = Math.max(1000, ...all.map((p) => p.total));
+    const x = (m) => L + (W - L - R) * (m / N);
+    const y = (v) => H - B - (H - B - T) * (v / max);
+    const path = (key) => all.map((p, i) => (i ? "L" : "M") + x(p.m).toFixed(1) + "," + y(p[key]).toFixed(1)).join(" ");
+
+    let html = '<defs><linearGradient id="areaGrad2" x1="0" y1="0" x2="0" y2="1"><stop class="grad-a" offset="0"/><stop class="grad-b" offset="1"/></linearGradient></defs>';
+    for (let i = 0; i <= 3; i++) {
+      const v = max * i / 3;
+      const yy = y(v);
+      html += '<line class="grid" x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '"/>';
+      html += '<text class="axis" x="' + (L - 4) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end">' + compact(v) + "</text>";
+    }
+    [0, Math.round(state.horizon / 2), state.horizon].forEach((yr) => {
+      const m = yr * 12;
+      html += '<text class="axis" x="' + x(m).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + yr + " г.</text>";
+    });
+    const area = "M" + x(0).toFixed(1) + "," + (H - B) + " " +
+      all.map((p) => "L" + x(p.m).toFixed(1) + "," + y(p.total).toFixed(1)).join(" ") +
+      " L" + x(N).toFixed(1) + "," + (H - B) + " Z";
+    html += '<path class="area" d="' + area + '"/>';
+    html += '<path class="line total" d="' + path("total") + '"/>';
+    html += '<path class="line goal" d="' + path("goal") + '"/>';
+    html += '<path class="line cushion" d="' + path("cushion") + '"/>';
+    html += '<path class="line capital" d="' + path("capital") + '"/>';
+    svg.innerHTML = html;
+
+    $("#simGoal").textContent = sim.goalMonth == null ? "—" : sim.goalMonth + " мес.";
+    $("#simCushion").textContent = sim.cushionMonth == null ? "—" : sim.cushionMonth + " мес.";
+    $("#simCapital").textContent = fmt0(sim.end.capital) + " Br";
+
+    const labels = { 1: "Баланс", 2: "Цель", 3: "Буст" };
+    $("#simTableBody").innerHTML = [1, 2, 3].map((mode) => {
+      const s = simulate(mode, state.horizon);
+      return '<tr data-mode="' + mode + '" class="' + (mode === state.mode ? "sel" : "") + '"><td>' + labels[mode] + '</td><td>' +
+        (s.goalMonth == null ? "—" : s.goalMonth) + '</td><td>' + (s.cushionMonth == null ? "—" : s.cushionMonth) + '</td><td>' + fmt0(s.end.capital) + '</td></tr>';
+    }).join("");
+  }
+
+  /* ---------------- data ---------------- */
+  function settingsPayload() {
+    return {
+      income: { monthly_card: state.monthlyCard.toFixed(2), dnps_employee: state.dnpsEmployee.toFixed(2), advance: state.advance.toFixed(2), savings_rate: state.savingsRate.toFixed(2) },
+      dnps: { total_monthly: state.dnpsTotal.toFixed(2), refinance_rate: state.refinance.toFixed(4), years_to_pension: state.years, payout_years: state.payout },
+      allocation: { start_capital: state.start.toFixed(2), cushion_months: state.cushionMonths, cushion_rate: state.cushionRate.toFixed(4), deposit_rate: state.depositRate.toFixed(4), mode: state.mode, cushion_flow: state.cushionFlow.toFixed(2), excess_mode: state.excessMode },
+      goal: { name: state.goalName, cost: state.goal.toFixed(2), usd_enabled: state.usdOn, usd_rate: state.usdRate.toFixed(4) }
+    };
+  }
+
+  function download(content, filename, type) {
+    const blob = new Blob([content], { type: type || "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+  }
+
+  function stamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  function exportJson() {
+    const data = {
+      app: "investcalc",
+      schema_version: 2,
+      app_version: "2.1.0-mockup",
+      exported_at: new Date().toISOString(),
+      profile_name: "Основной",
+      settings: settingsPayload(),
+      state: {
+        card_balance: "0.00",
+        balances: { cushion: state.cushionSaved.toFixed(2), goal: state.goalSaved.toFixed(2), capital: "0.00" },
+        deposits: [],
+        operations: []
+      }
+    };
+    download(JSON.stringify(data, null, 2), "investcalc-backup-" + stamp() + ".json", "application/json");
+    toast("Резервная копия скачана");
+  }
+
+  function exportCsv() {
+    const sim = simulate(state.mode, state.horizon);
+    const header = "Месяц;Дата;Подушка;Цель;Капитал;Капитал_ДНПС";
+    const rows = sim.all.map((p) => {
+      const date = addMonths(new Date(2026, 11, 1), p.m);
+      const ds = String(date.getDate()).padStart(2, "0") + "." + String(date.getMonth() + 1).padStart(2, "0") + "." + date.getFullYear();
+      return [p.m, ds, fmt(p.cushion), fmt(p.goal), fmt(p.capital), fmt(p.dnp)].join(";");
+    });
+    download("\uFEFF" + header + "\r\n" + rows.join("\r\n"), "investcalc-plan-" + stamp().slice(0, 6) + ".csv", "text/csv;charset=utf-8");
+    toast("CSV скачан");
+  }
+
+  function applyImported(data) {
+    if (!data || data.app !== "investcalc" || !data.settings) throw new Error("Это не файл настроек «Мои 20%»");
+    const s = data.settings;
+    const legacyGross = s.income && s.income.gross != null && s.income.monthly_card == null;
+    if (s.income) {
+      if (s.income.monthly_card != null) state.monthlyCard = Math.max(0, parseNum(s.income.monthly_card));
+      if (s.income.dnps_employee != null) state.dnpsEmployee = Math.max(0, parseNum(s.income.dnps_employee));
+      if (s.income.advance != null) state.advance = Math.max(0, parseNum(s.income.advance));
+      if (s.income.savings_rate != null) state.savingsRate = clamp(parseNum(s.income.savings_rate), 0, 1);
+    }
+    if (s.dnps) {
+      if (s.dnps.total_monthly != null) state.dnpsTotal = Math.max(0, parseNum(s.dnps.total_monthly));
+      if (s.dnps.refinance_rate != null) state.refinance = clamp(parseNum(s.dnps.refinance_rate), 0, 0.5);
+      if (s.dnps.years_to_pension != null) state.years = clamp(Math.round(parseNum(s.dnps.years_to_pension)), 1, 40);
+      if (s.dnps.payout_years != null) state.payout = Number(s.dnps.payout_years) === 10 ? 10 : 5;
+    }
+    if (legacyGross) {
+      // Одноразовая миграция v1: Gross + тариф → фактические суммы. Дальше налоги не используются.
+      const gross = Math.max(0, parseNum(s.income.gross));
+      const rate = s.dnps && s.dnps.employee_rate != null ? clamp(parseNum(s.dnps.employee_rate), 0.01, 0.10) : 0.03;
+      const enabled = !s.dnps || s.dnps.enabled !== false;
+      if (enabled) {
+        const net = gross * 0.86;
+        const nominal = gross * rate;
+        const dnpsNet = nominal * 0.87;
+        state.monthlyCard = net - dnpsNet;
+        state.dnpsEmployee = dnpsNet;
+        state.dnpsTotal = (nominal + gross * Math.min(rate, 0.03)) * 0.943;
+      } else {
+        state.monthlyCard = gross * 0.86;
+        state.dnpsEmployee = 0;
+        state.dnpsTotal = 0;
+      }
+    }
+    if (s.allocation) {
+      if (s.allocation.start_capital != null) state.start = Math.max(0, parseNum(s.allocation.start_capital));
+      if (s.allocation.cushion_months != null) state.cushionMonths = Number(s.allocation.cushion_months) === 6 ? 6 : 3;
+      if (s.allocation.cushion_rate != null) state.cushionRate = clamp(parseNum(s.allocation.cushion_rate), 0, 0.3);
+      if (s.allocation.deposit_rate != null) state.depositRate = clamp(parseNum(s.allocation.deposit_rate), 0, 0.3);
+      if (s.allocation.mode != null) state.mode = clamp(Number(s.allocation.mode) || 1, 1, 3);
+      if (s.allocation.cushion_flow != null) state.cushionFlow = Math.max(0, parseNum(s.allocation.cushion_flow));
+      if (s.allocation.excess_mode) state.excessMode = ["save", "split", "card"].includes(s.allocation.excess_mode) ? s.allocation.excess_mode : "save";
+    }
+    if (s.goal) {
+      if (s.goal.name) state.goalName = String(s.goal.name).slice(0, 60);
+      if (s.goal.cost != null) state.goal = Math.max(1, parseNum(s.goal.cost));
+      state.usdOn = !!s.goal.usd_enabled;
+      if (s.goal.usd_rate != null) state.usdRate = Math.max(0.01, parseNum(s.goal.usd_rate));
+    }
+    syncInputs();
+    renderAll();
+  }
+
+  const PRESETS = {
+    basic: { mode: 1, savingsRate: 0.20, cushionMonths: 3, cushionRate: 0.05, depositRate: 0.1215, goal: 5000, cushionFlow: 100 },
+    conservative: { mode: 1, savingsRate: 0.25, cushionMonths: 6, cushionRate: 0.04, depositRate: 0.10, goal: 5000, cushionFlow: 120 },
+    goal2027: { mode: 2, savingsRate: 0.20, cushionMonths: 3, cushionRate: 0.05, depositRate: 0.13, goal: 5000, cushionFlow: 100 }
+  };
+
+  function applyPreset(name) {
+    Object.assign(state, PRESETS[name] || {});
+    refreshReceived();
+    renderAll();
+  }
+
+  function copyText(text) {
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(fallback).then(() => toast("Скопировано"));
+    } else {
+      fallback();
+      toast("Скопировано");
+    }
+  }
+
+  const ZEN_TEXT = "1. Счета: Подушка (отзывный), Цель (безотзывный), ДНПС (учётный), Капитал.\n" +
+    "2. Включите «Считать накопительным» и исключите из свободного баланса.\n" +
+    "3. Переводы 1-го числа: 291,80 Br на подушку/цель; 52,20 Br — в ДНПС.\n" +
+    "4. «Сбережения» — не расход.\n" +
+    "5. Отпускные: 17,5% в накопления, замороженную часть не тратьте.\n" +
+    "6. Сверяйте раз в месяц.";
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("m20-v2-theme", theme);
+    const btn = $("#themeBtn");
+    if (btn) btn.innerHTML = '<svg class="i"><use href="#i-' + (theme === "light" ? "moon" : "sun") + '"/></svg><span>' + (theme === "light" ? "Тёмная" : "Светлая") + "</span>";
+  }
+
+  function syncInputs() {
+    const rem = $("#inpRemainder");
+    if (rem) rem.value = "0,00";
+    refreshReceived();
+    renderAll();
+  }
+
+  /* ---------------- bindings ---------------- */
+  $$(".navbtn").forEach((b) => b.addEventListener("click", () => showScreen(b.dataset.screen)));
+
+  document.addEventListener("click", (e) => {
+    const sheet = e.target.closest("[data-sheet]");
+    if (sheet) { openSheet(sheet.dataset.sheet); return; }
+    const payout = e.target.closest("[data-payout]");
+    if (payout) {
+      state.payout = Number(payout.dataset.payout) === 10 ? 10 : 5;
+      syncPayoutButtons();
+      renderAll();
+      if (sheetName === "dnps") updateSheetPreview("dnps");
+    }
+  });
+
+  $("#helpBtn").addEventListener("click", () => openSheet("help"));
+  $("#sheetClose").addEventListener("click", closeSheet);
+  $("#sheetOverlay").addEventListener("click", closeSheet);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+  $("#inpRemainder").addEventListener("input", renderToday);
+  $("#inpReceived").addEventListener("input", renderToday);
+
+  $("#doneBtn").addEventListener("click", () => toast("Операция сохранена"));
+  $("#copyBtn").addEventListener("click", () => {
+    const a = todayAllocation(
+      Math.max(0, parseNum($("#inpRemainder").value)),
+      Math.max(0, parseNum($("#inpReceived").value)),
+      state.advance
+    );
+    copyText(
+      "День зарплаты\n" +
+      "1. ДНПС: " + fmt(a.d.netWh) + " Br (удержано) + " + fmt(a.d.employer) + " Br от работодателя\n" +
+      "2. Подушка: " + fmt(a.c) + " Br\n" +
+      "3. Цель «" + state.goalName + "»: " + fmt(a.g) + " Br\n" +
+      "4. Оставить до аванса: " + fmt(a.card) + " Br\n" +
+      "Итого бюджет: " + fmt(a.budget) + " Br"
+    );
+  });
+
+  $("#onboardStart").addEventListener("click", () => openSheet("onboarding"));
+  $("#helpOnboardRow").addEventListener("click", () => openSheet("onboarding"));
+
+  $("#resetBtn").addEventListener("click", () => {
+    if (!confirm("Сбросить настройки и локальные данные?")) return;
+    Object.assign(state, DEFAULTS);
+    try {
+      localStorage.removeItem("m20-v2-state");
+      localStorage.removeItem("m20-v2-theme");
+    } catch (e) { /* ignore */ }
+    theme = "light";
+    applyTheme();
+    syncInputs();
+    toast("Данные сброшены");
+  });
+
+  $("#importFile").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        applyImported(JSON.parse(String(reader.result)));
+        closeSheet();
+        toast("Импортировано: настройки применены");
+      } catch (err) {
+        toast("Ошибка импорта: " + err.message);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  $("#themeBtn").addEventListener("click", () => {
+    theme = theme === "light" ? "dark" : "light";
+    applyTheme();
+  });
+
+  $("#notesBtn").addEventListener("click", () => {
+    document.body.classList.toggle("hide-notes");
+    toast(document.body.classList.contains("hide-notes") ? "Пояснения скрыты" : "Пояснения показаны");
+  });
+
+  /* ---------------- init ---------------- */
+  applyTheme();
+  syncInputs();
+  showScreen("today");
+  if (!state.onboarded) $("#onboardBanner").classList.remove("hidden");
+  renderAll();
+})();
+</script>
+</body>
+</html>

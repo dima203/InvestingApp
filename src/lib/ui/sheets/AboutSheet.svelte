@@ -1,0 +1,20 @@
+<script lang="ts">
+  import { closeSheet } from '../../state.svelte';
+  import Sheet from '../Sheet.svelte';
+</script>
+
+{#snippet footer()}
+  <button class="btn primary" onclick={closeSheet}>Готово</button>
+{/snippet}
+
+<Sheet title="О приложении" onclose={closeSheet} footer={footer}>
+  <div class="srow"><span>Версия</span><b>3.1.0</b></div>
+  <div class="srow"><span>Схема данных</span><b>v2 · миграции</b></div>
+  <div class="srow"><span>Хранилище</span><b>localStorage</b></div>
+  <div class="srow"><span>Стек</span><b>Svelte 5 + Vite</b></div>
+  <div class="srow"><span>Приватность</span><b>без аккаунта</b></div>
+  <p class="sheet-note">
+    Налоги, льготы и медстрахование не моделируются. Приложение работает с фактической суммой на карте и фактическим удержанием ДНПС.
+    Данные не уходят в сеть.
+  </p>
+</Sheet>

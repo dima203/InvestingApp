@@ -1,0 +1,1672 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мои 20% — интерактивный макет</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #f3f5f1;
+    --bg2: #e9eee8;
+    --surface: #ffffff;
+    --surface2: #f7f9f6;
+    --ink: #12211d;
+    --muted: #65756f;
+    --faint: #93a29c;
+    --border: #e1e7e2;
+    --primary: #0f766e;
+    --primary2: #0b5f58;
+    --soft: #ddf3ee;
+    --accent: #d97706;
+    --blue: #2563eb;
+    --violet: #7c3aed;
+    --danger: #b91c1c;
+    --shadow: 0 24px 70px rgba(18, 33, 29, .14);
+    --phone: #101917;
+    --radius: 18px;
+  }
+  [data-theme="dark"] {
+    --bg: #0a110f;
+    --bg2: #0e1714;
+    --surface: #121d19;
+    --surface2: #17241f;
+    --ink: #e9f1ed;
+    --muted: #9cafA8;
+    --faint: #6f847c;
+    --border: #22342d;
+    --primary: #2dd4bf;
+    --primary2: #14b8a6;
+    --soft: #123b35;
+    --accent: #f59e0b;
+    --blue: #60a5fa;
+    --violet: #a78bfa;
+    --danger: #f87171;
+    --shadow: 0 30px 80px rgba(0, 0, 0, .55);
+    --phone: #050b09;
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 500px at 8% -5%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 70%),
+      radial-gradient(700px 400px at 100% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+      var(--bg);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input, select { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 18px;
+    width: 100%; max-width: 1120px; margin: 0 auto;
+    padding: 14px 22px;
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--primary), var(--primary2));
+    color: #fff; font-size: 11px; font-weight: 800; letter-spacing: -.3px;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+  .brand b { font-size: 14px; letter-spacing: -.2px; display: block; }
+  .brand small { display: block; color: var(--muted); font-size: 10px; margin-top: 1px; }
+  .screen-tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: auto; scrollbar-width: none; }
+  .screen-tabs::-webkit-scrollbar { display: none; }
+  .screen-tabs button {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .screen-tabs button.active { background: var(--soft); color: var(--primary); }
+  .tools { display: flex; gap: 8px; margin-left: auto; }
+  .tool-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: 12px; padding: 8px 11px; font-size: 12px; font-weight: 600;
+  }
+  .tool-btn:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
+
+  /* ---------- stage ---------- */
+  .stage {
+    display: grid;
+    grid-template-columns: 390px minmax(300px, 410px);
+    justify-content: center;
+    align-items: start;
+    gap: 34px;
+    padding: 30px 22px 70px;
+    max-width: 1120px; margin: 0 auto;
+  }
+  .phone-wrap { display: flex; justify-content: center; }
+  .phone {
+    width: 390px; height: 844px;
+    background: var(--surface);
+    border: 8px solid var(--phone);
+    border-radius: 48px;
+    box-shadow: var(--shadow);
+    position: relative;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .notch {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+    width: 108px; height: 24px; border-radius: 20px;
+    background: var(--phone); z-index: 6;
+  }
+  .statusbar {
+    height: 38px; padding: 13px 24px 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.5px; font-weight: 650; color: var(--muted);
+    flex: none;
+  }
+  .status-right { display: flex; align-items: center; gap: 5px; }
+  .battery { width: 18px; height: 9px; border: 1.4px solid currentColor; border-radius: 3px; position: relative; }
+  .battery::after { content: ""; position: absolute; right: -3px; top: 2px; width: 2px; height: 3px; background: currentColor; border-radius: 1px; }
+  .battery i { display: block; height: 100%; width: 72%; background: currentColor; border-radius: 1.5px; }
+  .appbar {
+    flex: none; display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 20px 12px;
+  }
+  .appbar .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+  .appbar h1 { margin: 3px 0 0; font-size: 21px; letter-spacing: -.5px; }
+  .appbar-actions { display: flex; gap: 6px; }
+  .iconbtn {
+    width: 36px; height: 36px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    display: grid; place-items: center; color: var(--muted);
+  }
+  .phone-body {
+    flex: 1; overflow-y: auto; padding: 0 18px 96px;
+    scrollbar-width: none; scroll-behavior: smooth;
+  }
+  .phone-body::-webkit-scrollbar { display: none; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fade .22s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- tabbar ---------- */
+  .tabbar {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 8;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 8px 8px 13px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+  }
+  .navbtn {
+    border: 0; background: transparent; color: var(--faint);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 5px 0; font-size: 9.5px; font-weight: 650; border-radius: 12px;
+  }
+  .navbtn.active { color: var(--primary); background: color-mix(in srgb, var(--soft) 55%, transparent); }
+
+  /* ---------- shared ui ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    border-radius: 26px; padding: 18px 18px 16px;
+    color: #fff;
+    background: linear-gradient(140deg, #0f766e 0%, #0d625b 58%, #123f3b 100%);
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--primary) 28%, transparent);
+    margin-bottom: 14px;
+  }
+  .hero::before { content: ""; position: absolute; width: 170px; height: 170px; right: -55px; top: -70px; border-radius: 50%; background: rgba(255,255,255,.10); }
+  .hero::after { content: ""; position: absolute; width: 110px; height: 110px; right: 10px; bottom: -75px; border-radius: 50%; background: rgba(255,255,255,.07); }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+  .hero-kicker { font-size: 10.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; opacity: .78; }
+  .hero-pill { font-size: 10px; font-weight: 750; padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,.16); }
+  .hero-value { position: relative; z-index: 1; font-size: 37px; font-weight: 800; letter-spacing: -1.5px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .hero-value small { font-size: 15px; font-weight: 650; opacity: .7; margin-left: 5px; letter-spacing: 0; }
+  .hero-sub { position: relative; z-index: 1; font-size: 11.5px; opacity: .85; margin-top: 3px; }
+  .hero-badges { position: relative; z-index: 1; display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+  .hero-badges span { font-size: 10px; font-weight: 600; padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.10); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 15px; margin-bottom: 12px;
+  }
+  .card.flat { background: var(--surface2); }
+  .section-title { display: flex; justify-content: space-between; align-items: center; margin: 18px 2px 9px; }
+  .section-title h2 { margin: 0; font-size: 13px; letter-spacing: -.1px; }
+  .section-title span { font-size: 10px; color: var(--faint); }
+
+  .segmented {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    gap: 3px; padding: 4px; border-radius: 14px;
+    background: var(--surface2); border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .segmented button {
+    border: 0; background: transparent; color: var(--muted);
+    border-radius: 10px; padding: 8px 5px; font-size: 10.5px; font-weight: 700;
+  }
+  .segmented button.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(18,33,29,.08); }
+  .segmented.tiny button { font-size: 10px; padding: 6px 4px; }
+
+  .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--border); }
+  .field:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .field:first-child { padding-top: 2px; }
+  .field-label { font-size: 12px; font-weight: 600; }
+  .field-hint { font-size: 10px; color: var(--faint); margin-top: 2px; }
+  .amount { display: flex; align-items: center; gap: 5px; background: var(--surface2); border: 1px solid var(--border); border-radius: 11px; padding: 7px 9px; }
+  .amount:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 13%, transparent); }
+  .amount input { width: 92px; border: 0; outline: 0; background: transparent; text-align: right; font-size: 13px; font-weight: 700; padding: 0; font-variant-numeric: tabular-nums; }
+  .amount span { font-size: 10px; color: var(--faint); font-weight: 650; }
+  .amount.wide input { width: 145px; }
+
+  .check { display: grid; grid-template-columns: 26px 1fr auto; gap: 9px; align-items: center; padding: 11px 0; border-bottom: 1px dashed var(--border); }
+  .check:last-of-type { border-bottom: 0; }
+  .check-ico { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; font-size: 10px; font-weight: 800; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .check-ico.dnps { background: var(--soft); color: var(--primary); border-color: transparent; }
+  .check-main b { display: block; font-size: 11.5px; }
+  .check-main span { display: block; font-size: 9.5px; color: var(--faint); margin-top: 2px; }
+  .check-val { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .check-val small { font-size: 9px; color: var(--faint); font-weight: 600; }
+  .total-row { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--border); }
+  .total-row span { font-size: 10.5px; color: var(--muted); }
+  .total-row b { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+  .btn {
+    width: 100%; border: 0; border-radius: 13px; padding: 12px 14px;
+    font-size: 12px; font-weight: 750; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .btn.primary { background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #fff; box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 26%, transparent); }
+  .btn.secondary { background: var(--surface); border: 1px solid var(--border); color: var(--ink); }
+  .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn.danger { background: color-mix(in srgb, var(--danger) 8%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent); color: var(--danger); }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .actions { display: grid; gap: 8px; margin: 12px 0; }
+
+  .micro { font-size: 9.5px; color: var(--faint); line-height: 1.45; }
+  .note-line { display: flex; gap: 8px; align-items: flex-start; font-size: 10.5px; color: var(--muted); line-height: 1.5; padding: 11px 12px; border-radius: 12px; background: var(--surface2); border: 1px dashed var(--border); margin-top: 10px; }
+  .note-line svg { margin-top: 1px; }
+  .warn { display: flex; gap: 8px; font-size: 10.5px; color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 12px; padding: 10px 11px; margin-top: 10px; line-height: 1.45; }
+
+  .bar { height: 7px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--primary), #2dd4bf); transition: width .35s ease; }
+  .bar.amber > i { background: linear-gradient(90deg, var(--accent), #fbbf24); }
+  .bar.blue > i { background: linear-gradient(90deg, var(--blue), #93c5fd); }
+
+  .pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border-radius: 999px; font-size: 9px; font-weight: 750; background: var(--soft); color: var(--primary); }
+  .pill.amber { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .pill.gray { background: var(--surface2); color: var(--muted); }
+
+  .goal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .goal-name { display: flex; gap: 9px; align-items: center; }
+  .goal-icon { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: var(--soft); color: var(--primary); }
+  .goal-name b { display: block; font-size: 13px; }
+  .goal-name span { display: block; font-size: 9.5px; color: var(--faint); margin-top: 2px; }
+  .goal-nums { display: flex; align-items: baseline; gap: 5px; margin: 13px 0 8px; }
+  .goal-nums b { font-size: 24px; letter-spacing: -.8px; font-variant-numeric: tabular-nums; }
+  .goal-nums span { font-size: 10px; color: var(--faint); }
+  .meta-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 9.5px; color: var(--muted); }
+  .meta-row b { color: var(--ink); font-weight: 700; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+  .stat .k { display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--faint); font-weight: 650; }
+  .stat b { display: block; font-size: 15px; margin-top: 6px; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+  .stat small { display: block; font-size: 9px; color: var(--faint); margin-top: 2px; }
+
+  .dash-dnps { background: linear-gradient(140deg, color-mix(in srgb, var(--primary) 12%, var(--surface)), var(--surface)); }
+  .dash-dnps .big { font-size: 25px; font-weight: 800; letter-spacing: -.8px; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+  .dash-dnps .sub { font-size: 10px; color: var(--muted); }
+  .dnps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .dnps-grid div { background: color-mix(in srgb, var(--surface) 65%, transparent); border: 1px solid var(--border); border-radius: 11px; padding: 8px 9px; }
+  .dnps-grid small { display: block; font-size: 8.5px; color: var(--faint); }
+  .dnps-grid b { display: block; font-size: 12px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .action-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .action-item:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .action-dot { width: 24px; height: 24px; border-radius: 9px; display: grid; place-items: center; background: var(--surface2); color: var(--muted); flex: none; }
+  .action-item b { display: block; font-size: 10.5px; }
+  .action-item span { display: block; font-size: 9px; color: var(--faint); margin-top: 1px; }
+  .action-item .chev { margin-left: auto; color: var(--faint); }
+
+  .zen-card { display: flex; align-items: center; gap: 11px; background: var(--surface2); border: 1px dashed var(--border); border-radius: 16px; padding: 12px; margin-top: 12px; }
+  .zen-card b { display: block; font-size: 10.5px; }
+  .zen-card span { display: block; font-size: 9px; color: var(--faint); margin-top: 2px; }
+  .zen-card button { margin-left: auto; }
+
+  .range { width: 100%; accent-color: var(--primary); height: 22px; }
+  .range-labels { display: flex; justify-content: space-between; font-size: 8.5px; color: var(--faint); margin-top: 2px; }
+
+  .chart-card { padding: 12px 10px 8px; }
+  .legend { display: flex; gap: 9px; flex-wrap: wrap; padding: 2px 4px 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; font-size: 8.5px; color: var(--muted); }
+  .legend i { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+  .chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart .grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; }
+  .chart .axis { fill: var(--faint); font-size: 8px; font-weight: 600; }
+  .chart .area { fill: url(#areaGrad); }
+  .chart .line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .chart .line.total { stroke: var(--primary); stroke-width: 2.6; }
+  .chart .line.goal { stroke: var(--accent); }
+  .chart .line.cushion { stroke: var(--blue); }
+  .chart .line.capital { stroke: var(--violet); stroke-dasharray: 4 3; }
+  .chart .grad-a { stop-color: var(--primary); stop-opacity: .24; }
+  .chart .grad-b { stop-color: var(--primary); stop-opacity: 0; }
+
+  .chart-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+  .chart-stats div { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; }
+  .chart-stats small { display: block; font-size: 8px; color: var(--faint); }
+  .chart-stats b { display: block; font-size: 11px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  .cmp { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+  .cmp th { text-align: right; color: var(--faint); font-weight: 650; font-size: 8.5px; padding: 0 3px 7px; }
+  .cmp th:first-child, .cmp td:first-child { text-align: left; }
+  .cmp td { text-align: right; padding: 8px 3px; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .cmp tr.sel td { background: color-mix(in srgb, var(--soft) 55%, transparent); }
+  .cmp tr.sel td:first-child { border-radius: 8px 0 0 8px; font-weight: 700; }
+  .cmp tr.sel td:last-child { border-radius: 0 8px 8px 0; }
+  .cmp tbody tr { cursor: pointer; }
+
+  .toggle { position: relative; width: 40px; height: 23px; flex: none; }
+  .toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .toggle span { position: absolute; inset: 0; background: var(--border); border-radius: 99px; transition: .2s; }
+  .toggle span::after { content: ""; position: absolute; width: 17px; height: 17px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .toggle input:checked + span { background: var(--primary); }
+  .toggle input:checked + span::after { transform: translateX(17px); }
+
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .set-row:last-child { border-bottom: 0; }
+  .set-label { font-size: 11px; font-weight: 600; }
+  .set-hint { font-size: 9px; color: var(--faint); margin-top: 2px; }
+  .set-row .amount input { width: 80px; }
+  .set-row select { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; font-size: 11px; font-weight: 650; }
+  .mode-grid { display: grid; gap: 6px; }
+  .mode-card { display: flex; align-items: center; gap: 9px; text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 9px 10px; }
+  .mode-card b { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 9px; background: var(--surface2); color: var(--muted); flex: none; }
+  .mode-card span { font-size: 10px; font-weight: 650; }
+  .mode-card small { display: block; font-size: 8.5px; color: var(--faint); margin-top: 1px; font-weight: 400; }
+  .mode-card.active { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: color-mix(in srgb, var(--soft) 45%, var(--surface)); }
+  .mode-card.active b { background: var(--primary); color: #fff; }
+
+  .autosave { display: flex; align-items: center; gap: 7px; padding: 9px 11px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border)); font-size: 9.5px; color: var(--muted); margin-bottom: 12px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent); }
+  .autosave b { color: var(--ink); font-weight: 650; }
+
+  .profile { display: flex; align-items: center; gap: 9px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .profile:last-child { border-bottom: 0; }
+  .profile .avatar { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--surface2); color: var(--muted); font-size: 10px; font-weight: 800; }
+  .profile b { display: block; font-size: 10.5px; }
+  .profile span { display: block; font-size: 8.5px; color: var(--faint); margin-top: 1px; }
+  .profile button { margin-left: auto; border: 1px solid var(--border); background: var(--surface); border-radius: 9px; padding: 5px 8px; font-size: 9px; font-weight: 700; }
+
+  .about { display: grid; gap: 7px; }
+  .about div { display: flex; justify-content: space-between; gap: 10px; font-size: 9.5px; color: var(--muted); }
+  .about b { color: var(--ink); font-weight: 650; }
+
+  /* ---------- notes ---------- */
+  .notes {
+    position: sticky; top: 88px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 24px; padding: 22px;
+    box-shadow: 0 18px 50px rgba(18, 33, 29, .08);
+  }
+  .notes-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .notes-head span { font-size: 9px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+  .notes-head .pill { font-size: 8.5px; }
+  .notes h2 { font-size: 19px; letter-spacing: -.5px; margin: 6px 0 5px; }
+  .notes-lead { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 0 0 6px; }
+  .note-group { display: none; }
+  .note-group.active { display: block; animation: fade .2s ease; }
+  .note { display: grid; grid-template-columns: 24px 1fr; gap: 9px; padding: 11px 0; border-bottom: 1px dashed var(--border); }
+  .note:last-child { border-bottom: 0; padding-bottom: 0; }
+  .note-num { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-size: 9px; font-weight: 800; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .note b { display: block; font-size: 11.5px; margin-bottom: 2px; }
+  .note p { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  .notes-footer { margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .notes-footer a { font-size: 10px; color: var(--primary); font-weight: 700; text-decoration: none; }
+  .notes-footer span { font-size: 9px; color: var(--faint); }
+  .legend-dots { display: flex; gap: 10px; margin: 10px 0 2px; }
+  .legend-dots span { display: inline-flex; align-items: center; gap: 4px; font-size: 8.5px; color: var(--faint); }
+  .legend-dots i { width: 7px; height: 7px; border-radius: 2px; }
+
+  /* ---------- toast / modal ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 16px);
+    background: var(--ink); color: var(--surface);
+    padding: 10px 16px; border-radius: 12px; font-size: 11px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: .22s; z-index: 80;
+    box-shadow: 0 14px 34px rgba(0,0,0,.25); max-width: 88vw;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .overlay {
+    position: fixed; inset: 0; z-index: 70; display: none; place-items: center;
+    background: rgba(4, 10, 8, .52); backdrop-filter: blur(4px); padding: 18px;
+  }
+  .overlay.show { display: grid; }
+  .dialog { width: 100%; max-width: 430px; max-height: 82vh; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px; box-shadow: 0 30px 90px rgba(0,0,0,.35); }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .dialog-head h3 { margin: 0; font-size: 16px; }
+  .dialog-close { border: 0; background: var(--surface2); width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); }
+  .dialog ol { padding-left: 18px; margin: 8px 0; }
+  .dialog li { font-size: 11px; color: var(--muted); line-height: 1.55; margin-bottom: 7px; }
+  .dialog li b { color: var(--ink); }
+
+  .hide-notes .notes { display: none; }
+  .hide-notes .stage { grid-template-columns: 390px; }
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px) {
+    .topbar { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
+    .brand { min-width: 0; }
+    .brand small { display: none; }
+    .screen-tabs { order: 3; width: 100%; }
+    .tools { margin-left: auto; }
+    .stage { grid-template-columns: 1fr; padding: 14px 12px 40px; gap: 16px; }
+    .notes { position: static; margin: 0 4px; }
+    .phone { width: 100%; height: calc(100dvh - 150px); min-height: 620px; border-width: 0; border-radius: 0; box-shadow: none; }
+    .notch { display: none; }
+    .statusbar { padding-top: 10px; }
+    .tabbar { position: static; }
+    .hide-notes .stage { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 420px) {
+    .phone-body { padding-left: 14px; padding-right: 14px; }
+    .hero-value { font-size: 33px; }
+    .amount input { width: 76px; }
+    .tool-btn span { display: none; }
+    .notes { padding: 17px; }
+  }
+  @media print {
+    .topbar, .notes, .tabbar, .toast, .overlay { display: none !important; }
+    .phone { border: 0; box-shadow: none; height: auto; }
+    .stage { display: block; padding: 0; }
+    .phone-body { overflow: visible; }
+    .screen { display: block !important; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16" cy="14" r="1.2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h8"/><path d="M16 6h4"/><circle cx="14" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h8"/><path d="M16 18h4"/><circle cx="14" cy="18" r="2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M4 3h16"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">20%</div>
+    <div><b>Мои 20%</b><small>интерактивный макет · v1.0</small></div>
+  </div>
+  <nav class="screen-tabs" aria-label="Экраны">
+    <button class="active" data-screen="payday">День зарплаты</button>
+    <button data-screen="dashboard">Корзины</button>
+    <button data-screen="simulator">Симулятор</button>
+    <button data-screen="settings">Настройки</button>
+  </nav>
+  <div class="tools">
+    <button class="tool-btn" id="hintsBtn"><svg class="i"><use href="#i-info"/></svg><span>Подсказки</span></button>
+    <button class="tool-btn" id="themeBtn"><svg class="i"><use href="#i-moon"/></svg><span>Тёмная</span></button>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="phone-wrap">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="status-right"><span>5G</span><span class="battery"><i></i></span></div>
+      </div>
+      <div class="appbar">
+        <div>
+          <div class="eyebrow" id="appEyebrow">1 декабря, понедельник</div>
+          <h1 id="appTitle">День зарплаты</h1>
+        </div>
+        <div class="appbar-actions">
+          <button class="iconbtn" data-screen="settings" aria-label="Настройки"><svg class="i"><use href="#i-settings"/></svg></button>
+        </div>
+      </div>
+
+      <div class="phone-body" id="phoneBody">
+
+        <!-- ================= PAYDAY ================= -->
+        <section class="screen active" id="screen-payday">
+          <div class="hero">
+            <div class="hero-top"><span class="hero-kicker">Бюджет на жизнь</span><span class="hero-pill">80 / 20</span></div>
+            <div class="hero-value"><span id="heroBudget">1 376,00</span><small>Br</small></div>
+            <div class="hero-sub"><b id="heroCard">576,00</b> на карте + <b id="heroAdvance">800,00</b> аванс 15-го</div>
+            <div class="hero-badges">
+              <span id="heroDnps">ДНПС 52,20</span>
+              <span id="heroSave">В копилку 291,80</span>
+            </div>
+          </div>
+
+          <div class="segmented" id="payType">
+            <button class="active" data-type="main">Основная</button>
+            <button data-type="advance">Аванс</button>
+            <button data-type="vacation">Отпускные</button>
+            <button data-type="bonus">Премия</button>
+          </div>
+
+          <div id="mainPanel">
+            <div class="card">
+              <div class="field">
+                <div><div class="field-label">Остаток на карте</div><div class="field-hint">перед зарплатой</div></div>
+                <div class="amount"><input id="inpRemainder" value="0,00" inputmode="decimal" aria-label="Остаток на карте"><span>Br</span></div>
+              </div>
+              <div class="field">
+                <div><div class="field-label">Пришла сумма</div><div class="field-hint">фактически на карту</div></div>
+                <div class="amount"><input id="inpReceived" value="867,80" inputmode="decimal" aria-label="Пришедшая сумма"><span>Br</span></div>
+              </div>
+              <div class="field">
+                <div><div class="field-label">Аванс 15-го</div><div class="field-hint">не дробится</div></div>
+                <div class="amount"><input id="inpAdvance" value="800,00" inputmode="decimal" aria-label="Аванс"><span>Br</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="check">
+                <div class="check-ico dnps">Д</div>
+                <div class="check-main"><b>ДНПС «Стравита»</b><span id="chkDnpsSub">удержано + 60,00 от работодателя</span></div>
+                <div class="check-val" id="chkDnps">52,20</div>
+              </div>
+              <div class="check">
+                <div class="check-ico">2</div>
+                <div class="check-main"><b>На отзывный счёт</b><span id="chkCushionSub">подушка · 5%</span></div>
+                <div class="check-val" id="chkCushion">100,00</div>
+              </div>
+              <div class="check">
+                <div class="check-ico">3</div>
+                <div class="check-main"><b>На вклад цели</b><span id="chkGoalSub">Покупка ПК</span></div>
+                <div class="check-val" id="chkGoal">191,80</div>
+              </div>
+              <div class="check">
+                <div class="check-ico">4</div>
+                <div class="check-main"><b>Оставить до аванса</b><span id="chkCardSub">до аванса 800,00</span></div>
+                <div class="check-val" id="chkCard">576,00</div>
+              </div>
+              <div class="total-row"><span>Бюджет месяца с авансом</span><b><span id="chkBudget">1 376,00</span> Br</b></div>
+              <div class="micro" id="capNote" style="margin-top:7px"></div>
+            </div>
+
+            <div class="warn hidden" id="payWarn">
+              <svg class="i" style="width:15px;height:15px"><use href="#i-info"/></svg>
+              <span id="payWarnText"></span>
+            </div>
+
+            <div class="actions">
+              <button class="btn primary" id="copyBtn"><svg class="i"><use href="#i-copy"/></svg>Скопировать чек-лист</button>
+              <button class="btn secondary" id="doneBtn"><svg class="i"><use href="#i-check"/></svg>Отметить выполненным</button>
+            </div>
+
+            <div class="note-line">
+              <svg class="i" style="width:14px;height:14px"><use href="#i-info"/></svg>
+              <span><b>Почему 576, а не 1 376?</b> 1 376 — это бюджет всего месяца. До аванса на карте остаётся 576, 15-го приходит 800, итого 1 376. Если аванс не используется, поставьте 0.</span>
+            </div>
+          </div>
+
+          <div id="advancePanel" class="hidden">
+            <div class="card">
+              <div class="field">
+                <div><div class="field-label">Сумма аванса</div><div class="field-hint">пришла 15-го</div></div>
+                <div class="amount"><input id="advAmount" value="800,00" inputmode="decimal"><span>Br</span></div>
+              </div>
+              <div class="note-line" style="margin-top:4px">
+                <svg class="i" style="width:14px;height:14px"><use href="#i-info"/></svg>
+                <span>Аванс не дробится и полностью остаётся на карте. Все переводы — 1-го числа.</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="stat"><div class="k">На карте после аванса</div><b id="advCard">1 376,00 Br</b><small id="advNote">план 1 376,00</small></div>
+            </div>
+          </div>
+
+          <div id="vacationPanel" class="hidden">
+            <div class="card">
+              <div class="field">
+                <div><div class="field-label">Сумма отпускных</div><div class="field-hint">пришло на карту</div></div>
+                <div class="amount"><input id="vacAmount" value="1 000,00" inputmode="decimal"><span>Br</span></div>
+              </div>
+              <div class="field">
+                <div><div class="field-label">Всего дней отпуска</div><div class="field-hint">включая следующий месяц</div></div>
+                <div class="amount"><input id="vacDays" value="14" inputmode="numeric"><span>дн.</span></div>
+              </div>
+              <div class="field">
+                <div><div class="field-label">Дней на следующий месяц</div><div class="field-hint">заморозить</div></div>
+                <div class="amount"><input id="vacNext" value="5" inputmode="numeric"><span>дн.</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="check"><div class="check-ico">1</div><div class="check-main"><b>Заморозить на отзывном счёте</b><span>до следующей зарплаты</span></div><div class="check-val" id="vacFrozen">357,14</div></div>
+              <div class="check"><div class="check-ico">2</div><div class="check-main"><b>В накопления (17,5%)</b><span>с текущей части</span></div><div class="check-val" id="vacSave">112,50</div></div>
+              <div class="check"><div class="check-ico">3</div><div class="check-main"><b>На расходы сейчас</b><span>остаток отпускных</span></div><div class="check-val" id="vacSpend">530,36</div></div>
+            </div>
+            <div class="note-line"><svg class="i" style="width:14px;height:14px"><use href="#i-info"/></svg><span>С замороженной части сбережение не удерживается — иначе на жизнь следующего месяца не хватит.</span></div>
+          </div>
+
+          <div id="bonusPanel" class="hidden">
+            <div class="card">
+              <div class="field">
+                <div><div class="field-label">Сумма премии</div><div class="field-hint">13-я зарплата и т.п.</div></div>
+                <div class="amount"><input id="bonusAmount" value="1 000,00" inputmode="decimal"><span>Br</span></div>
+              </div>
+              <div class="set-row" style="border:0;padding-top:2px">
+                <div><div class="set-label">Доля в накопления</div><div class="set-hint" id="bonusPctLabel">70%</div></div>
+                <input type="range" class="range" id="bonusRange" min="50" max="80" step="5" value="70" style="width:120px">
+              </div>
+            </div>
+            <div class="card">
+              <div class="check"><div class="check-ico">1</div><div class="check-main"><b>В цель / капитал</b><span>по приоритету режима</span></div><div class="check-val" id="bonusSave">700,00</div></div>
+              <div class="check"><div class="check-ico">2</div><div class="check-main"><b>На личные расходы</b><span>остаток</span></div><div class="check-val" id="bonusSpend">300,00</div></div>
+            </div>
+            <div class="note-line"><svg class="i" style="width:14px;height:14px"><use href="#i-info"/></svg><span>Ползунок 50–80%. Накопительная часть идёт в цель, после её закрытия — в капитал.</span></div>
+          </div>
+        </section>
+
+        <!-- ================= DASHBOARD ================= -->
+        <section class="screen" id="screen-dashboard">
+          <div class="section-title"><h2>Цель</h2><span class="pill" id="dashGoalPill">42%</span></div>
+          <div class="card">
+            <div class="goal-top">
+              <div class="goal-name">
+                <div class="goal-icon"><svg class="i"><use href="#i-target"/></svg></div>
+                <div><b id="dashGoalName">Покупка ПК</b><span>цель №1 · приоритет</span></div>
+              </div>
+              <button class="iconbtn" data-screen="settings" aria-label="Изменить цель"><svg class="i"><use href="#i-settings"/></svg></button>
+            </div>
+            <div class="goal-nums"><b id="dashGoalNow">2 100,00</b><span>/ <span id="dashGoalTarget">5 000,00</span> Br</span></div>
+            <div class="bar"><i id="dashGoalProg" style="width:42%"></i></div>
+            <div class="meta-row"><span>Осталось <b id="dashGoalLeft">2 900,00</b></span><span id="dashGoalDate">Февраль 2028</span></div>
+            <div class="meta-row"><span id="dashGoalUsd">≈ $656</span><span class="pill gray">12,15%</span></div>
+          </div>
+
+          <div class="section-title"><h2>Корзины</h2><span>на сегодня</span></div>
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="k"><svg class="i" style="width:12px;height:12px"><use href="#i-shield"/></svg>Подушка</div>
+              <b id="dashCushionNow">2 000,00</b>
+              <small id="dashCushionMonths">1,45 мес. жизни</small>
+            </div>
+            <div class="stat">
+              <div class="k"><svg class="i" style="width:12px;height:12px"><use href="#i-coins"/></svg>Капитал</div>
+              <b>0,00</b>
+              <small>12,15% · без лимита</small>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="meta-row" style="margin:0 0 7px"><span>Подушка безопасности</span><span id="dashCushionTargetLabel">цель 3 мес.</span></div>
+            <div class="bar amber"><i id="dashCushionProg" style="width:48%"></i></div>
+            <div class="meta-row"><span><b id="dashCushionNow2">2 000,00</b> / <span id="dashCushionTarget">4 128,00</span> Br</span><span id="dashCushionPct">48%</span></div>
+          </div>
+
+          <div class="card dash-dnps">
+            <div class="goal-top">
+              <div class="goal-name">
+                <div class="goal-icon"><svg class="i"><use href="#i-spark"/></svg></div>
+                <div><b>Пенсионный капитал</b><span>ДНПС · «Стравита» · 3+3</span></div>
+              </div>
+              <span class="pill">20 лет</span>
+            </div>
+            <div class="big"><span id="dashDnpsFv">78 023</span> Br</div>
+            <div class="sub">прогноз к пенсии · <span id="dashDnpsContrib">113,16</span> Br/мес</div>
+            <div class="dnps-grid">
+              <div><small>Прибавка на 5 лет</small><b><span id="dashDnpsMonthly">1 300,39</span> Br</b></div>
+              <div><small>Прибавка на 10 лет</small><b><span id="dashDnpsMonthly10">650,19</span> Br</b></div>
+            </div>
+            <div class="micro" style="margin-top:9px">Расчёт иллюстративный: ставка 9,25%, взносы 113,16 Br/мес, капитализация ежемесячно.</div>
+          </div>
+
+          <div class="section-title"><h2>Что делать дальше</h2><span>3 шага</span></div>
+          <div class="card">
+            <div class="action-item"><div class="action-dot"><svg class="i" style="width:13px;height:13px"><use href="#i-arrow"/></svg></div><div><b>1-го числа перевести 291,80 Br</b><span>подушка 100,00 + цель 191,80</span></div><svg class="i chev" style="width:13px;height:13px"><use href="#i-chev"/></svg></div>
+            <div class="action-item"><div class="action-dot"><svg class="i" style="width:13px;height:13px"><use href="#i-shield"/></svg></div><div><b>Открыть следующий вклад</b><span>окно пополнения закроется через 6 мес.</span></div><svg class="i chev" style="width:13px;height:13px"><use href="#i-chev"/></svg></div>
+            <div class="action-item"><div class="action-dot"><svg class="i" style="width:13px;height:13px"><use href="#i-download"/></svg></div><div><b>Сделать резервную копию</b><span>последний экспорт 30 дней назад</span></div><svg class="i chev" style="width:13px;height:13px"><use href="#i-chev"/></svg></div>
+          </div>
+
+          <div class="zen-card">
+            <div class="goal-icon" style="width:32px;height:32px"><svg class="i"><use href="#i-file"/></svg></div>
+            <div><b>Инструкция для Дзен-мани</b><span>счета, переводы, категории</span></div>
+            <button class="btn secondary" id="zenBtn" style="width:auto;padding:7px 9px;font-size:9.5px">Открыть</button>
+          </div>
+        </section>
+
+        <!-- ================= SIMULATOR ================= -->
+        <section class="screen" id="screen-simulator">
+          <div class="card">
+            <div class="meta-row" style="margin:0 0 6px"><span>Горизонт</span><b><span id="horizonLabel">10</span> лет</b></div>
+            <input type="range" class="range" id="inpHorizon" min="1" max="20" step="1" value="10">
+            <div class="range-labels"><span>1 год</span><span>10</span><span>20 лет</span></div>
+          </div>
+
+          <div class="segmented" id="simMode">
+            <button data-mode="1" class="active">Сбалансированный</button>
+            <button data-mode="2">Цель</button>
+            <button data-mode="3">Старт-буст</button>
+          </div>
+
+          <div class="card chart-card">
+            <div class="legend">
+              <span><i style="background:var(--primary)"></i>Всего</span>
+              <span><i style="background:var(--accent)"></i>Цель</span>
+              <span><i style="background:var(--blue)"></i>Подушка</span>
+              <span><i style="background:var(--violet)"></i>Капитал</span>
+            </div>
+            <svg class="chart" id="chart" viewBox="0 0 340 180" role="img" aria-label="График роста капитала"></svg>
+            <div class="chart-stats">
+              <div><small>Цель</small><b id="chartGoal">24 мес.</b></div>
+              <div><small>Подушка</small><b id="chartCushion">19 мес.</b></div>
+              <div><small>Капитал</small><b id="chartCapital">0 Br</b></div>
+            </div>
+          </div>
+
+          <div class="section-title"><h2>Сравнение стратегий</h2><span>на горизонте</span></div>
+          <div class="card" style="padding:12px 10px">
+            <table class="cmp">
+              <thead><tr><th>Режим</th><th>Цель</th><th>Подушка</th><th>Капитал</th></tr></thead>
+              <tbody id="cmpBody"></tbody>
+            </table>
+            <div class="micro" style="margin-top:8px">Капитал — сумма корзин без ДНПС. Нажмите строку, чтобы переключить сценарий.</div>
+          </div>
+
+          <div class="card flat">
+            <div class="meta-row" style="margin:0"><span>Допущения</span><span>без инфляции</span></div>
+            <div class="micro" style="margin-top:6px">Взносы в конце месяца · подушка 5% · цель и капитал 12,15% · ДНПС 9,25% · налог на проценты BYN-вкладов ≥ 1 года — 0%.</div>
+          </div>
+
+          <button class="btn primary" id="applyModeBtn" style="margin-bottom:14px"><svg class="i"><use href="#i-check"/></svg>Применить этот режим</button>
+        </section>
+
+        <!-- ================= SETTINGS ================= -->
+        <section class="screen" id="screen-settings">
+          <div class="autosave"><span class="dot"></span><span><b id="saveStatus">Сохранено в 14:32</b> · только на этом устройстве</span></div>
+
+          <div class="section-title"><h2>Доходы</h2><span>блок А</span></div>
+          <div class="card">
+            <div class="set-row"><div><div class="set-label">Начисленная зарплата</div><div class="set-hint">Gross, BYN</div></div><div class="amount"><input id="sGross" value="2 000,00" inputmode="decimal"><span>Br</span></div></div>
+            <div class="set-row"><div><div class="set-label">На руки до ДНПС</div><div class="set-hint">авто: 86% от Gross</div></div><div class="amount"><input id="sNet" value="1 720,00" readonly style="color:var(--muted)"><span>Br</span></div></div>
+            <div class="set-row"><div><div class="set-label">Аванс</div><div class="set-hint">15-го числа</div></div><div class="amount"><input id="sAdvance" value="800,00" inputmode="decimal"><span>Br</span></div></div>
+            <div class="set-row"><div><div class="set-label">Норма сбережений</div><div class="set-hint">80/20</div></div><div class="amount"><input id="sSavings" value="20" inputmode="decimal"><span>%</span></div></div>
+            <div class="set-row"><div><div class="set-label">Дни выплат</div><div class="set-hint">зарплата 1 · аванс 15</div></div><span class="pill gray">1 / 15</span></div>
+          </div>
+
+          <div class="section-title"><h2>ДНПС</h2><span>блок Б</span></div>
+          <div class="card">
+            <div class="set-row"><div><div class="set-label">Участие «3+3»</div><div class="set-hint">тариф работодателя до 3%</div></div><label class="toggle"><input type="checkbox" id="sDnpsOn" checked><span></span></label></div>
+            <div class="set-row"><div><div class="set-label">Тариф работника</div><div class="set-hint"><span id="sDnpsRateOut">3</span>% · работодатель <span id="sEmployerRate">3</span>%</div></div><input type="range" class="range" id="sDnpsRate" min="1" max="10" step="1" value="3" style="width:120px"></div>
+            <div class="set-row"><div><div class="set-label">Ставка рефинансирования</div><div class="set-hint">НБ РБ, % годовых</div></div><div class="amount"><input id="sRefinance" value="9,25" inputmode="decimal"><span>%</span></div></div>
+            <div class="set-row"><div><div class="set-label">Срок до пенсии</div><div class="set-hint">лет</div></div><div class="amount"><input id="sYears" value="20" inputmode="numeric"><span>лет</span></div></div>
+            <div class="set-row"><div><div class="set-label">Срок выплаты</div><div class="set-hint">прибавка к пенсии</div></div></div>
+            <div class="segmented tiny" id="sPayout" style="margin:8px 0 2px"><button data-payout="5" class="active">5 лет</button><button data-payout="10">10 лет</button></div>
+            <div class="note-line" style="margin-top:8px"><svg class="i" style="width:14px;height:14px"><use href="#i-spark"/></svg><span>Взнос работника <b id="sDnpsNet">52,20</b> Br · в «Стравиту» <b id="sDnpsTotal">113,16</b> Br/мес · капитал <b id="sDnpsFv">78 023</b> Br.</span></div>
+          </div>
+
+          <div class="section-title"><h2>Распределение</h2><span>блок В</span></div>
+          <div class="card">
+            <div class="mode-grid" id="sMode">
+              <button class="mode-card active" data-mode="1"><b>1</b><span>Сбалансированный<small>100 в подушку · 191,80 в цель</small></span></button>
+              <button class="mode-card" data-mode="2"><b>2</b><span>Цель в приоритете<small>весь поток в цель до закрытия</small></span></button>
+              <button class="mode-card" data-mode="3"><b>3</b><span>Стартовый буст<small>2 000 сразу в цель</small></span></button>
+            </div>
+            <div class="set-row" style="margin-top:10px"><div><div class="set-label">Подушка</div><div class="set-hint">месяцев расходов</div></div></div>
+            <div class="segmented tiny" id="sMonths" style="margin:8px 0 2px"><button data-months="3" class="active">3 месяца</button><button data-months="6">6 месяцев</button></div>
+            <div class="set-row"><div><div class="set-label">Поток в подушку</div><div class="set-hint">режим 1</div></div><div class="amount"><input id="sCushionFlow" value="100,00" inputmode="decimal"><span>Br</span></div></div>
+            <div class="set-row"><div><div class="set-label">Стартовый капитал</div><div class="set-hint">на руках</div></div><div class="amount"><input id="sStart" value="2 000,00" inputmode="decimal"><span>Br</span></div></div>
+            <div class="set-row"><div><div class="set-label">Отзывный вклад</div><div class="set-hint">подушка</div></div><div class="amount"><input id="sCushionRate" value="5,00" inputmode="decimal"><span>%</span></div></div>
+            <div class="set-row"><div><div class="set-label">Безотзывный вклад</div><div class="set-hint">цель и капитал</div></div><div class="amount"><input id="sDepositRate" value="12,15" inputmode="decimal"><span>%</span></div></div>
+          </div>
+
+          <div class="section-title"><h2>Цель</h2><span>блок Г</span></div>
+          <div class="card">
+            <div class="set-row"><div><div class="set-label">Название</div><div class="set-hint">одна цель</div></div><input id="sGoalName" value="Покупка ПК" style="width:130px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:7px 8px;font-size:11px;text-align:right"></div>
+            <div class="set-row"><div><div class="set-label">Стоимость</div><div class="set-hint">BYN</div></div><div class="amount"><input id="sGoal" value="5 000,00" inputmode="decimal"><span>Br</span></div></div>
+            <div class="set-row"><div><div class="set-label">Пересчёт в USD</div><div class="set-hint">риск девальвации</div></div><label class="toggle"><input type="checkbox" id="sUsdOn"><span></span></label></div>
+            <div class="set-row"><div><div class="set-label">Курс USD/BYN</div><div class="set-hint">текущий</div></div><div class="amount"><input id="sUsdRate" value="3,2000" inputmode="decimal"><span>Br</span></div></div>
+          </div>
+
+          <div class="section-title"><h2>Данные и профили</h2><span>раздел 7</span></div>
+          <div class="card">
+            <div class="profile"><div class="avatar">О</div><div><b>Основной</b><span>обновлён сегодня · 14:32</span></div><button data-preset="basic">Загрузить</button></div>
+            <div class="profile"><div class="avatar">К</div><div><b>Консервативный</b><span>подушка 6 мес. · 10%</span></div><button data-preset="conservative">Загрузить</button></div>
+            <div class="profile"><div class="avatar">Ц</div><div><b>Цель 2027</b><span>режим 2 · 13%</span></div><button data-preset="goal2027">Загрузить</button></div>
+          </div>
+
+          <div class="card">
+            <button class="btn primary" id="exportBtn"><svg class="i"><use href="#i-download"/></svg>Скачать резервную копию</button>
+            <div class="btn-row">
+              <button class="btn secondary" id="importBtn"><svg class="i"><use href="#i-upload"/></svg>Импорт JSON</button>
+              <button class="btn secondary" id="csvBtn"><svg class="i"><use href="#i-file"/></svg>Экспорт CSV</button>
+            </div>
+            <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+            <div class="note-line" style="margin-top:10px"><svg class="i" style="width:14px;height:14px"><use href="#i-lock"/></svg><span>Данные не уходят в сеть. Файл — единственный способ перенести настройки на другое устройство.</span></div>
+            <button class="btn danger" id="resetBtn" style="margin-top:10px"><svg class="i"><use href="#i-refresh"/></svg>Сбросить все данные</button>
+          </div>
+
+          <div class="card flat">
+            <div class="about">
+              <div><span>Версия</span><b>1.0.0 · макет</b></div>
+              <div><span>Схема данных</span><b>v1 · миграции</b></div>
+              <div><span>Хранилище</span><b>localStorage</b></div>
+              <div><span>Приватность</span><b>без аккаунта и трекеров</b></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <nav class="tabbar" aria-label="Навигация">
+        <button class="navbtn active" data-screen="payday"><svg class="i"><use href="#i-wallet"/></svg>Зарплата</button>
+        <button class="navbtn" data-screen="dashboard"><svg class="i"><use href="#i-grid"/></svg>Корзины</button>
+        <button class="navbtn" data-screen="simulator"><svg class="i"><use href="#i-chart"/></svg>Симулятор</button>
+        <button class="navbtn" data-screen="settings"><svg class="i"><use href="#i-settings"/></svg>Данные</button>
+      </nav>
+    </div>
+  </section>
+
+  <aside class="notes" id="notes">
+    <div class="notes-head"><span>Описание функционала</span><span class="pill" id="notesBadge">экран 1</span></div>
+
+    <div class="note-group active" data-notes="payday">
+      <h2>День зарплаты</h2>
+      <p class="notes-lead">Операционный экран для 1-го числа. Вводите фактический остаток и сумму — получаете готовый чек-лист переводов. Всё пересчитывается на лету.</p>
+      <div class="note"><div class="note-num">1</div><div><b>Тип поступления</b><p>Основная зарплата, аванс, отпускные или премия. Для каждого типа — свой сценарий и свои поля.</p></div></div>
+      <div class="note"><div class="note-num">2</div><div><b>Остаток на карте</b><p>100% неистраченного остатка уходит в накопления. Карта сбрасывается к плановой сумме первого полумесяца.</p></div></div>
+      <div class="note"><div class="note-num">3</div><div><b>ДНПС</b><p>52,20 Br удержано из зарплаты, 60,00 Br добавляет работодатель, 113,16 Br попадает в «Стравиту» после РВД.</p></div></div>
+      <div class="note"><div class="note-num">4</div><div><b>Чек-лист</b><p>Четыре действия с точными суммами. Можно скопировать текст или отметить выполненным — операция попадёт в историю.</p></div></div>
+      <div class="note"><div class="note-num">5</div><div><b>576 + 800 = 1 376</b><p>1 376 — бюджет месяца. До аванса на карте 576, 15-го приходит 800. Если аванс не используется, поставьте 0.</p></div></div>
+      <div class="note"><div class="note-num">6</div><div><b>Отпускные и премия</b><p>Отпускные делятся на текущую и замороженную часть; с текущей удерживается 17,5%. У премии — ползунок 50–80%.</p></div></div>
+    </div>
+
+    <div class="note-group" data-notes="dashboard">
+      <h2>Мои корзины</h2>
+      <p class="notes-lead">Дашборд отвечает на вопрос «где я сейчас»: цель, подушка, пенсионный капитал и следующие действия.</p>
+      <div class="note"><div class="note-num">1</div><div><b>Цель</b><p>Прогресс-бар, остаток, прогнозная дата и эквивалент в USD. Дата считается по текущему балансу и выбранному режиму.</p></div></div>
+      <div class="note"><div class="note-num">2</div><div><b>Подушка</b><p>2 000 из 4 128 Br — это 1,45 месяца жизни. Видно, сколько месяцев уже закрыто и сколько осталось.</p></div></div>
+      <div class="note"><div class="note-num">3</div><div><b>ДНПС</b><p>78 023 Br к пенсии через 20 лет; прибавка 1 300,39 Br на 5 лет или 650,19 Br на 10 лет.</p></div></div>
+      <div class="note"><div class="note-num">4</div><div><b>Капитал и лесенка</b><p>Долгосрочный вклад 12,15% и напоминание открыть следующий вклад, пока не закрылось окно пополнения.</p></div></div>
+      <div class="note"><div class="note-num">5</div><div><b>Что делать дальше</b><p>Три конкретных шага: перевод, следующий вклад, резервная копия.</p></div></div>
+      <div class="note"><div class="note-num">6</div><div><b>Дзен-мани</b><p>Памятка по счетам, переводам и категориям — открывается в диалоге и копируется одним нажатием.</p></div></div>
+    </div>
+
+    <div class="note-group" data-notes="simulator">
+      <h2>Симулятор</h2>
+      <p class="notes-lead">Сравнение трёх стратегий на горизонте до 20 лет. График и таблица пересчитываются при изменении горизонта или сценария.</p>
+      <div class="note"><div class="note-num">1</div><div><b>Горизонт</b><p>От 1 до 20 лет. По умолчанию 10 лет; оси графика фиксируются, чтобы сценарии было легко сравнивать.</p></div></div>
+      <div class="note"><div class="note-num">2</div><div><b>Сценарии</b><p>Сбалансированный, цель в приоритете, стартовый буст. Переключение меняет и график, и таблицу.</p></div></div>
+      <div class="note"><div class="note-num">3</div><div><b>График</b><p>Всего, цель, подушка и капитал. Точки — ежемесячная симуляция с капитализацией; ДНПС считается отдельно.</p></div></div>
+      <div class="note"><div class="note-num">4</div><div><b>Сравнение</b><p>Срок цели, срок закрытия подушки и капитал на горизонте для каждого режима. Строку можно выбрать нажатием.</p></div></div>
+      <div class="note"><div class="note-num">5</div><div><b>Допущения</b><p>Ставки, порядок взносов и отсутствие инфляции показаны явно — результат воспроизводим.</p></div></div>
+      <div class="note"><div class="note-num">6</div><div><b>Применить</b><p>Выбранный режим сохраняется в настройках и сразу отражается на дашборде.</p></div></div>
+    </div>
+
+    <div class="note-group" data-notes="settings">
+      <h2>Настройки и данные</h2>
+      <p class="notes-lead">Всё, что влияет на расчёт, собрано здесь. Изменения сохраняются автоматически; резервная копия — в один клик.</p>
+      <div class="note"><div class="note-num">1</div><div><b>Автосохранение</b><p>Настройки и состояние пишутся в localStorage. Индикатор показывает, когда сохранение завершилось.</p></div></div>
+      <div class="note"><div class="note-num">2</div><div><b>Доходы и ДНПС</b><p>Gross, аванс, тариф 1–10%, ставка рефинансирования и срок до пенсии. Суммы 52,20 / 113,16 / 78 023 пересчитываются сразу.</p></div></div>
+      <div class="note"><div class="note-num">3</div><div><b>Распределение и цель</b><p>Режим 1/2/3, подушка 3/6 месяцев, ставки вкладов, стоимость цели и USD-пересчёт.</p></div></div>
+      <div class="note"><div class="note-num">4</div><div><b>Профили</b><p>Именованные наборы настроек: «Основной», «Консервативный», «Цель 2027». Загрузка заменяет текущие параметры.</p></div></div>
+      <div class="note"><div class="note-num">5</div><div><b>Экспорт и импорт</b><p>JSON-файл со схемой v1, CSV с графиком платежей. Импорт валидируется и не меняет данные при ошибке.</p></div></div>
+      <div class="note"><div class="note-num">6</div><div><b>Сброс и приватность</b><p>Удаляются только ключи приложения. Данные не уходят в сеть, аккаунт не нужен.</p></div></div>
+    </div>
+
+    <div class="legend-dots">
+      <span><i style="background:var(--primary)"></i>рост</span>
+      <span><i style="background:var(--accent)"></i>цель</span>
+      <span><i style="background:var(--blue)"></i>подушка</span>
+      <span><i style="background:var(--violet)"></i>капитал</span>
+    </div>
+    <div class="notes-footer">
+      <a href="../../ТЗ_калькулятор_накоплений.md">Открыть полное ТЗ →</a>
+      <span>макет · не финальный код</span>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="modal">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h3 id="modalTitle">Инструкция</h3>
+      <button class="dialog-close" id="modalClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+  const nf2 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nf0 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+  const parseNum = (v) => {
+    const n = Number(String(v).replace(/\s|\u00a0/g, "").replace(",", "."));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const fmt = (n) => nf2.format(Number.isFinite(n) ? n : 0);
+  const fmt0 = (n) => nf0.format(Number.isFinite(n) ? n : 0);
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+  const DEFAULTS = {
+    screen: "payday",
+    theme: localStorage.getItem("m20-theme") || "light",
+    type: "main",
+    gross: 2000,
+    advance: 800,
+    savingsRate: 0.20,
+    dnpsOn: true,
+    dnpsRate: 0.03,
+    refinance: 0.0925,
+    years: 20,
+    payout: 5,
+    start: 2000,
+    cushionMonths: 3,
+    cushionRate: 0.05,
+    depositRate: 0.1215,
+    cushionFlow: 100,
+    goal: 5000,
+    goalName: "Покупка ПК",
+    usdOn: false,
+    usdRate: 3.2,
+    mode: 1,
+    horizon: 10,
+    goalSaved: 2100,
+    cushionSaved: 2000
+  };
+  const state = Object.assign({}, DEFAULTS);
+
+  try {
+    const raw = localStorage.getItem("m20-state");
+    if (raw) {
+      const saved = JSON.parse(raw);
+      Object.keys(DEFAULTS).forEach((k) => {
+        if (k in saved && typeof saved[k] === typeof DEFAULTS[k]) state[k] = saved[k];
+        else if (k in saved && (k === "gross" || k === "advance" || k === "goal" || k === "start" || k === "cushionFlow" || k === "usdRate" || k === "refinance" || k === "cushionRate" || k === "depositRate" || k === "savingsRate" || k === "dnpsRate" || k === "years" || k === "payout" || k === "cushionMonths" || k === "mode" || k === "horizon")) state[k] = Number(saved[k]);
+      });
+    }
+  } catch (e) { /* ignore */ }
+
+  function net() { return state.gross * 0.86; }
+  function life() { return net() * (1 - state.savingsRate); }
+  function plan() { return net() * state.savingsRate; }
+  function dnps() {
+    if (!state.dnpsOn) return { nominal: 0, tax: 0, netWh: 0, employer: 0, stravita: 0 };
+    const nominal = state.gross * state.dnpsRate;
+    const tax = nominal * 0.13;
+    const netWh = nominal - tax;
+    const employer = state.gross * Math.min(state.dnpsRate, 0.03);
+    return { nominal, tax, netWh, employer, stravita: (nominal + employer) * (1 - 0.057) };
+  }
+  function transfer() { return Math.max(plan() - dnps().netWh, 0); }
+  function cushionTarget() { return life() * state.cushionMonths; }
+  function dnpsFv() {
+    const p = dnps().stravita;
+    const r = state.refinance / 12;
+    const n = state.years * 12;
+    if (p <= 0) return 0;
+    return r === 0 ? p * n : p * (Math.pow(1 + r, n) - 1) / r;
+  }
+  function addMonths(date, m) {
+    const d = new Date(date.getTime());
+    d.setMonth(d.getMonth() + m);
+    return d;
+  }
+  function monthName(m) {
+    const d = addMonths(new Date(2026, 11, 1), m);
+    const s = d.toLocaleDateString("ru-RU", { month: "long", year: "numeric" }).replace(" г.", "");
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  function simulate(mode, years, opts = {}) {
+    const months = Math.max(1, Math.round(years * 12));
+    let cushion = opts.cushion != null ? opts.cushion : (mode === 3 ? 0 : state.start);
+    let goal = opts.goal != null ? opts.goal : (mode === 3 ? state.start : 0);
+    let capital = opts.capital != null ? opts.capital : 0;
+    let dnp = opts.dnp != null ? opts.dnp : 0;
+    const flow = transfer();
+    const targetGoal = state.goal;
+    const targetCushion = cushionTarget();
+    const rC = state.cushionRate / 12;
+    const rG = state.depositRate / 12;
+    let goalMonth = goal >= targetGoal ? 0 : null;
+    let cushionMonth = cushion >= targetCushion ? 0 : null;
+    const all = [{ m: 0, cushion, goal, capital, dnp, total: cushion + goal + capital }];
+
+    for (let m = 1; m <= months; m++) {
+      cushion *= 1 + rC;
+      goal *= 1 + rG;
+      capital *= 1 + rG;
+      dnp *= 1 + state.refinance / 12;
+
+      if (mode === 2) {
+        let left = flow;
+        const toGoal = Math.min(left, Math.max(targetGoal - goal, 0));
+        goal += toGoal; left -= toGoal;
+        const toCushion = Math.min(left, Math.max(targetCushion - cushion, 0));
+        cushion += toCushion; left -= toCushion;
+        capital += left;
+      } else {
+        const cShare = Math.min(state.cushionFlow, flow);
+        const gShare = flow - cShare;
+        const toCushion = Math.min(cShare, Math.max(targetCushion - cushion, 0));
+        cushion += toCushion;
+        const cushionOverflow = cShare - toCushion;
+        const toGoal = Math.min(gShare, Math.max(targetGoal - goal, 0));
+        goal += toGoal;
+        const goalOverflow = gShare - toGoal;
+        const goalToCushion = Math.min(goalOverflow, Math.max(targetCushion - cushion, 0));
+        cushion += goalToCushion;
+        capital += cushionOverflow + (goalOverflow - goalToCushion);
+      }
+      dnp += dnps().stravita;
+
+      if (goalMonth === null && goal >= targetGoal) goalMonth = m;
+      if (cushionMonth === null && cushion >= targetCushion) cushionMonth = m;
+
+      if (m % 1 === 0) {
+        all.push({ m, cushion, goal, capital, dnp, total: cushion + goal + capital });
+      }
+    }
+    return { all, goalMonth, cushionMonth, end: all[all.length - 1] };
+  }
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 2300);
+  }
+
+  let saveTimer = null;
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem("m20-state", JSON.stringify(state));
+        const t = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        const el = $("#saveStatus");
+        if (el) el.textContent = "Сохранено в " + t;
+      } catch (e) { /* ignore */ }
+    }, 350);
+  }
+
+  function saveNow() {
+    try { localStorage.setItem("m20-state", JSON.stringify(state)); } catch (e) { /* ignore */ }
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = state.theme;
+    localStorage.setItem("m20-theme", state.theme);
+    const btn = $("#themeBtn");
+    if (btn) btn.innerHTML = '<svg class="i"><use href="#i-' + (state.theme === "light" ? "moon" : "sun") + '"/></svg><span>' + (state.theme === "light" ? "Тёмная" : "Светлая") + "</span>";
+  }
+
+  function showScreen(name) {
+    state.screen = name;
+    $$(".screen").forEach((s) => s.classList.toggle("active", s.id === "screen-" + name));
+    $$("[data-screen]").forEach((b) => {
+      if (b.classList.contains("tab") || b.classList.contains("navbtn") || b.classList.contains("screen-tabs") || b.parentElement.classList.contains("screen-tabs")) {
+        b.classList.toggle("active", b.dataset.screen === name);
+      }
+    });
+    $$(".note-group").forEach((g) => g.classList.toggle("active", g.dataset.notes === name));
+    const meta = {
+      payday: ["1 декабря, понедельник", "День зарплаты", "экран 1"],
+      dashboard: ["Дашборд", "Мои корзины", "экран 2"],
+      simulator: ["Что если", "Симулятор", "экран 3"],
+      settings: ["Данные и профили", "Настройки", "экран 4"]
+    }[name] || ["", "Мои 20%", ""];
+    $("#appEyebrow").textContent = meta[0];
+    $("#appTitle").textContent = meta[1];
+    $("#notesBadge").textContent = meta[2];
+    const body = $("#phoneBody");
+    if (body) body.scrollTop = 0;
+    if (name === "dashboard") renderDashboard();
+    if (name === "simulator") renderSimulator();
+    if (name === "settings") renderSettingsLabels();
+    saveNow();
+  }
+
+  /* ---------- payday ---------- */
+  function renderPayday() {
+    const R = Math.max(0, parseNum($("#inpRemainder").value));
+    const S = Math.max(0, parseNum($("#inpReceived").value));
+    const A = Math.max(0, parseNum($("#inpAdvance").value));
+    const d = dnps();
+    const t = transfer();
+    const total = t + R;
+    const cardLeft = Math.max(0, R + S - total);
+    const budget = cardLeft + A;
+
+    $("#heroBudget").textContent = fmt(budget);
+    $("#heroCard").textContent = fmt(cardLeft);
+    $("#heroAdvance").textContent = fmt(A);
+    $("#heroDnps").textContent = "ДНПС " + fmt(d.netWh);
+    $("#heroSave").textContent = "В копилку " + fmt(total);
+    $("#chkDnps").textContent = fmt(d.netWh);
+    $("#chkDnpsSub").textContent = "удержано + " + fmt(d.employer) + " от работодателя";
+    $("#chkCard").textContent = fmt(cardLeft);
+    $("#chkCardSub").textContent = "до аванса " + fmt(A);
+    $("#chkBudget").textContent = fmt(budget);
+
+    const targetC = cushionTarget();
+    const targetG = state.goal;
+    let c = 0, g = 0, cap = 0;
+    if (state.mode === 2) {
+      g = Math.min(total, Math.max(targetG - state.goalSaved, 0));
+      c = Math.min(total - g, Math.max(targetC - state.cushionSaved, 0));
+      cap = total - g - c;
+    } else {
+      const cWanted = state.cushionFlow + R;
+      const cRoom = Math.max(targetC - state.cushionSaved, 0);
+      c = Math.min(cWanted, cRoom);
+      const cushionOverflow = cWanted - c;
+      const gWanted = Math.max(0, t - state.cushionFlow);
+      const gRoom = Math.max(targetG - state.goalSaved, 0);
+      g = Math.min(gWanted, gRoom);
+      const goalOverflow = gWanted - g;
+      const addToCushion = Math.min(goalOverflow, Math.max(0, cRoom - c));
+      c += addToCushion;
+      cap = cushionOverflow + goalOverflow - addToCushion;
+      if (cap < 0) cap = 0;
+    }
+    $("#chkCushion").textContent = fmt(c);
+    $("#chkGoal").textContent = fmt(g);
+    $("#chkCushionSub").textContent = "подушка · " + fmt(state.cushionRate * 100) + "%";
+    $("#chkGoalSub").textContent = state.goalName;
+    $("#capNote").textContent = cap > 0.005 ? "Излишек " + fmt(cap) + " Br → долгосрочный капитал" : "";
+
+    const expected = Math.max(0, net() - d.netWh - A);
+    const warn = $("#payWarn");
+    if (Math.abs(S - expected) > 1) {
+      warn.classList.remove("hidden");
+      $("#payWarnText").textContent = "Пришло " + fmt(S) + " Br вместо " + fmt(expected) + " Br. Бюджет месяца изменится на " + fmt(budget - life()) + " Br.";
+    } else {
+      warn.classList.add("hidden");
+    }
+
+    renderAdvance();
+  }
+
+  function renderAdvance() {
+    const R = Math.max(0, parseNum($("#inpRemainder").value));
+    const A = Math.max(0, parseNum($("#advAmount").value));
+    const card = R + A;
+    const el = $("#advCard");
+    if (!el) return;
+    el.textContent = fmt(card) + " Br";
+    $("#advNote").textContent = card > life() + 1
+      ? "выше плана на " + fmt(card - life()) + " Br"
+      : "план " + fmt(life()) + " Br";
+  }
+
+  function renderVacation() {
+    const amount = Math.max(0, parseNum($("#vacAmount").value));
+    const days = Math.max(1, Math.floor(parseNum($("#vacDays").value)));
+    const next = clamp(Math.floor(parseNum($("#vacNext").value)), 0, days);
+    const frozen = amount * next / days;
+    const current = amount - frozen;
+    const save = current * 0.175;
+    const spend = current - save;
+    const set = (id, v) => { const el = $(id); if (el) el.textContent = fmt(v); };
+    set("#vacFrozen", frozen);
+    set("#vacSave", save);
+    set("#vacSpend", spend);
+  }
+
+  function renderBonus() {
+    const amount = Math.max(0, parseNum($("#bonusAmount").value));
+    const pct = clamp(parseNum($("#bonusRange").value), 50, 80);
+    $("#bonusPctLabel").textContent = pct + "%";
+    $("#bonusSave").textContent = fmt(amount * pct / 100);
+    $("#bonusSpend").textContent = fmt(amount * (1 - pct / 100));
+  }
+
+  function setType(type) {
+    state.type = type;
+    $$("#payType button").forEach((b) => b.classList.toggle("active", b.dataset.type === type));
+    $("#mainPanel").classList.toggle("hidden", type !== "main");
+    $("#advancePanel").classList.toggle("hidden", type !== "advance");
+    $("#vacationPanel").classList.toggle("hidden", type !== "vacation");
+    $("#bonusPanel").classList.toggle("hidden", type !== "bonus");
+    if (type === "main") renderPayday();
+    if (type === "advance") renderAdvance();
+    if (type === "vacation") renderVacation();
+    if (type === "bonus") renderBonus();
+  }
+
+  function checklistText() {
+    return [
+      "День зарплаты — 1 декабря",
+      "1. ДНПС «Стравита»: " + fmt(dnps().netWh) + " Br (удержано) + " + fmt(dnps().employer) + " Br от работодателя",
+      "2. Подушка: " + $("#chkCushion").textContent + " Br",
+      "3. Цель «" + state.goalName + "»: " + $("#chkGoal").textContent + " Br",
+      "4. Оставить на карте до аванса: " + $("#chkCard").textContent + " Br",
+      "Итого бюджет месяца: " + $("#chkBudget").textContent + " Br (с авансом " + fmt(parseNum($("#inpAdvance").value)) + " Br)"
+    ].join("\n");
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (err) { /* ignore */ }
+      ta.remove();
+    }
+    toast("Скопировано в буфер обмена");
+  }
+
+  /* ---------- dashboard ---------- */
+  function renderDashboard() {
+    const now = state.goalSaved;
+    const target = state.goal;
+    const pct = target > 0 ? clamp(now / target * 100, 0, 100) : 0;
+    $("#dashGoalName").textContent = state.goalName;
+    $("#dashGoalNow").textContent = fmt(now);
+    $("#dashGoalTarget").textContent = fmt(target);
+    $("#dashGoalLeft").textContent = fmt(Math.max(0, target - now));
+    $("#dashGoalPill").textContent = Math.round(pct) + "%";
+    $("#dashGoalProg").style.width = pct + "%";
+    $("#dashGoalUsd").textContent = state.usdOn ? "≈ $" + fmt0(now / (state.usdRate || 3.2)) : "USD: выкл.";
+    const simDash = simulate(state.mode, 20, { goal: now, cushion: state.cushionSaved });
+    $("#dashGoalDate").textContent = simDash.goalMonth == null ? "не достигается" : monthName(simDash.goalMonth);
+
+    const cTarget = cushionTarget();
+    const cPct = cTarget > 0 ? clamp(state.cushionSaved / cTarget * 100, 0, 100) : 0;
+    $("#dashCushionNow").textContent = fmt(state.cushionSaved);
+    $("#dashCushionNow2").textContent = fmt(state.cushionSaved);
+    $("#dashCushionTarget").textContent = fmt(cTarget);
+    $("#dashCushionTargetLabel").textContent = "цель " + state.cushionMonths + " мес.";
+    $("#dashCushionPct").textContent = Math.round(cPct) + "%";
+    $("#dashCushionProg").style.width = cPct + "%";
+    $("#dashCushionMonths").textContent = fmt(state.cushionSaved / Math.max(1, life())) + " мес. жизни";
+
+    const fv = dnpsFv();
+    $("#dashDnpsFv").textContent = fmt0(fv);
+    $("#dashDnpsContrib").textContent = fmt(dnps().stravita);
+    $("#dashDnpsMonthly").textContent = fmt(fv / 60);
+    $("#dashDnpsMonthly10").textContent = fmt(fv / 120);
+  }
+
+  /* ---------- simulator ---------- */
+  function compact(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(".", ",") + " млн";
+    if (n >= 1e3) return Math.round(n / 1e3) + " тыс.";
+    return fmt0(n);
+  }
+
+  function drawChart() {
+    const sim = simulate(state.mode, state.horizon);
+    const all = sim.all;
+    const W = 340, H = 180, L = 32, R = 8, T = 12, B = 24;
+    const N = all.length - 1;
+    const max = Math.max(1000, ...all.map((p) => p.total));
+    const x = (m) => L + (W - L - R) * (m / N);
+    const y = (v) => H - B - (H - B - T) * (v / max);
+    const path = (key) => all.map((p, i) => (i ? "L" : "M") + x(p.m).toFixed(1) + "," + y(p[key]).toFixed(1)).join(" ");
+
+    let html = '<defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop class="grad-a" offset="0"/><stop class="grad-b" offset="1"/></linearGradient></defs>';
+    for (let i = 0; i <= 4; i++) {
+      const v = max * i / 4;
+      const yy = y(v);
+      html += '<line class="grid" x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '"/>';
+      html += '<text class="axis" x="' + (L - 5) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end">' + compact(v) + "</text>";
+    }
+    const years = Math.round(state.horizon);
+    [0, Math.round(years / 2), years].forEach((yr) => {
+      const m = yr * 12;
+      html += '<text class="axis" x="' + x(m).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle">' + yr + " г.</text>";
+    });
+
+    const area = "M" + x(0).toFixed(1) + "," + (H - B) + " " +
+      all.map((p) => "L" + x(p.m).toFixed(1) + "," + y(p.total).toFixed(1)).join(" ") +
+      " L" + x(N).toFixed(1) + "," + (H - B) + " Z";
+    html += '<path class="area" d="' + area + '"/>';
+    html += '<path class="line total" d="' + path("total") + '"/>';
+    html += '<path class="line goal" d="' + path("goal") + '"/>';
+    html += '<path class="line cushion" d="' + path("cushion") + '"/>';
+    html += '<path class="line capital" d="' + path("capital") + '"/>';
+    $("#chart").innerHTML = html;
+
+    $("#chartGoal").textContent = sim.goalMonth == null ? "—" : sim.goalMonth + " мес.";
+    $("#chartCushion").textContent = sim.cushionMonth == null ? "—" : sim.cushionMonth + " мес.";
+    $("#chartCapital").textContent = fmt0(sim.end.capital) + " Br";
+
+    const rows = [1, 2, 3].map((mode) => {
+      const s = simulate(mode, state.horizon);
+      return {
+        mode,
+        goal: s.goalMonth == null ? "—" : s.goalMonth,
+        cushion: s.cushionMonth == null ? "—" : s.cushionMonth,
+        capital: s.end.capital
+      };
+    });
+    const labels = { 1: "Сбалансированный", 2: "Цель", 3: "Буст" };
+    $("#cmpBody").innerHTML = rows.map((r) =>
+      '<tr data-mode="' + r.mode + '" class="' + (r.mode === state.mode ? "sel" : "") + '">' +
+      "<td>" + labels[r.mode] + "</td><td>" + r.goal + "</td><td>" + r.cushion + "</td><td>" + fmt0(r.capital) + "</td></tr>"
+    ).join("");
+  }
+
+  function renderSimulator() {
+    $("#horizonLabel").textContent = state.horizon;
+    $$("#simMode button").forEach((b) => b.classList.toggle("active", Number(b.dataset.mode) === state.mode));
+    drawChart();
+  }
+
+  /* ---------- settings ---------- */
+  function renderSettingsLabels() {
+    const d = dnps();
+    $("#sNet").value = fmt(net());
+    $("#sDnpsNet").textContent = fmt(d.netWh);
+    $("#sDnpsTotal").textContent = fmt(d.stravita);
+    $("#sDnpsFv").textContent = fmt0(dnpsFv());
+    $("#sDnpsRateOut").textContent = Math.round(state.dnpsRate * 100);
+    $("#sEmployerRate").textContent = Math.round(Math.min(state.dnpsRate, 0.03) * 100);
+    $$("#sPayout button").forEach((b) => b.classList.toggle("active", Number(b.dataset.payout) === state.payout));
+    $$("#sMonths button").forEach((b) => b.classList.toggle("active", Number(b.dataset.months) === state.cushionMonths));
+    $$("#sMode .mode-card").forEach((b) => b.classList.toggle("active", Number(b.dataset.mode) === state.mode));
+  }
+
+  function syncInputs() {
+    const setVal = (id, v) => { const el = $(id); if (el) el.value = v; };
+    setVal("#inpRemainder", "0,00");
+    setVal("#inpReceived", fmt(Math.max(0, net() - dnps().netWh - state.advance)));
+    setVal("#inpAdvance", fmt(state.advance));
+    setVal("#advAmount", fmt(state.advance));
+    setVal("#sGross", fmt(state.gross));
+    setVal("#sNet", fmt(net()));
+    setVal("#sAdvance", fmt(state.advance));
+    setVal("#sSavings", String(Math.round(state.savingsRate * 100)));
+    setVal("#sRefinance", fmt(state.refinance * 100));
+    setVal("#sYears", String(state.years));
+    setVal("#sDnpsRate", String(Math.round(state.dnpsRate * 100)));
+    setVal("#sCushionFlow", fmt(state.cushionFlow));
+    setVal("#sStart", fmt(state.start));
+    setVal("#sCushionRate", fmt(state.cushionRate * 100));
+    setVal("#sDepositRate", fmt(state.depositRate * 100));
+    setVal("#sGoalName", state.goalName);
+    setVal("#sGoal", fmt(state.goal));
+    setVal("#sUsdRate", fmt(state.usdRate));
+    setVal("#inpHorizon", String(state.horizon));
+    $("#sDnpsOn").checked = state.dnpsOn;
+    $("#sUsdOn").checked = state.usdOn;
+  }
+
+  function recalc() {
+    renderPayday();
+    renderDashboard();
+    renderSimulator();
+    renderSettingsLabels();
+    scheduleSave();
+  }
+
+  /* ---------- export / import ---------- */
+  function settingsPayload() {
+    return {
+      income: {
+        gross: state.gross.toFixed(2),
+        advance: state.advance.toFixed(2),
+        savings_rate: state.savingsRate.toFixed(2)
+      },
+      dnps: {
+        enabled: state.dnpsOn,
+        employee_rate: state.dnpsRate.toFixed(2),
+        refinance_rate: state.refinance.toFixed(4),
+        years_to_pension: state.years,
+        payout_years: state.payout
+      },
+      allocation: {
+        start_capital: state.start.toFixed(2),
+        cushion_months: state.cushionMonths,
+        cushion_rate: state.cushionRate.toFixed(4),
+        deposit_rate: state.depositRate.toFixed(4),
+        mode: state.mode,
+        cushion_flow: state.cushionFlow.toFixed(2)
+      },
+      goal: {
+        name: state.goalName,
+        cost: state.goal.toFixed(2),
+        usd_enabled: state.usdOn,
+        usd_rate: state.usdRate.toFixed(4)
+      }
+    };
+  }
+
+  function download(content, filename, type) {
+    const blob = new Blob([content], { type: type || "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+  }
+
+  function stamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  function exportJson() {
+    const data = {
+      app: "investcalc",
+      schema_version: 1,
+      app_version: "1.0.0-mockup",
+      exported_at: new Date().toISOString(),
+      profile_name: "Основной",
+      settings: settingsPayload(),
+      state: {
+        card_balance: "0.00",
+        balances: { cushion: state.cushionSaved.toFixed(2), goal: state.goalSaved.toFixed(2), capital: "0.00" },
+        deposits: [],
+        operations: []
+      }
+    };
+    download(JSON.stringify(data, null, 2), "investcalc-backup-" + stamp() + ".json", "application/json");
+    toast("Резервная копия скачана");
+  }
+
+  function applyImported(data) {
+    if (!data || data.app !== "investcalc" || !data.settings) throw new Error("Это не файл настроек «Мои 20%»");
+    const s = data.settings;
+    if (s.income) {
+      if (s.income.gross != null) state.gross = parseNum(s.income.gross);
+      if (s.income.advance != null) state.advance = parseNum(s.income.advance);
+      if (s.income.savings_rate != null) state.savingsRate = clamp(parseNum(s.income.savings_rate), 0, 1);
+    }
+    if (s.dnps) {
+      state.dnpsOn = !!s.dnps.enabled;
+      if (s.dnps.employee_rate != null) state.dnpsRate = clamp(parseNum(s.dnps.employee_rate), 0.01, 0.10);
+      if (s.dnps.refinance_rate != null) state.refinance = clamp(parseNum(s.dnps.refinance_rate), 0, 0.5);
+      if (s.dnps.years_to_pension != null) state.years = clamp(Math.round(parseNum(s.dnps.years_to_pension)), 1, 40);
+      if (s.dnps.payout_years != null) state.payout = Number(s.dnps.payout_years) === 10 ? 10 : 5;
+    }
+    if (s.allocation) {
+      if (s.allocation.start_capital != null) state.start = Math.max(0, parseNum(s.allocation.start_capital));
+      if (s.allocation.cushion_months != null) state.cushionMonths = Number(s.allocation.cushion_months) === 6 ? 6 : 3;
+      if (s.allocation.cushion_rate != null) state.cushionRate = clamp(parseNum(s.allocation.cushion_rate), 0, 0.3);
+      if (s.allocation.deposit_rate != null) state.depositRate = clamp(parseNum(s.allocation.deposit_rate), 0, 0.3);
+      if (s.allocation.mode != null) state.mode = clamp(Number(s.allocation.mode) || 1, 1, 3);
+      if (s.allocation.cushion_flow != null) state.cushionFlow = Math.max(0, parseNum(s.allocation.cushion_flow));
+    }
+    if (s.goal) {
+      if (s.goal.name) state.goalName = String(s.goal.name).slice(0, 60);
+      if (s.goal.cost != null) state.goal = Math.max(1, parseNum(s.goal.cost));
+      state.usdOn = !!s.goal.usd_enabled;
+      if (s.goal.usd_rate != null) state.usdRate = Math.max(0.01, parseNum(s.goal.usd_rate));
+    }
+    syncInputs();
+    recalc();
+  }
+
+  function exportCsv() {
+    const sim = simulate(state.mode, state.horizon);
+    const header = "Месяц;Дата;Подушка;Цель;Капитал;Капитал_ДНПС";
+    const rows = sim.all.map((p) => {
+      const date = addMonths(new Date(2026, 11, 1), p.m);
+      const ds = String(date.getDate()).padStart(2, "0") + "." + String(date.getMonth() + 1).padStart(2, "0") + "." + date.getFullYear();
+      return [p.m, ds, fmt(p.cushion), fmt(p.goal), fmt(p.capital), fmt(p.dnp)].join(";");
+    });
+    download("\uFEFF" + header + "\r\n" + rows.join("\r\n"), "investcalc-plan-" + stamp().slice(0, 6) + ".csv", "text/csv;charset=utf-8");
+    toast("CSV с графиком платежей скачан");
+  }
+
+  const PRESETS = {
+    basic: { mode: 1, savingsRate: 0.20, cushionMonths: 3, cushionRate: 0.05, depositRate: 0.1215, goal: 5000, cushionFlow: 100 },
+    conservative: { mode: 1, savingsRate: 0.25, cushionMonths: 6, cushionRate: 0.04, depositRate: 0.10, goal: 5000, cushionFlow: 120 },
+    goal2027: { mode: 2, savingsRate: 0.20, cushionMonths: 3, cushionRate: 0.05, depositRate: 0.13, goal: 5000, cushionFlow: 100 }
+  };
+
+  function applyPreset(name) {
+    Object.assign(state, PRESETS[name] || {});
+    syncInputs();
+    recalc();
+    toast("Профиль загружен");
+  }
+
+  /* ---------- modal ---------- */
+  let modalCopyText = "";
+  function openModal(title, html, copy) {
+    $("#modalTitle").textContent = title;
+    $("#modalBody").innerHTML = html;
+    modalCopyText = copy || "";
+    $("#modal").classList.add("show");
+  }
+  function closeModal() { $("#modal").classList.remove("show"); }
+
+  /* ---------- bindings ---------- */
+  $$("[data-screen]").forEach((b) => b.addEventListener("click", () => showScreen(b.dataset.screen)));
+  $("#hintsBtn").addEventListener("click", () => {
+    document.body.classList.toggle("hide-notes");
+    toast(document.body.classList.contains("hide-notes") ? "Подсказки скрыты" : "Подсказки показаны");
+  });
+  $("#themeBtn").addEventListener("click", () => {
+    state.theme = state.theme === "light" ? "dark" : "light";
+    applyTheme();
+    saveNow();
+  });
+
+  $$("#payType button").forEach((b) => b.addEventListener("click", () => setType(b.dataset.type)));
+  ["#inpRemainder", "#inpReceived", "#inpAdvance"].forEach((id) => $(id).addEventListener("input", renderPayday));
+  ["#advAmount"].forEach((id) => $(id).addEventListener("input", renderAdvance));
+  ["#vacAmount", "#vacDays", "#vacNext"].forEach((id) => $(id).addEventListener("input", renderVacation));
+  $("#bonusAmount").addEventListener("input", renderBonus);
+  $("#bonusRange").addEventListener("input", renderBonus);
+  $("#copyBtn").addEventListener("click", () => copyText(checklistText()));
+  $("#doneBtn").addEventListener("click", () => {
+    $("#doneBtn").innerHTML = '<svg class="i"><use href="#i-check"/></svg>Отмечено';
+    toast("Операция сохранена. Балансы обновлены");
+  });
+
+  $("#inpHorizon").addEventListener("input", (e) => {
+    state.horizon = clamp(Math.round(parseNum(e.target.value)), 1, 20);
+    renderSimulator();
+    scheduleSave();
+  });
+  $$("#simMode button").forEach((b) => b.addEventListener("click", () => {
+    state.mode = Number(b.dataset.mode);
+    renderSimulator();
+    renderDashboard();
+    renderSettingsLabels();
+    scheduleSave();
+  }));
+  $("#cmpBody").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr[data-mode]");
+    if (!tr) return;
+    state.mode = Number(tr.dataset.mode);
+    renderSimulator();
+    renderDashboard();
+    renderSettingsLabels();
+    scheduleSave();
+  });
+  $("#applyModeBtn").addEventListener("click", () => {
+    showScreen("dashboard");
+    toast("Режим применён");
+  });
+
+  $("#sGross").addEventListener("input", (e) => {
+    state.gross = Math.max(0, parseNum(e.target.value));
+    $("#inpReceived").value = fmt(Math.max(0, net() - dnps().netWh - state.advance));
+    recalc();
+  });
+  $("#sAdvance").addEventListener("input", (e) => {
+    state.advance = Math.max(0, parseNum(e.target.value));
+    $("#inpAdvance").value = fmt(state.advance);
+    $("#inpReceived").value = fmt(Math.max(0, net() - dnps().netWh - state.advance));
+    recalc();
+  });
+  $("#sSavings").addEventListener("input", (e) => {
+    state.savingsRate = clamp(parseNum(e.target.value) / 100, 0, 1);
+    recalc();
+  });
+  $("#sDnpsOn").addEventListener("change", (e) => { state.dnpsOn = e.target.checked; recalc(); });
+  $("#sDnpsRate").addEventListener("input", (e) => {
+    state.dnpsRate = clamp(parseNum(e.target.value) / 100, 0.01, 0.10);
+    recalc();
+  });
+  $("#sRefinance").addEventListener("input", (e) => { state.refinance = clamp(parseNum(e.target.value) / 100, 0, 0.5); recalc(); });
+  $("#sYears").addEventListener("input", (e) => { state.years = clamp(Math.round(parseNum(e.target.value)), 1, 40); recalc(); });
+  $$("#sPayout button").forEach((b) => b.addEventListener("click", () => { state.payout = Number(b.dataset.payout); recalc(); }));
+  $$("#sMode .mode-card").forEach((b) => b.addEventListener("click", () => { state.mode = Number(b.dataset.mode); recalc(); }));
+  $$("#sMonths button").forEach((b) => b.addEventListener("click", () => { state.cushionMonths = Number(b.dataset.months); recalc(); }));
+  $("#sCushionFlow").addEventListener("input", (e) => { state.cushionFlow = Math.max(0, parseNum(e.target.value)); recalc(); });
+  $("#sStart").addEventListener("input", (e) => { state.start = Math.max(0, parseNum(e.target.value)); recalc(); });
+  $("#sCushionRate").addEventListener("input", (e) => { state.cushionRate = clamp(parseNum(e.target.value) / 100, 0, 0.3); recalc(); });
+  $("#sDepositRate").addEventListener("input", (e) => { state.depositRate = clamp(parseNum(e.target.value) / 100, 0, 0.3); recalc(); });
+  $("#sGoalName").addEventListener("input", (e) => { state.goalName = e.target.value.slice(0, 60) || "Цель"; recalc(); });
+  $("#sGoal").addEventListener("input", (e) => { state.goal = Math.max(1, parseNum(e.target.value)); recalc(); });
+  $("#sUsdOn").addEventListener("change", (e) => { state.usdOn = e.target.checked; recalc(); });
+  $("#sUsdRate").addEventListener("input", (e) => { state.usdRate = Math.max(0.01, parseNum(e.target.value)); recalc(); });
+
+  $$(".profile button[data-preset]").forEach((b) => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
+  $("#exportBtn").addEventListener("click", exportJson);
+  $("#importBtn").addEventListener("click", () => $("#importFile").click());
+  $("#importFile").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        applyImported(JSON.parse(String(reader.result)));
+        toast("Импортировано: настройки применены");
+      } catch (err) {
+        toast("Ошибка импорта: " + err.message);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+  $("#csvBtn").addEventListener("click", exportCsv);
+  $("#resetBtn").addEventListener("click", () => {
+    if (!confirm("Сбросить все настройки и локальные данные?")) return;
+    Object.assign(state, DEFAULTS);
+    localStorage.removeItem("m20-state");
+    applyTheme();
+    syncInputs();
+    recalc();
+    toast("Данные сброшены");
+  });
+
+  $("#zenBtn").addEventListener("click", () => {
+    openModal("Инструкция для Дзен-мани", `
+      <ol>
+        <li><b>Счета:</b> «Подушка» (отзывный), «Цель: ПК» (безотзывный), «ДНПС» (учётный), «Долгосрочный капитал».</li>
+        <li><b>Настройки счетов:</b> включите «Считать накопительным» и исключите из свободного баланса.</li>
+        <li><b>Регулярные переводы 1-го числа:</b> 291,80 Br на подушку/цель; 52,20 Br — в учётный счёт ДНПС.</li>
+        <li><b>Категория «Сбережения»</b> не считается расходом.</li>
+        <li><b>Отпускные:</b> 17,5% — в накопления, замороженную часть не тратьте до следующей зарплаты.</li>
+        <li><b>Сверка:</b> раз в месяц сравните балансы приложения и банка.</li>
+      </ol>
+      <button class="btn primary" id="copyZen"><svg class="i"><use href="#i-copy"/></svg>Скопировать инструкцию</button>
+    `, "1. Создайте счета...\n2. Включите «Считать накопительным»...\n3. Регулярные переводы: 291,80 Br...\n4. «Сбережения» — не расход...\n5. Отпускные: 17,5%...\n6. Сверяйте раз в месяц.");
+  });
+
+  $("#modalBody").addEventListener("click", (e) => {
+    if (e.target.closest("#copyZen")) copyText(modalCopyText);
+  });
+  $("#modalClose").addEventListener("click", closeModal);
+  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+  /* ---------- init ---------- */
+  applyTheme();
+  syncInputs();
+  setType("main");
+  showScreen(state.screen || "payday");
+  recalc();
+})();
+</script>
+</body>
+</html>

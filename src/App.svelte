@@ -1,0 +1,140 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { app, scheduleSave, setScreen, toggleTheme, openSheet } from './lib/state.svelte';
+  import { toJson } from './lib/storage/serialization';
+  import Icon from './lib/ui/Icon.svelte';
+  import Today from './lib/ui/pages/Today.svelte';
+  import Goals from './lib/ui/pages/Goals.svelte';
+  import More from './lib/ui/pages/More.svelte';
+  import SheetHost from './lib/ui/sheets/SheetHost.svelte';
+
+  let ready = $state(false);
+
+  const meta = $derived(
+    {
+      today: { eyebrow: 'День зарплаты', title: 'Сегодня' },
+      goals: { eyebrow: 'Прогресс', title: 'Цели' },
+      more: { eyebrow: 'Данные и настройки', title: 'Ещё' }
+    }[app.screen]
+  );
+
+  $effect(() => {
+    document.documentElement.dataset.theme = app.theme;
+  });
+
+  $effect(() => {
+    JSON.stringify(toJson(app.settings, app.portfolio));
+    scheduleSave();
+  });
+
+  onMount(() => {
+    ready = true;
+  });
+</script>
+
+<svelte:head>
+  <title>Мои 20%</title>
+</svelte:head>
+
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16" cy="14" r="1.2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h8"/><path d="M16 6h4"/><circle cx="14" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h8"/><path d="M16 18h4"/><circle cx="14" cy="18" r="2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M4 3h16"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+
+<div class="app-root">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="logo">20%</div>
+        <div><b>Мои 20%</b><span>накопления и цели</span></div>
+      </div>
+
+      <nav class="side-nav" aria-label="Навигация">
+        <button class="sidebtn" class:active={app.screen === 'today'} onclick={() => setScreen('today')}>
+          <Icon name="wallet" />
+          <span>Сегодня</span>
+        </button>
+        <button class="sidebtn" class:active={app.screen === 'goals'} onclick={() => setScreen('goals')}>
+          <Icon name="target" />
+          <span>Цели</span>
+        </button>
+        <button class="sidebtn" class:active={app.screen === 'more'} onclick={() => setScreen('more')}>
+          <Icon name="sliders" />
+          <span>Ещё</span>
+        </button>
+      </nav>
+
+      <div class="side-footer">
+        <Icon name="lock" size={14} />
+        <span>Данные только на устройстве</span>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="appbar">
+        <div>
+          <div class="eyebrow">{meta.eyebrow}</div>
+          <h1>{meta.title}</h1>
+        </div>
+        <div class="appbar-actions">
+          <button class="iconbtn" onclick={toggleTheme} aria-label="Сменить тему">
+            <Icon name={app.theme === 'light' ? 'moon' : 'sun'} />
+          </button>
+          <button class="iconbtn" onclick={() => openSheet('help')} aria-label="Помощь">
+            <Icon name="info" />
+          </button>
+        </div>
+      </header>
+
+      <div class="app-content">
+        {#if ready}
+          <section class="screen active">
+            {#if app.screen === 'today'}
+              <Today />
+            {:else if app.screen === 'goals'}
+              <Goals />
+            {:else}
+              <More />
+            {/if}
+          </section>
+        {/if}
+      </div>
+    </div>
+
+    <nav class="tabbar" aria-label="Навигация">
+      <button class="navbtn" class:active={app.screen === 'today'} onclick={() => setScreen('today')}>
+        <Icon name="wallet" />
+        Сегодня
+      </button>
+      <button class="navbtn" class:active={app.screen === 'goals'} onclick={() => setScreen('goals')}>
+        <Icon name="target" />
+        Цели
+      </button>
+      <button class="navbtn" class:active={app.screen === 'more'} onclick={() => setScreen('more')}>
+        <Icon name="sliders" />
+        Ещё
+      </button>
+    </nav>
+
+    <SheetHost />
+    {#if app.toast}
+      <div class="toast show">{app.toast}</div>
+    {/if}
+  </div>
+</div>

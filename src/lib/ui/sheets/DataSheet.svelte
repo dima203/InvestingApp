@@ -1,0 +1,73 @@
+<script lang="ts">
+  import { app, closeSheet, importData, notify } from '../../state.svelte';
+  import { buildExport, downloadCsv, downloadJson, importJsonFile } from '../../storage/fileIo';
+  import { copyText } from '../clipboard';
+  import Icon from '../Icon.svelte';
+  import Sheet from '../Sheet.svelte';
+
+  let fileInput: HTMLInputElement;
+
+  function exportJson() {
+    downloadJson(app.settings, app.portfolio);
+    notify('Резервная копия скачана');
+  }
+
+  function exportCsv() {
+    downloadCsv(app.settings, app.portfolio);
+    notify('CSV скачан');
+  }
+
+  async function handleFile(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const snapshot = await importJsonFile(file);
+      importData(snapshot);
+    } catch (error) {
+      notify(`Ошибка импорта: ${error instanceof Error ? error.message : 'неизвестная ошибка'}`);
+    } finally {
+      input.value = '';
+    }
+  }
+
+  async function copyBackup() {
+    if (await copyText(buildExport(app.settings, app.portfolio))) notify('JSON скопирован');
+    else notify('Не удалось скопировать');
+  }
+</script>
+
+{#snippet footer()}
+  <button class="btn primary" onclick={closeSheet}>Готово</button>
+{/snippet}
+
+<Sheet title="Резервная копия" onclose={closeSheet} footer={footer}>
+  <p class="sheet-lead">Настройки и балансы сохраняются только на этом устройстве.</p>
+
+  <button class="btn primary" style="width:100%" onclick={exportJson}>
+    <Icon name="download" />
+    Скачать JSON
+  </button>
+  <div class="btn-row" style="margin-top:7px">
+    <button class="btn secondary" onclick={() => fileInput.click()}>
+      <Icon name="upload" />
+      Импорт
+    </button>
+    <button class="btn secondary" onclick={exportCsv}>
+      <Icon name="file" />
+      CSV
+    </button>
+  </div>
+  <input bind:this={fileInput} type="file" accept=".json,application/json" hidden onchange={handleFile} />
+
+  <button class="btn ghost" style="width:100%;margin-top:7px" onclick={copyBackup}>
+    <Icon name="copy" />
+    Скопировать JSON
+  </button>
+
+  <p class="sheet-note">JSON — полная резервная копия. CSV — график платежей для таблицы.</p>
+  <div class="preview" style="margin-top:10px">
+    <Icon name="lock" size={12} />
+    Без аккаунта и сетевых запросов. Очистка данных сайта удалит настройки — делайте экспорт.
+  </div>
+</Sheet>

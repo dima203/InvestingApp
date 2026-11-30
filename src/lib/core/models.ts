@@ -1,0 +1,106 @@
+import type { Decimal } from './money';
+
+export type Mode = 1 | 2 | 3;
+export type ExcessMode = 'save' | 'split' | 'card';
+export type PayoutYears = 5 | 10;
+export type CushionMonths = 3 | 6;
+export type PayoutType = 'salary' | 'advance' | 'vacation' | 'bonus';
+
+export interface Settings {
+  monthlyCard: Decimal;
+  dnpsEmployee: Decimal;
+  dnpsTotal: Decimal;
+  advance: Decimal;
+  savingsRate: Decimal;
+
+  refinanceRate: Decimal;
+  yearsToPension: number;
+  payoutYears: PayoutYears;
+
+  startCapital: Decimal;
+  cushionMonths: CushionMonths;
+  cushionRate: Decimal;
+  depositRate: Decimal;
+  cushionShare: Decimal;
+  capitalShare: Decimal;
+
+  goal: Decimal;
+  goalName: string;
+  usdEnabled: boolean;
+  usdRate: Decimal;
+
+  mode: Mode;
+  excessMode: ExcessMode;
+  horizon: number;
+}
+
+export interface Portfolio {
+  cushion: Decimal;
+  goal: Decimal;
+  capital: Decimal;
+}
+
+export interface VacationInput {
+  amount: Decimal;
+  days: number;
+  nextDays: number;
+}
+
+export interface VacationSplit {
+  amount: Decimal;
+  frozen: Decimal;
+  current: Decimal;
+  save: Decimal;
+  spend: Decimal;
+}
+
+export interface PaydayInput {
+  cardBefore: Decimal;
+  received: Decimal;
+  vacation?: VacationInput;
+}
+
+export interface Split {
+  cushion: Decimal;
+  goal: Decimal;
+  capital: Decimal;
+}
+
+export interface PaydayResult {
+  base: Decimal;
+  life: Decimal;
+  plan: Decimal;
+  transfer: Decimal;
+  mainPayment: Decimal;
+  expected: Decimal;
+  excess: Decimal;
+  extraSavings: Decimal;
+  salaryTransfer: Decimal;
+  totalTransfer: Decimal;
+  cardLeft: Decimal;
+  budget: Decimal;
+  vacation: VacationSplit | null;
+  split: Split;
+}
+
+export interface ForecastPoint {
+  month: number;
+  cushion: number;
+  goal: number;
+  capital: number;
+  dnps: number;
+  total: number;
+}
+
+export interface Forecast {
+  points: ForecastPoint[];
+  goalMonth: number | null;
+  cushionMonth: number | null;
+  end: {
+    cushion: number;
+    goal: number;
+    capital: number;
+    dnps: number;
+    total: number;
+  };
+}
