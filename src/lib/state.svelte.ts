@@ -114,6 +114,7 @@ export const app = $state({
     bonusShare: savedUi?.inputs.bonusShare ?? 70
   },
   onboarding: typeof localStorage !== 'undefined' && localStorage.getItem('m20-onboarded') !== '1',
+  busy: '',
   toast: ''
 });
 
@@ -126,6 +127,14 @@ export function notify(message: string): void {
   toastTimer = setTimeout(() => {
     app.toast = '';
   }, 2400);
+}
+
+export function setBusy(label: string): void {
+  app.busy = label;
+}
+
+export function clearBusy(): void {
+  app.busy = '';
 }
 
 function uiState(): UiState {
@@ -622,6 +631,7 @@ export function resetAll(): void {
   app.operations = next.operations;
   app.profiles = [makeProfile('default', 'Основной', next.settings, next.portfolio, [])];
   app.activeProfileId = 'default';
+  app.busy = '';
   app.meta = { activeProfileId: 'default' };
   saveProfiles(app.profiles);
   saveMeta(app.meta);

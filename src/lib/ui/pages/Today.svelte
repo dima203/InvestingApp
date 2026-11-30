@@ -7,6 +7,10 @@
   import { Decimal, ZERO, formatBYN, formatPercent, parseMoney } from '../../core/money';
   import { capitalWindowEnd, daysSince, isBackupDue, isLadderDue, ladderDaysLeft } from '../../core/reminders';
   import { formatShortDate, todayLabel } from '../../core/date';
+  import type { PayoutType } from '../../core/models';
+  import LiquidTabs from '../LiquidTabs.svelte';
+  import { cursorGlow } from '../actions/cursorGlow';
+  import { ripple } from '../actions/ripple';
   import { copyText } from '../clipboard';
   import FieldInput from '../FieldInput.svelte';
   import Icon from '../Icon.svelte';
@@ -215,12 +219,18 @@
       </button>
     </div>
 
-    <div class="payout-switch segmented">
-      <button class:active={app.payout === 'salary'} onclick={() => setPayoutType('salary')}>Зарплата</button>
-      <button class:active={app.payout === 'advance'} onclick={() => setPayoutType('advance')}>Аванс</button>
-      <button class:active={app.payout === 'vacation'} onclick={() => setPayoutType('vacation')}>Отпускные</button>
-      <button class:active={app.payout === 'bonus'} onclick={() => setPayoutType('bonus')}>Премия</button>
-    </div>
+    <LiquidTabs
+      class="payout-switch"
+      label="Тип выплаты"
+      value={app.payout}
+      items={[
+        { value: 'salary', label: 'Зарплата' },
+        { value: 'advance', label: 'Аванс' },
+        { value: 'vacation', label: 'Отпускные' },
+        { value: 'bonus', label: 'Премия' }
+      ]}
+      onchange={(next) => setPayoutType(next as PayoutType)}
+    />
 
     <div class="card inputs">
       {#if app.payout === 'salary'}
@@ -318,7 +328,8 @@
     </div>
 
     {#if app.payout === 'salary'}
-      <div class="result">
+      <div class="result" use:cursorGlow>
+        <div class="surface-glow" aria-hidden="true"></div>
         <div class="result-top"><span>Перевести в копилку</span><span class="pill light">{applied ? 'записано' : 'авто'}</span></div>
         <div class="result-big">{formatBYN(result.totalTransfer, false)}<small>Br</small></div>
         <div class="split">
@@ -338,9 +349,9 @@
         {/if}
         <div class="result-actions">
           {#if applied}
-            <button class="btn primary" onclick={startNextMonth}>Новый месяц</button>
+            <button class="btn primary" onclick={startNextMonth} use:ripple>Новый месяц</button>
           {:else}
-            <button class="btn primary" onclick={applyPayday}>Готово</button>
+            <button class="btn primary" onclick={applyPayday} use:ripple>Готово</button>
           {/if}
           <button class="btn icon" onclick={copyChecklist} aria-label="Скопировать чек-лист">
             <Icon name="copy" />
@@ -382,9 +393,9 @@
         <div class="adv-note">17,5% берём только с части текущего месяца. Замороженное не трогаем до зарплаты.</div>
         <div class="result-actions">
           {#if applied}
-            <button class="btn primary" onclick={resetPayoutInput}>Ещё операция</button>
+            <button class="btn primary" onclick={resetPayoutInput} use:ripple>Ещё операция</button>
           {:else}
-            <button class="btn primary" onclick={applyVacation}>Готово</button>
+            <button class="btn primary" onclick={applyVacation} use:ripple>Готово</button>
           {/if}
         </div>
       </div>
@@ -399,9 +410,9 @@
         <div class="adv-note">Накопительная часть идёт в цель, после её закрытия — в капитал.</div>
         <div class="result-actions">
           {#if applied}
-            <button class="btn primary" onclick={resetPayoutInput}>Ещё операция</button>
+            <button class="btn primary" onclick={resetPayoutInput} use:ripple>Ещё операция</button>
           {:else}
-            <button class="btn primary" onclick={applyBonus}>Готово</button>
+            <button class="btn primary" onclick={applyBonus} use:ripple>Готово</button>
           {/if}
         </div>
       </div>

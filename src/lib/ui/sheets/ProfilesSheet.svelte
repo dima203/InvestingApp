@@ -2,12 +2,14 @@
   import {
     activeProfile,
     app,
+    clearBusy,
     closeSheet,
     createProfile,
     deleteProfile,
     loadPreset,
     notify,
     renameProfile,
+    setBusy,
     switchProfile
   } from '../../state.svelte';
   import { formatShortDate } from '../../core/date';
@@ -18,6 +20,7 @@
   let newName = $state('');
   let renaming = $state(false);
   let renameValue = $state('');
+  let switching = $state(false);
 
   const active = $derived(activeProfile());
   const others = $derived(app.profiles.filter((profile) => profile.id !== app.activeProfileId));
@@ -49,6 +52,17 @@
   function add() {
     createProfile(newName);
     newName = '';
+  }
+
+  function pick(id: string) {
+    if (switching) return;
+    switching = true;
+    setBusy('Загружаем профиль…');
+    switchProfile(id);
+    window.setTimeout(() => {
+      switching = false;
+      clearBusy();
+    }, 480);
   }
 
   function remove(profile: ProfileRecord) {
@@ -100,7 +114,7 @@
     <div class="profile-list">
       {#each others as profile (profile.id)}
         <div class="profile-row">
-          <button class="profile-pick" onclick={() => switchProfile(profile.id)}>
+          <button class="profile-pick" onclick={() => pick(profile.id)}>
             <span class="profile-avatar small">{profile.name.charAt(0).toUpperCase()}</span>
             <span class="profile-main">
               <b>{profile.name}</b>

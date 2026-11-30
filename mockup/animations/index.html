@@ -1,0 +1,2417 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Анимации · тестовый макет</title>
+    <style>
+      @property --r {
+        syntax: "<length>";
+        inherits: true;
+        initial-value: 34px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        color-scheme: light;
+        --bg: #eef3ee;
+        --surface: #ffffff;
+        --surface-2: #f3f8f5;
+        --ink: #122622;
+        --muted: #5f706b;
+        --faint: #8b9a95;
+        --border: #dbe6e0;
+        --soft: #e3f2ed;
+        --primary: #0f766e;
+        --primary-2: #14988c;
+        --mint: #7dd3c7;
+        --amber: #f6b73c;
+        --danger: #b4553f;
+        --shadow: 0 14px 34px rgba(20, 60, 50, 0.08);
+        --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+        --font: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+          sans-serif;
+      }
+
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0c1311;
+        --surface: #14201c;
+        --surface-2: #1a2a25;
+        --ink: #e8f2ee;
+        --muted: #a6b8b1;
+        --faint: #7c8f88;
+        --border: #273832;
+        --soft: #1b2c27;
+        --primary: #2fb3a1;
+        --primary-2: #3ec9b6;
+        --mint: #6fd6c6;
+        --amber: #f2b455;
+        --danger: #e08a72;
+        --shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -25%;
+        z-index: -1;
+        pointer-events: none;
+        background:
+          radial-gradient(38% 38% at 18% 18%, color-mix(in srgb, var(--mint) 40%, transparent), transparent 65%),
+          radial-gradient(32% 32% at 82% 26%, color-mix(in srgb, var(--amber) 22%, transparent), transparent 65%),
+          radial-gradient(42% 42% at 62% 88%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 68%);
+        filter: blur(46px);
+        animation: drift 26s ease-in-out infinite alternate;
+      }
+
+      @keyframes drift {
+        0% {
+          transform: translate3d(-1.5%, -1%, 0) scale(1);
+        }
+        100% {
+          transform: translate3d(1.8%, 1.4%, 0) scale(1.06);
+        }
+      }
+
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 30px 20px 80px;
+      }
+
+      .top {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        flex: 1;
+        min-width: 280px;
+      }
+
+      .logo {
+        width: 46px;
+        height: 46px;
+        flex: none;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 800;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        background: linear-gradient(145deg, var(--primary), #0a5a53);
+        box-shadow: 0 10px 22px color-mix(in srgb, var(--primary) 30%, transparent);
+        animation: logoPulse 6s var(--smooth) infinite;
+      }
+
+      @keyframes logoPulse {
+        0%,
+        100% {
+          border-radius: 15px;
+        }
+        50% {
+          border-radius: 19px 13px 18px 14px;
+        }
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--primary);
+      }
+
+      h1 {
+        margin: 4px 0 0;
+        font-size: clamp(26px, 4vw, 38px);
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+      }
+
+      .lead {
+        margin: 8px 0 0;
+        max-width: 640px;
+        color: var(--muted);
+        font-size: 14.5px;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+
+      .tool {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 9px 13px;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: transform 0.35s var(--spring), border-color 0.25s, color 0.25s;
+      }
+
+      .tool:hover {
+        transform: translateY(-1px);
+        border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+        color: var(--ink);
+      }
+
+      .tool .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--primary);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent);
+      }
+
+      .tool[aria-pressed="true"] .dot {
+        background: var(--faint);
+        box-shadow: none;
+      }
+
+      .jump {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 26px 0 0;
+      }
+
+      .jump a {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: transform 0.35s var(--spring), color 0.2s, border-color 0.2s;
+      }
+
+      .jump a:hover {
+        transform: translateY(-2px);
+        color: var(--ink);
+        border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+      }
+
+      .jump b {
+        color: var(--primary);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+      }
+
+      .variant {
+        margin-top: 40px;
+        scroll-margin-top: 20px;
+      }
+
+      .v-head {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .v-tag {
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--primary);
+      }
+
+      .variant h2 {
+        margin: 0;
+        font-size: clamp(20px, 2.6vw, 26px);
+        letter-spacing: -0.025em;
+      }
+
+      .v-desc {
+        margin: 7px 0 14px;
+        max-width: 760px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .demo {
+        position: relative;
+        overflow: hidden;
+        border-radius: 28px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        padding: 24px;
+      }
+
+      .v-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        color: var(--faint);
+        font-size: 12.5px;
+      }
+
+      .v-foot b {
+        color: var(--muted);
+        font-weight: 650;
+      }
+
+      .replay {
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 7px 12px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: transform 0.35s var(--spring), color 0.2s, border-color 0.2s;
+      }
+
+      .replay:hover {
+        transform: translateY(-1px);
+        color: var(--ink);
+        border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+      }
+
+      .btn {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 0;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 720;
+        cursor: pointer;
+        background: var(--surface-2);
+        color: var(--ink);
+        transition: transform 0.35s var(--spring), box-shadow 0.3s;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .btn.primary {
+        background: linear-gradient(140deg, var(--primary), var(--primary-2));
+        color: #fff;
+        box-shadow: 0 10px 22px color-mix(in srgb, var(--primary) 26%, transparent);
+      }
+
+      .btn.secondary {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--ink);
+      }
+
+      .btn.ghost {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+
+      .squish:active {
+        transform: scale(0.955);
+      }
+
+      .ripple {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%);
+        transform: scale(0);
+        animation: rippleOut 0.6s ease-out forwards;
+      }
+
+      .btn.ghost .ripple,
+      .btn.secondary .ripple {
+        background: radial-gradient(circle, color-mix(in srgb, var(--primary) 30%, transparent), transparent 70%);
+      }
+
+      @keyframes rippleOut {
+        to {
+          transform: scale(1);
+          opacity: 0;
+        }
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--primary);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+      }
+
+      .hint {
+        margin: 10px 0 0;
+        color: var(--faint);
+        font-size: 12px;
+      }
+
+      /* ---------- A. morph card ---------- */
+      .demo-a {
+        display: grid;
+        grid-template-columns: minmax(0, 430px) minmax(220px, 1fr);
+        gap: 26px;
+        align-items: center;
+      }
+
+      .morph-card {
+        --r: 34px;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: 2px;
+        border-radius: var(--r);
+        animation: breathe 9s ease-in-out infinite;
+        box-shadow: 0 22px 40px color-mix(in srgb, var(--primary) 16%, transparent);
+      }
+
+      .morph-card::before {
+        content: "";
+        position: absolute;
+        inset: -55%;
+        z-index: -1;
+        background: conic-gradient(
+          from 0deg,
+          var(--mint),
+          var(--primary) 28%,
+          var(--amber) 52%,
+          var(--primary) 74%,
+          var(--mint)
+        );
+        animation: spin 16s linear infinite;
+      }
+
+      @keyframes breathe {
+        0%,
+        100% {
+          --r: 34px;
+        }
+        28% {
+          --r: 41px;
+        }
+        55% {
+          --r: 30px;
+        }
+        78% {
+          --r: 38px;
+        }
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .morph-inner {
+        position: relative;
+        border-radius: max(0px, calc(var(--r) - 2px));
+        background: var(--surface);
+        padding: 22px;
+      }
+
+      .mini-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--faint);
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .big {
+        display: flex;
+        align-items: baseline;
+        gap: 5px;
+        margin: 14px 0 6px;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.04em;
+      }
+
+      .big-num {
+        display: inline-block;
+        font-size: clamp(38px, 7vw, 54px);
+        font-weight: 820;
+        line-height: 1;
+        transition: transform 0.42s var(--spring);
+      }
+
+      .big-num.bump {
+        transform: scale(1.05);
+      }
+
+      .big-unit {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--faint);
+      }
+
+      .mini-split {
+        display: grid;
+        gap: 7px;
+        margin: 16px 0;
+        font-size: 12.5px;
+      }
+
+      .mini-split div {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .mini-split b {
+        margin-left: auto;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sdot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex: none;
+      }
+
+      .mini-keep {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px dashed var(--border);
+        padding-top: 11px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+
+      .mini-keep b {
+        color: var(--ink);
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mini-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .mini-actions .btn.primary {
+        flex: 1;
+      }
+
+      .a-notes {
+        display: grid;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .a-notes div {
+        display: flex;
+        gap: 9px;
+        align-items: flex-start;
+      }
+
+      .a-notes i {
+        width: 7px;
+        height: 7px;
+        margin-top: 6px;
+        border-radius: 50%;
+        flex: none;
+        background: var(--primary);
+      }
+
+      /* ---------- B. springs ---------- */
+      .demo-b-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .subcard {
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 16px;
+        background: var(--surface-2);
+      }
+
+      .subcard .label {
+        margin-bottom: 10px;
+        color: var(--faint);
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .spring-tabs {
+        position: relative;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        gap: 2px;
+        padding: 4px;
+        border-radius: 16px;
+        background: var(--soft);
+      }
+
+      .spring-pill {
+        position: absolute;
+        top: 4px;
+        left: 0;
+        z-index: 0;
+        width: 0;
+        height: calc(100% - 8px);
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        transition: transform 0.5s var(--spring), width 0.5s var(--spring);
+      }
+
+      .spring-pill::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: inherit;
+        filter: blur(7px);
+        opacity: 0.32;
+        transform: scaleX(1.06);
+        z-index: -1;
+      }
+
+      .spring-tabs button {
+        position: relative;
+        z-index: 1;
+        border: 0;
+        background: transparent;
+        padding: 10px 4px;
+        border-radius: 12px;
+        color: var(--muted);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: color 0.3s;
+      }
+
+      .spring-tabs button.active {
+        color: #fff;
+      }
+
+      .tab-preview {
+        margin-top: 14px;
+        padding: 12px 13px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .tab-preview span {
+        display: block;
+        color: var(--faint);
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .tab-preview b {
+        display: block;
+        margin-top: 4px;
+        font-size: 26px;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tab-preview small {
+        display: block;
+        margin-top: 2px;
+        color: var(--faint);
+        font-size: 11px;
+      }
+
+      .sheet-stage {
+        position: relative;
+        height: 240px;
+        border-radius: 18px;
+        background: var(--soft);
+        overflow: hidden;
+        margin-bottom: 10px;
+      }
+
+      .stage-bg {
+        position: absolute;
+        inset: 0;
+        padding: 16px;
+      }
+
+      .stage-title {
+        color: var(--faint);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .stage-line {
+        height: 9px;
+        width: 62%;
+        margin-top: 12px;
+        border-radius: 99px;
+        background: color-mix(in srgb, var(--surface) 70%, transparent);
+      }
+
+      .stage-line.short {
+        width: 38%;
+        margin-top: 7px;
+      }
+
+      .stage-card {
+        margin-top: 18px;
+        height: 64px;
+        border-radius: 16px;
+        background: color-mix(in srgb, var(--surface) 82%, transparent);
+        border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      }
+
+      .mini-sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 2;
+        padding: 8px 15px 16px;
+        border-radius: 22px 22px 0 0;
+        background: var(--surface);
+        box-shadow: 0 -14px 34px rgba(10, 40, 35, 0.14);
+        transform: translateY(112%);
+        transition: transform 0.65s var(--spring);
+        will-change: transform;
+      }
+
+      .mini-sheet .grip {
+        display: flex;
+        justify-content: center;
+        padding: 7px 0 11px;
+        cursor: grab;
+        touch-action: none;
+      }
+
+      .mini-sheet .grip i {
+        width: 38px;
+        height: 5px;
+        border-radius: 99px;
+        background: var(--border);
+        display: block;
+      }
+
+      .mini-sheet b {
+        font-size: 13.5px;
+      }
+
+      .fake-option {
+        margin-top: 8px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 9px 11px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .fake-option.active {
+        border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+        background: var(--soft);
+        color: var(--ink);
+        font-weight: 650;
+      }
+
+      /* ---------- C. liquid ---------- */
+      .demo-c-grid {
+        display: grid;
+        grid-template-columns: 210px 1fr;
+        gap: 28px;
+        align-items: center;
+      }
+
+      .tank-wrap {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+      }
+
+      .tank {
+        position: relative;
+        width: 178px;
+        height: 178px;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--surface) 55%, transparent), transparent 55%),
+          var(--soft);
+        overflow: hidden;
+        box-shadow: inset 0 3px 10px rgba(10, 40, 35, 0.06);
+      }
+
+      .liquid {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 48%;
+        background: linear-gradient(180deg, #2bb4a3, var(--primary) 60%, #0a5a53);
+        transition: height 1.05s var(--smooth);
+      }
+
+      .wave {
+        position: absolute;
+        left: 0;
+        top: -8px;
+        width: 200%;
+        height: 18px;
+        display: block;
+      }
+
+      .wave path {
+        fill: #2bb4a3;
+      }
+
+      .wave.w2 {
+        top: -5px;
+        opacity: 0.55;
+        animation-delay: -2.2s;
+      }
+
+      .wave.w2 path {
+        fill: var(--mint);
+      }
+
+      .wave.w1 {
+        animation: waveShift 5.5s linear infinite;
+      }
+
+      .wave.w2 {
+        animation: waveShift 7.5s linear infinite;
+      }
+
+      .liquid.slosh .wave.w1 {
+        animation-duration: 1.6s;
+      }
+
+      .liquid.slosh .wave.w2 {
+        animation-duration: 2.1s;
+      }
+
+      @keyframes waveShift {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      .tank-meta {
+        text-align: center;
+      }
+
+      .tank-meta b {
+        display: block;
+        font-size: 26px;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tank-meta span {
+        color: var(--faint);
+        font-size: 12px;
+      }
+
+      .flow-bars {
+        display: grid;
+        gap: 14px;
+      }
+
+      .flow-row {
+        display: grid;
+        grid-template-columns: 92px 1fr 46px;
+        align-items: center;
+        gap: 12px;
+        font-size: 12.5px;
+      }
+
+      .flow-row > span {
+        color: var(--muted);
+        font-weight: 650;
+      }
+
+      .flow-row > b {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-size: 12.5px;
+      }
+
+      .flow-track {
+        position: relative;
+        height: 12px;
+        border-radius: 99px;
+        background: var(--soft);
+        overflow: hidden;
+      }
+
+      .flow-fill {
+        position: relative;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--primary), var(--mint), var(--primary));
+        background-size: 200% 100%;
+        animation: sheen 3.6s linear infinite;
+        transition: width 1s var(--smooth);
+      }
+
+      .flow-fill::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--primary-2);
+        transform: translate(35%, -50%);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+      }
+
+      @keyframes sheen {
+        to {
+          background-position: 200% 0;
+        }
+      }
+
+      .level-row {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+
+      .level {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 8px 12px;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        cursor: pointer;
+        transition: transform 0.35s var(--spring), color 0.2s, border-color 0.2s;
+      }
+
+      .level:hover {
+        transform: translateY(-1px);
+        color: var(--ink);
+        border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+      }
+
+      .level.active {
+        border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+        background: var(--soft);
+        color: var(--ink);
+      }
+
+      /* ---------- D. gooey ---------- */
+      .gooey-wrap {
+        max-width: 560px;
+        margin: 0 auto;
+      }
+
+      .gooey {
+        position: relative;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        gap: 2px;
+        padding: 4px;
+        border-radius: 17px;
+        background: var(--soft);
+        overflow: hidden;
+      }
+
+      .gooey-blob {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 0;
+        z-index: 1;
+        width: 0;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-2));
+        will-change: transform, width;
+      }
+
+      .gooey-trail {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 0;
+        z-index: 0;
+        width: 0;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--mint), var(--primary));
+        opacity: 0.38;
+        will-change: transform, width;
+      }
+
+      .gooey button {
+        position: relative;
+        z-index: 2;
+        border: 0;
+        background: transparent;
+        padding: 11px 4px;
+        border-radius: 14px;
+        color: var(--muted);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: color 0.3s;
+      }
+
+      .gooey button.active {
+        color: #fff;
+      }
+
+      .gooey-note {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+        color: var(--faint);
+        font-size: 12px;
+      }
+
+      .gooey-note b {
+        color: var(--primary);
+      }
+
+      /* ---------- E. cursor glow ---------- */
+      .glow-card {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        max-width: 540px;
+        margin: 0 auto;
+        padding: 20px;
+        border-radius: 22px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .glow-card::before,
+      .glow-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: var(--glow, 0);
+        transition: opacity 0.45s ease;
+      }
+
+      .glow-card::before {
+        background: radial-gradient(
+          270px circle at var(--gx, 50%) var(--gy, 50%),
+          color-mix(in srgb, var(--primary) 15%, transparent),
+          transparent 70%
+        );
+      }
+
+      .glow-card::after {
+        background: radial-gradient(
+          95px circle at var(--gx, 50%) var(--gy, 50%),
+          color-mix(in srgb, var(--mint) 28%, transparent),
+          transparent 72%
+        );
+      }
+
+      .glow-card > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .glow-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--faint);
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .glow-card > b {
+        display: block;
+        margin-top: 10px;
+        font-size: 34px;
+        letter-spacing: -0.035em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .glow-sub {
+        display: block;
+        margin-top: 2px;
+        color: var(--faint);
+        font-size: 12px;
+      }
+
+      .glow-bar {
+        height: 9px;
+        border-radius: 99px;
+        background: var(--soft);
+        margin-top: 16px;
+        overflow: hidden;
+      }
+
+      .glow-bar i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--primary), var(--mint));
+      }
+
+      .glow-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+
+      .glow-actions span {
+        color: var(--faint);
+        font-size: 11.5px;
+      }
+
+      /* ---------- F. wobble transition ---------- */
+      .screen-demo {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .screen-tabs {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 12px;
+        background: var(--soft);
+      }
+
+      .screen-tabs button {
+        border: 0;
+        background: transparent;
+        padding: 8px;
+        border-radius: 9px;
+        color: var(--muted);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+      }
+
+      .screen-tabs button.active {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.08);
+      }
+
+      .screen-body {
+        position: relative;
+        overflow: hidden;
+        margin-top: 12px;
+        min-height: 176px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        padding: 18px;
+      }
+
+      .screen-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      .screen-eyebrow {
+        display: block;
+        color: var(--faint);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .screen-content b {
+        display: block;
+        margin-top: 8px;
+        font-size: 32px;
+        letter-spacing: -0.035em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .screen-content span:last-child {
+        display: block;
+        margin-top: 2px;
+        color: var(--faint);
+        font-size: 12px;
+      }
+
+      .screen-lines {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 18px;
+        display: grid;
+        gap: 7px;
+        z-index: 0;
+      }
+
+      .screen-lines i {
+        display: block;
+        height: 8px;
+        border-radius: 99px;
+        background: var(--soft);
+      }
+
+      .screen-lines i:nth-child(2) {
+        width: 70%;
+      }
+
+      .screen-lines i:nth-child(3) {
+        width: 45%;
+      }
+
+      .flood {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 2;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: linear-gradient(140deg, var(--primary), var(--primary-2));
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .screen-demo.flooding .flood {
+        animation: flood 0.95s var(--smooth) forwards;
+      }
+
+      @keyframes flood {
+        0% {
+          transform: translate(-50%, -50%) scale(0);
+          opacity: 1;
+        }
+        62% {
+          transform: translate(-50%, -50%) scale(18);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(18);
+          opacity: 0;
+        }
+      }
+
+      /* ---------- G. gooey loader ---------- */
+      .goo-demo {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+      }
+
+      .goo-stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        max-width: 420px;
+        height: 180px;
+        border-radius: 18px;
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+
+      .goo {
+        position: relative;
+        width: 160px;
+        height: 64px;
+        filter: url(#goo);
+      }
+
+      .goo i {
+        position: absolute;
+        top: 14px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--primary);
+      }
+
+      .goo i:nth-child(1) {
+        left: 10px;
+        animation: gooA 3.4s ease-in-out infinite;
+      }
+
+      .goo i:nth-child(2) {
+        left: 62px;
+        animation: gooB 2.9s ease-in-out infinite;
+      }
+
+      .goo i:nth-child(3) {
+        left: 114px;
+        animation: gooC 3.7s ease-in-out infinite;
+      }
+
+      @keyframes gooA {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        50% {
+          transform: translate(22px, -9px) scale(1.16);
+        }
+      }
+
+      @keyframes gooB {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(0.88);
+        }
+        50% {
+          transform: translate(-14px, 10px) scale(1.12);
+        }
+      }
+
+      @keyframes gooC {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        50% {
+          transform: translate(-24px, -7px) scale(1.08);
+        }
+      }
+
+      .goo-label {
+        position: absolute;
+        bottom: 14px;
+        margin: 0;
+        color: var(--faint);
+        font-size: 11.5px;
+        transition: color 0.3s;
+      }
+
+      .goo-label.done {
+        color: var(--primary);
+        font-weight: 700;
+      }
+
+      /* ---------- H. liquid button ---------- */
+      .liquid-cta-wrap {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        padding: 18px 0 10px;
+      }
+
+      .liquid-cta {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        min-width: 300px;
+        border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+        border-radius: 16px;
+        background: var(--soft);
+        color: var(--primary);
+        padding: 16px 24px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 0.4s var(--spring), color 0.35s;
+      }
+
+      .liquid-cta:active {
+        transform: scale(0.985);
+      }
+
+      .liquid-fill {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 0%;
+        background: linear-gradient(180deg, var(--primary-2), var(--primary));
+        transition: height 0.72s var(--smooth);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .liquid-fill .wave {
+        position: absolute;
+        left: 0;
+        top: -8px;
+        width: 200%;
+        height: 16px;
+        display: block;
+        opacity: 0;
+        transition: opacity 0.25s;
+        animation: waveShift 4.2s linear infinite;
+      }
+
+      .liquid-cta:hover .liquid-fill .wave,
+      .liquid-cta:focus-visible .liquid-fill .wave,
+      .liquid-cta.pressed .liquid-fill .wave {
+        opacity: 1;
+      }
+
+      .liquid-fill .wave path {
+        fill: var(--primary-2);
+      }
+
+      .liquid-cta:hover .liquid-fill,
+      .liquid-cta:focus-visible .liquid-fill,
+      .liquid-cta.pressed .liquid-fill {
+        height: 100%;
+      }
+
+      .liquid-cta:hover .liquid-label,
+      .liquid-cta:focus-visible .liquid-label,
+      .liquid-cta.pressed .liquid-label {
+        color: #fff;
+      }
+
+      .liquid-label {
+        position: relative;
+        z-index: 1;
+        transition: color 0.35s;
+      }
+
+      .liquid-hint {
+        margin: 0;
+        color: var(--faint);
+        font-size: 12px;
+      }
+
+      /* ---------- finish ---------- */
+      .finish {
+        margin-top: 46px;
+        border-radius: 28px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        padding: 24px;
+      }
+
+      .finish h2 {
+        margin: 0 0 6px;
+        font-size: 22px;
+        letter-spacing: -0.025em;
+      }
+
+      .finish p {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 13.5px;
+        max-width: 720px;
+      }
+
+      .compare {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      .compare th,
+      .compare td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px dashed var(--border);
+        vertical-align: top;
+      }
+
+      .compare th {
+        color: var(--faint);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 800;
+      }
+
+      .compare td:first-child {
+        font-weight: 800;
+        color: var(--primary);
+        white-space: nowrap;
+      }
+
+      .compare small {
+        color: var(--faint);
+      }
+
+      .recommend {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: var(--soft);
+        color: var(--ink);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .recommend b {
+        color: var(--primary);
+      }
+
+      .calm .wave,
+      .calm .flow-fill,
+      .calm .morph-card::before,
+      .calm .logo,
+      .calm .goo i,
+      .calm body::before {
+        animation-play-state: paused !important;
+      }
+
+      @media (max-width: 820px) {
+        .demo-a,
+        .demo-b-grid,
+        .demo-c-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .demo {
+          padding: 18px;
+          border-radius: 22px;
+        }
+
+        .demo-a {
+          gap: 18px;
+        }
+
+        .a-notes {
+          font-size: 12.5px;
+        }
+
+        .gooey button {
+          font-size: 11.5px;
+          padding: 10px 2px;
+        }
+      }
+
+      @media (max-width: 460px) {
+        .wrap {
+          padding: 22px 14px 60px;
+        }
+
+        .demo {
+          padding: 14px;
+        }
+
+        .morph-inner {
+          padding: 18px;
+        }
+
+        .flow-row {
+          grid-template-columns: 76px 1fr 42px;
+          gap: 8px;
+        }
+
+        .gooey button {
+          font-size: 10.5px;
+        }
+
+        .gooey-note {
+          display: block;
+        }
+
+        .compare th:nth-child(3),
+        .compare td:nth-child(3) {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+        <feColorMatrix
+          in="blur"
+          mode="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"
+          result="goo"
+        />
+        <feBlend in="SourceGraphic" in2="goo" />
+      </filter>
+    </svg>
+    <div class="wrap">
+      <header class="top">
+        <div class="brand">
+          <div class="logo">20%</div>
+          <div>
+            <div class="eyebrow">Тестовый макет · только для сравнения</div>
+            <h1>Жидкие анимации</h1>
+            <p class="lead">
+              Восемь вариантов движения для «Моих 20%». Без стекла: непрозрачные поверхности,
+              градиенты, пружины и волны. Ничего не попадает в приложение, пока не выберем.
+            </p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="tool" id="calm" aria-pressed="false"><span class="dot"></span> Пауза</button>
+          <button class="tool" id="theme">Тёмная</button>
+        </div>
+      </header>
+
+      <nav class="jump" aria-label="Варианты">
+        <a href="#a"><b>A</b> Мягкая форма</a>
+        <a href="#b"><b>B</b> Пружины</a>
+        <a href="#c"><b>C</b> Жидкий прогресс</a>
+        <a href="#d"><b>D</b> Перетекание</a>
+        <a href="#e"><b>E</b> Свет под курсором</a>
+        <a href="#f"><b>F</b> Волновой переход</a>
+        <a href="#g"><b>G</b> Капля-загрузка</a>
+        <a href="#h"><b>H</b> Жидкая кнопка</a>
+      </nav>
+
+      <main>
+        <section class="variant" id="a">
+          <div class="v-head"><span class="v-tag">Вариант A</span><h2>Мягкая форма</h2></div>
+          <p class="v-desc">
+            Карточка результата «дышит»: радиус меняется на 4–10 px, по канту медленно течёт
+            градиент. Число перетекает к новому значению, кнопка сжимается и выпускает волну.
+          </p>
+          <div class="demo demo-a">
+            <div class="morph-card">
+              <div class="morph-inner">
+                <div class="mini-top"><span>Перевести в копилку</span><span class="pill">авто</span></div>
+                <div class="big">
+                  <span class="big-num" id="amountA">291,80</span><span class="big-unit">Br</span>
+                </div>
+                <div class="mini-split">
+                  <div><span class="sdot" style="background:#7dd3c7"></span>Подушка<b>90,00</b></div>
+                  <div><span class="sdot" style="background:#f6b73c"></span>Цель<b>172,62</b></div>
+                  <div><span class="sdot" style="background:#c4b5fd"></span>Капитал<b>29,18</b></div>
+                </div>
+                <div class="mini-keep"><span>Оставить на карте</span><b>576,00 Br</b></div>
+                <div class="mini-actions">
+                  <button class="btn primary squish" id="recalcA">Пересчитать</button>
+                  <button class="btn ghost squish">Копировать</button>
+                </div>
+              </div>
+            </div>
+            <div class="a-notes">
+              <div><i></i><span>Форма меняется сама, без действий пользователя — «дыхание».</span></div>
+              <div><i></i><span>Градиентный кант вращается 16 секунд на цикл, но остаётся тонким.</span></div>
+              <div><i></i><span>Нажатие: сжатие до 0,955 и расходящаяся волна от точки касания.</span></div>
+              <div><i></i><span>Итог: карточка выглядит живой, но не мешает читать сумму.</span></div>
+            </div>
+          </div>
+          <div class="v-foot">
+            <span><b>Где применить:</b> главная карточка результата, кнопка «Готово».</span>
+            <button class="replay" data-replay="a">Повторить</button>
+          </div>
+        </section>
+
+        <section class="variant" id="b">
+          <div class="v-head"><span class="v-tag">Вариант B</span><h2>Пружины</h2></div>
+          <p class="v-desc">
+            Движение с инерцией и мягким перелётом. Активная вкладка не переключается, а
+            «доезжает»; нижний лист можно тянуть и отпускать — он сам решит, открыться или закрыться.
+          </p>
+          <div class="demo">
+            <div class="demo-b-grid">
+              <div class="subcard">
+                <div class="label">Переключатель выплаты</div>
+                <div class="spring-tabs" id="springTabs">
+                  <span class="spring-pill"></span>
+                  <button class="active">Зарплата</button>
+                  <button>Аванс</button>
+                  <button>Отпускные</button>
+                </div>
+                <p class="hint">Попробуйте переключить несколько раз подряд.</p>
+                <div class="tab-preview">
+                  <span>Выплата</span>
+                  <b id="tabAmount">291,80 Br</b>
+                  <small id="tabDetail">подушка 90,00 · цель 172,62</small>
+                </div>
+              </div>
+              <div class="subcard">
+                <div class="label">Нижний лист</div>
+                <div class="sheet-stage" id="sheetStage">
+                  <div class="stage-bg">
+                    <div class="stage-title">День зарплаты</div>
+                    <div class="stage-line"></div>
+                    <div class="stage-line short"></div>
+                    <div class="stage-card"></div>
+                  </div>
+                  <div class="mini-sheet" id="miniSheet">
+                    <div class="grip" id="sheetGrip"><i></i></div>
+                    <b>Режим распределения</b>
+                    <div class="fake-option active">Равномерно</div>
+                    <div class="fake-option">Сначала цель</div>
+                    <div class="fake-option">Старт в цель</div>
+                  </div>
+                </div>
+                <button class="btn secondary" id="openSheet">Открыть лист</button>
+                <p class="hint">Потяните за ручку вниз и отпустите.</p>
+              </div>
+            </div>
+          </div>
+          <div class="v-foot">
+            <span><b>Где применить:</b> переключатели, нижние листы, появление карточек.</span>
+            <button class="replay" data-replay="b">Повторить</button>
+          </div>
+        </section>
+
+        <section class="variant" id="c">
+          <div class="v-head"><span class="v-tag">Вариант C</span><h2>Жидкий прогресс</h2></div>
+          <p class="v-desc">
+            Подушка как резервуар: уровень поднимается с пружиной, поверхность волнуется, при
+            пополнении волны ускоряются. Цель и капитал — полосы с текущим бликом.
+          </p>
+          <div class="demo">
+            <div class="demo-c-grid">
+              <div class="tank-wrap">
+                <div class="tank" id="tank">
+                  <div class="liquid" id="liquid">
+                    <svg class="wave w1" viewBox="0 0 480 18" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M0 9 Q30 0 60 9 T120 9 T180 9 T240 9 T300 9 T360 9 T420 9 T480 9 V18 H0 Z" />
+                    </svg>
+                    <svg class="wave w2" viewBox="0 0 480 18" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M0 9 Q30 0 60 9 T120 9 T180 9 T240 9 T300 9 T360 9 T420 9 T480 9 V18 H0 Z" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="tank-meta"><b id="tankPct">48%</b><span>подушка · 1 982 Br</span></div>
+              </div>
+              <div>
+                <div class="flow-bars">
+                  <div class="flow-row">
+                    <span>Цель</span>
+                    <div class="flow-track"><div class="flow-fill" style="width: 36%"></div></div>
+                    <b>36%</b>
+                  </div>
+                  <div class="flow-row">
+                    <span>Капитал</span>
+                    <div class="flow-track"><div class="flow-fill" style="width: 12%"></div></div>
+                    <b>12%</b>
+                  </div>
+                  <div class="flow-row">
+                    <span>До аванса</span>
+                    <div class="flow-track"><div class="flow-fill" style="width: 62%"></div></div>
+                    <b>62%</b>
+                  </div>
+                </div>
+                <div class="level-row" aria-label="Уровень подушки">
+                  <button class="level" data-level="24">24%</button>
+                  <button class="level" data-level="48">48%</button>
+                  <button class="level" data-level="72">72%</button>
+                  <button class="level" data-level="100">100%</button>
+                </div>
+                <p class="hint">Нажмите уровень — волна отреагирует на изменение.</p>
+              </div>
+            </div>
+          </div>
+          <div class="v-foot">
+            <span><b>Где применить:</b> подушка, цель, «После перевода», прогресс онбординга.</span>
+            <button class="replay" data-replay="c">Повторить</button>
+          </div>
+        </section>
+
+        <section class="variant" id="d">
+          <div class="v-head"><span class="v-tag">Вариант D</span><h2>Перетекание</h2></div>
+          <p class="v-desc">
+            Активный фон теперь на пружине: основная капля ведёт, за ней с задержкой тянется
+            полупрозрачный след, а при быстром перелёте капля вытягивается. Никаких рывков между
+            вкладками.
+          </p>
+          <div class="demo">
+            <div class="gooey-wrap">
+              <div class="gooey" id="gooey">
+                <span class="gooey-trail" id="gooeyTrail"></span>
+                <span class="gooey-blob" id="gooeyBlob"></span>
+                <button class="active">Зарплата</button>
+                <button>Аванс</button>
+                <button>Отпускные</button>
+                <button>Премия</button>
+              </div>
+              <div class="gooey-note">
+                <span>Нажмите на разные вкладки — <b>фон перетекает</b>.</span>
+                <span>4 вкладки · 375 px</span>
+              </div>
+            </div>
+          </div>
+          <div class="v-foot">
+            <span><b>Где применить:</b> переключатель «Зарплата · Аванс · Отпускные · Премия».</span>
+            <button class="replay" data-replay="d">Повторить</button>
+          </div>
+        </section>
+
+        <section class="variant" id="e">
+          <div class="v-head"><span class="v-tag">Вариант E</span><h2>Свет под курсором</h2></div>
+          <p class="v-desc">
+            По карточке плавно движется мягкое цветное пятно — градиент следует за курсором с
+            небольшой задержкой. Сама карточка не сдвигается и не наклоняется.
+          </p>
+          <div class="demo">
+            <div class="glow-card" id="glowCard">
+              <div class="glow-top"><span>Цель</span><span class="pill">36%</span></div>
+              <b>1 820,00 Br</b>
+              <span class="glow-sub">из 5 000,00 · осталось 3 180,00</span>
+              <div class="glow-bar"><i style="width: 36%"></i></div>
+              <div class="glow-actions">
+                <button class="btn primary squish">Готово</button>
+                <span>наведите курсор на карточку</span>
+              </div>
+            </div>
+          </div>
+          <div class="v-foot">
+            <span><b>Где применить:</b> карточки результата, цели и подушки на десктопе.</span>
+          </div>
+        </section>
+
+        <section class="variant" id="f">
+          <div class="v-head"><span class="v-tag">Вариант F</span><h2>Волновой переход</h2></div>
+          <p class="v-desc">
+            При смене экрана из точки нажатия разливается волна: она накрывает содержимое, под ней
+            меняются данные, затем волна уходит. Подходит для переходов «Сегодня → Цели → Ещё».
+          </p>
+          <div class="demo">
+            <div class="screen-demo" id="screenDemo">
+              <div class="screen-tabs">
+                <button class="active" data-screen="0">Сегодня</button>
+                <button data-screen="1">Цели</button>
+                <button data-screen="2">Ещё</button>
+              </div>
+              <div class="screen-body">
+                <div class="screen-content">
+                  <span class="screen-eyebrow" id="screenEyebrow">День зарплаты</span>
+                  <b id="screenTitle">291,80 Br</b>
+                  <span id="screenSub">перевести в копилку</span>
+                </div>
+                <div class="screen-lines"><i></i><i></i><i></i></div>
+                <div class="flood" id="flood"></div>
+              </div>
+            </div>
+          </div>
+          <div class="v-foot">
+            <span><b>Где применить:</b> смена экранов и крупных разделов, открытие сценариев.</span>
+            <button class="replay" data-replay="f">Повторить</button>
+          </div>
+        </section>
+
+        <section class="variant" id="g">
+          <div class="v-head"><span class="v-tag">Вариант G</span><h2>Капля-загрузка</h2></div>
+          <p class="v-desc">
+            Пока идёт пересчёт, три капли слипаются и расходятся. Вместо спиннера — живая масса,
+            которая успокаивается, когда результат готов.
+          </p>
+          <div class="demo">
+            <div class="goo-demo">
+              <div class="goo-stage">
+                <div class="goo"><i></i><i></i><i></i></div>
+                <p class="goo-label" id="gooLabel">Пересчитываем сценарий…</p>
+              </div>
+              <button class="btn secondary" id="gooRun">Пересчитать</button>
+            </div>
+          </div>
+          <div class="v-foot">
+            <span><b>Где применить:</b> пересчёт сценариев, импорт JSON, первичная загрузка.</span>
+            <button class="replay" data-replay="g">Повторить</button>
+          </div>
+        </section>
+
+        <section class="variant" id="h">
+          <div class="v-head"><span class="v-tag">Вариант H</span><h2>Жидкая кнопка</h2></div>
+          <p class="v-desc">
+            Главная кнопка наполняется снизу, как сосуд: поверхность волнуется, текст становится
+            белым. На телефоне то же самое срабатывает по нажатию.
+          </p>
+          <div class="demo">
+            <div class="liquid-cta-wrap">
+              <button class="liquid-cta squish" id="liquidCta">
+                <span class="liquid-fill" aria-hidden="true">
+                  <svg class="wave" viewBox="0 0 480 18" preserveAspectRatio="none">
+                    <path d="M0 9 Q30 0 60 9 T120 9 T180 9 T240 9 T300 9 T360 9 T420 9 T480 9 V18 H0 Z" />
+                  </svg>
+                </span>
+                <span class="liquid-label">Готово · 291,80 Br</span>
+              </button>
+              <p class="liquid-hint">Наведите курсор — кнопка наполнится. Нажмите — увидите волну.</p>
+            </div>
+          </div>
+          <div class="v-foot">
+            <span><b>Где применить:</b> «Готово», «Перевести», главный CTA на «Сегодня».</span>
+            <button class="replay" data-replay="h">Повторить</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="finish">
+        <h2>Что выбрать</h2>
+        <p>
+          Не стоит включать всё сразу. Ниже — характер каждого варианта и место, где он даёт
+          максимум пользы без визуального шума.
+        </p>
+        <table class="compare">
+          <thead>
+            <tr><th>Вариант</th><th>Характер</th><th>Где</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A</td>
+              <td>Мягкое дыхание формы и градиента</td>
+              <td>Карточка результата, главная кнопка</td>
+            </tr>
+            <tr>
+              <td>B</td>
+              <td>Пружины, инерция, перелёт</td>
+              <td>Переключатели, нижние листы</td>
+            </tr>
+            <tr>
+              <td>C</td>
+              <td>Волны и жидкий уровень</td>
+              <td>Подушка, цель, прогресс</td>
+            </tr>
+            <tr>
+              <td>D</td>
+              <td>Перетекающий индикатор</td>
+              <td>Типы выплат, онбординг</td>
+            </tr>
+            <tr>
+              <td>E</td>
+              <td>Световое пятно под курсором</td>
+              <td>Карточки на десктопе</td>
+            </tr>
+            <tr>
+              <td>F</td>
+              <td>Волна при смене экрана</td>
+              <td>Сегодня → Цели → Ещё</td>
+            </tr>
+            <tr>
+              <td>G</td>
+              <td>Капли слипаются при загрузке</td>
+              <td>Пересчёт, импорт, старт</td>
+            </tr>
+            <tr>
+              <td>H</td>
+              <td>Кнопка наполняется жидкостью</td>
+              <td>Главный CTA «Готово»</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="recommend">
+          <b>Выбрано:</b> A, D, E. D теперь на пружине с запаздывающим следом, E — только свет
+          под курсором, без движения карточки. Из новых вариантов: <b>F</b> — для смены экранов,
+          <b>G</b> — для пересчёта, <b>H</b> — для главной кнопки. B и C оставлены в макете как
+          альтернативы, но в подборку не входят.
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const money = new Intl.NumberFormat("ru-RU", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      /* theme + pause */
+      const themeButton = $("#theme");
+      themeButton.addEventListener("click", () => {
+        const dark = document.documentElement.dataset.theme === "dark";
+        document.documentElement.dataset.theme = dark ? "light" : "dark";
+        themeButton.textContent = dark ? "Тёмная" : "Светлая";
+      });
+
+      const calmButton = $("#calm");
+      calmButton.addEventListener("click", () => {
+        const calm = document.documentElement.classList.toggle("calm");
+        calmButton.setAttribute("aria-pressed", String(calm));
+        calmButton.lastChild.textContent = calm ? " Продолжить" : " Пауза";
+      });
+
+      /* ripple on press */
+      $$(".squish").forEach((button) => {
+        button.addEventListener("pointerdown", (event) => {
+          const rect = button.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height) * 1.7;
+          const ripple = document.createElement("span");
+          ripple.className = "ripple";
+          ripple.style.width = ripple.style.height = `${size}px`;
+          ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+          ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+          button.appendChild(ripple);
+          ripple.addEventListener("animationend", () => ripple.remove());
+        });
+      });
+
+      /* ---------- A ---------- */
+      const amount = $("#amountA");
+      const amountValues = [291.8, 404.3, 336.1, 512.4];
+      let amountIndex = 0;
+
+      function tweenNumber(element, from, to, duration, format, done) {
+        const start = performance.now();
+        const ease = (t) => 1 - Math.pow(1 - t, 3);
+        const render = format ?? ((value) => money.format(value));
+        function frame(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const value = from + (to - from) * ease(t);
+          element.textContent = render(value);
+          if (t < 1) requestAnimationFrame(frame);
+          else if (done) done();
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function setAmountA(value, animate = true) {
+        const current = Number(amount.textContent.replace(/\s/g, "").replace(",", ".")) || 0;
+        if (!animate) {
+          amount.textContent = money.format(value);
+          return;
+        }
+        tweenNumber(amount, current, value, 900, undefined, () => {
+          amount.classList.remove("bump");
+        });
+        amount.classList.add("bump");
+      }
+
+      $("#recalcA").addEventListener("click", () => {
+        amountIndex = (amountIndex + 1) % amountValues.length;
+        setAmountA(amountValues[amountIndex]);
+      });
+
+      /* ---------- B ---------- */
+      function initSpringTabs() {
+        const root = $("#springTabs");
+        const pill = $(".spring-pill", root);
+        const buttons = $$("button", root);
+        const amountOut = $("#tabAmount");
+        const detailOut = $("#tabDetail");
+        const previews = [
+          { amount: "291,80 Br", detail: "подушка 90,00 · цель 172,62" },
+          { amount: "0,00 Br", detail: "аванс остаётся на карте" },
+          { amount: "112,50 Br", detail: "17,5% с текущей части" }
+        ];
+
+        function move(target, animate = true) {
+          const index = buttons.indexOf(target);
+          buttons.forEach((button) => button.classList.toggle("active", button === target));
+          if (!animate) pill.style.transition = "none";
+          pill.style.transform = `translateX(${target.offsetLeft}px)`;
+          pill.style.width = `${target.offsetWidth}px`;
+          if (!animate) {
+            void pill.offsetWidth;
+            pill.style.transition = "";
+          }
+          const preview = previews[Math.max(0, index)];
+          if (preview) {
+            amountOut.textContent = preview.amount;
+            detailOut.textContent = preview.detail;
+          }
+        }
+
+        buttons.forEach((button) => {
+          button.addEventListener("click", () => move(button));
+        });
+
+        requestAnimationFrame(() => move(buttons[0], false));
+      }
+
+      function initSheet() {
+        const sheet = $("#miniSheet");
+        const grip = $("#sheetGrip");
+        const openButton = $("#openSheet");
+        let open = false;
+        let dragging = false;
+        let startY = 0;
+        let dragY = 0;
+
+        function setOpen(next) {
+          open = next;
+          sheet.style.transform = open ? "translateY(0)" : "translateY(112%)";
+          openButton.textContent = open ? "Закрыть лист" : "Открыть лист";
+        }
+
+        openButton.addEventListener("click", () => setOpen(!open));
+
+        grip.addEventListener("pointerdown", (event) => {
+          dragging = true;
+          startY = event.clientY;
+          dragY = 0;
+          sheet.style.transition = "none";
+          grip.setPointerCapture(event.pointerId);
+        });
+
+        grip.addEventListener("pointermove", (event) => {
+          if (!dragging) return;
+          dragY = Math.max(-24, event.clientY - startY);
+          sheet.style.transform = `translateY(${Math.max(0, dragY)}px)`;
+        });
+
+        function endDrag() {
+          if (!dragging) return;
+          dragging = false;
+          sheet.style.transition = "";
+          setOpen(dragY < 72);
+        }
+
+        grip.addEventListener("pointerup", endDrag);
+        grip.addEventListener("pointercancel", endDrag);
+        setOpen(false);
+      }
+
+      /* ---------- C ---------- */
+      function initTank() {
+        const liquid = $("#liquid");
+        const pct = $("#tankPct");
+        let level = 48;
+
+        function setLevel(next) {
+          const from = level;
+          level = next;
+          liquid.style.height = `${next}%`;
+          liquid.classList.add("slosh");
+          window.setTimeout(() => liquid.classList.remove("slosh"), 1500);
+          tweenNumber(pct, from, next, 900, (value) => `${Math.round(value)}%`);
+          $$("[data-level]").forEach((button) => {
+            button.classList.toggle("active", Number(button.dataset.level) === next);
+          });
+        }
+
+        $$("[data-level]").forEach((button) => {
+          button.addEventListener("click", () => setLevel(Number(button.dataset.level)));
+        });
+        liquid.style.height = "48%";
+        $('[data-level="48"]').classList.add("active");
+      }
+
+      /* ---------- D ---------- */
+      function initGooey() {
+        const root = $("#gooey");
+        const blob = $("#gooeyBlob");
+        const trail = $("#gooeyTrail");
+        const buttons = $$("button", root);
+        const main = { x: 0, w: 0, vx: 0, vw: 0 };
+        const tail = { x: 0, w: 0, vx: 0, vw: 0 };
+        let target = { x: 0, w: 0 };
+        let raf = 0;
+        let last = 0;
+
+        function step(state, tx, tw, stiffness, damping, dt) {
+          state.vx += (tx - state.x) * stiffness * dt;
+          state.vw += (tw - state.w) * stiffness * dt;
+          state.vx *= Math.exp(-damping * dt);
+          state.vw *= Math.exp(-damping * dt);
+          state.x += state.vx * dt;
+          state.w += state.vw * dt;
+        }
+
+        function render() {
+          const stretch = 1 + Math.min(0.09, Math.abs(main.vx) * 0.0013);
+          const tailStretch = 1 + Math.min(0.14, Math.abs(tail.vx) * 0.0019);
+          blob.style.transform = `translateX(${main.x}px) scaleX(${stretch})`;
+          blob.style.width = `${main.w}px`;
+          trail.style.transform = `translateX(${tail.x}px) scaleX(${tailStretch})`;
+          trail.style.width = `${tail.w}px`;
+        }
+
+        function frame(now) {
+          if (!last) last = now;
+          const dt = Math.min(0.032, (now - last) / 1000);
+          last = now;
+          step(main, target.x, target.w, 215, 21, dt);
+          step(tail, target.x, target.w, 120, 17, dt);
+          render();
+
+          const settled =
+            Math.abs(target.x - main.x) < 0.25 &&
+            Math.abs(target.w - main.w) < 0.25 &&
+            Math.abs(main.vx) < 0.4 &&
+            Math.abs(main.vw) < 0.4 &&
+            Math.abs(target.x - tail.x) < 0.4;
+          if (settled) {
+            main.x = tail.x = target.x;
+            main.w = tail.w = target.w;
+            main.vx = main.vw = tail.vx = tail.vw = 0;
+            render();
+            raf = 0;
+            last = 0;
+            return;
+          }
+          raf = requestAnimationFrame(frame);
+        }
+
+        function start() {
+          if (!raf) {
+            last = 0;
+            raf = requestAnimationFrame(frame);
+          }
+        }
+
+        function select(button, animate = true) {
+          buttons.forEach((item) => item.classList.toggle("active", item === button));
+          target = { x: button.offsetLeft, w: button.offsetWidth };
+          if (!animate) {
+            main.x = tail.x = target.x;
+            main.w = tail.w = target.w;
+            main.vx = main.vw = tail.vx = tail.vw = 0;
+            render();
+            return;
+          }
+          start();
+        }
+
+        buttons.forEach((button) => {
+          button.addEventListener("click", () => select(button));
+        });
+
+        select(buttons[0], false);
+
+        window.addEventListener("resize", () => {
+          const active = buttons.find((button) => button.classList.contains("active")) ?? buttons[0];
+          select(active, false);
+        });
+      }
+
+      /* ---------- E ---------- */
+      function initGlow() {
+        const card = $("#glowCard");
+        let targetX = 0;
+        let targetY = 0;
+        let currentX = 0;
+        let currentY = 0;
+        let raf = 0;
+        let last = 0;
+
+        function frame(now) {
+          if (!last) last = now;
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          const k = 1 - Math.exp(-dt * 14);
+          currentX += (targetX - currentX) * k;
+          currentY += (targetY - currentY) * k;
+          card.style.setProperty("--gx", `${currentX}px`);
+          card.style.setProperty("--gy", `${currentY}px`);
+          if (Math.abs(targetX - currentX) > 0.4 || Math.abs(targetY - currentY) > 0.4) {
+            raf = requestAnimationFrame(frame);
+          } else {
+            raf = 0;
+            last = 0;
+          }
+        }
+
+        card.addEventListener("pointermove", (event) => {
+          const rect = card.getBoundingClientRect();
+          targetX = event.clientX - rect.left;
+          targetY = event.clientY - rect.top;
+          if (!currentX && !currentY) {
+            currentX = targetX;
+            currentY = targetY;
+          }
+          card.style.setProperty("--glow", "1");
+          if (!raf) {
+            last = 0;
+            raf = requestAnimationFrame(frame);
+          }
+        });
+
+        card.addEventListener("pointerleave", () => {
+          card.style.setProperty("--glow", "0");
+        });
+      }
+
+      /* ---------- F ---------- */
+      function initScreenDemo() {
+        const demo = $("#screenDemo");
+        const body = demo.querySelector(".screen-body");
+        const flood = $("#flood");
+        const tabs = $$(".screen-tabs button", demo);
+        const screens = [
+          ["День зарплаты", "291,80 Br", "перевести в копилку"],
+          ["Прогресс", "1 820,00 Br", "цель · 36%"],
+          ["Данные", "8 инструментов", "история, профили, бэкап"]
+        ];
+        let current = 0;
+        let swapTimer = 0;
+
+        function show(index) {
+          if (index === current) return;
+          const tab = tabs[index];
+          const bodyRect = body.getBoundingClientRect();
+          const tabRect = tab.getBoundingClientRect();
+          flood.style.left = `${tabRect.left - bodyRect.left + tabRect.width / 2}px`;
+          flood.style.top = `${tabRect.top - bodyRect.top + tabRect.height / 2}px`;
+          demo.classList.remove("flooding");
+          void demo.offsetWidth;
+          demo.classList.add("flooding");
+
+          window.clearTimeout(swapTimer);
+          swapTimer = window.setTimeout(() => {
+            current = index;
+            tabs.forEach((item, i) => item.classList.toggle("active", i === index));
+            $("#screenEyebrow").textContent = screens[index][0];
+            $("#screenTitle").textContent = screens[index][1];
+            $("#screenSub").textContent = screens[index][2];
+          }, 560);
+
+          window.setTimeout(() => demo.classList.remove("flooding"), 1050);
+        }
+
+        tabs.forEach((tab, index) => tab.addEventListener("click", () => show(index)));
+      }
+
+      /* ---------- G ---------- */
+      function initGooDemo() {
+        const label = $("#gooLabel");
+        const run = $("#gooRun");
+        let timer = 0;
+
+        run.addEventListener("click", () => {
+          label.textContent = "Пересчитываем сценарий…";
+          label.classList.remove("done");
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            label.textContent = "Готово · 78 023,35 Br";
+            label.classList.add("done");
+          }, 1600);
+        });
+      }
+
+      /* ---------- H ---------- */
+      function initLiquidButton() {
+        const button = $("#liquidCta");
+        let timer = 0;
+
+        button.addEventListener("click", () => {
+          button.classList.add("pressed");
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => button.classList.remove("pressed"), 1200);
+        });
+      }
+
+      /* ---------- replay ---------- */
+      $$("[data-replay]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const id = button.dataset.replay;
+          if (id === "a") {
+            amountIndex = 0;
+            setAmountA(291.8, false);
+          }
+          if (id === "b") {
+            const tabs = $("#springTabs");
+            tabs.querySelectorAll("button")[0].click();
+            const sheetOpen = $("#openSheet");
+            if (sheetOpen.textContent === "Закрыть лист") sheetOpen.click();
+          }
+          if (id === "c") {
+            $("#liquid").style.height = "48%";
+            $("#tankPct").textContent = "48%";
+            $$("[data-level]").forEach((button) => {
+              button.classList.toggle("active", button.dataset.level === "48");
+            });
+          }
+          if (id === "d") {
+            $("#gooey").querySelectorAll("button")[0].click();
+          }
+          if (id === "f") {
+            const tabs = $$("#screenDemo .screen-tabs button");
+            const active = tabs.findIndex((tab) => tab.classList.contains("active"));
+            tabs[(active + 1) % tabs.length].click();
+          }
+          if (id === "g") {
+            $("#gooRun").click();
+          }
+          if (id === "h") {
+            $("#liquidCta").click();
+          }
+        });
+      });
+
+      initSpringTabs();
+      initSheet();
+      initTank();
+      initGooey();
+      initGlow();
+      initScreenDemo();
+      initGooDemo();
+      initLiquidButton();
+    </script>
+  </body>
+</html>

@@ -3,6 +3,7 @@
   import { app, scheduleSave, setScreen, toggleTheme, openSheet } from './lib/state.svelte';
   import { toJson } from './lib/storage/serialization';
   import Icon from './lib/ui/Icon.svelte';
+  import GooLoader from './lib/ui/GooLoader.svelte';
   import Today from './lib/ui/pages/Today.svelte';
   import Goals from './lib/ui/pages/Goals.svelte';
   import More from './lib/ui/pages/More.svelte';
@@ -34,7 +35,17 @@
   });
 
   onMount(() => {
-    ready = true;
+    const seen = sessionStorage.getItem('m20-booted') === '1';
+    sessionStorage.setItem('m20-booted', '1');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (seen || reduce) {
+      ready = true;
+      return;
+    }
+    const timer = setTimeout(() => {
+      ready = true;
+    }, 500);
+    return () => clearTimeout(timer);
   });
 </script>
 
@@ -62,6 +73,18 @@
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <defs>
+    <filter id="goo">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+      <feColorMatrix
+        in="blur"
+        mode="matrix"
+        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"
+        result="goo"
+      />
+      <feBlend in="SourceGraphic" in2="goo" />
+    </filter>
+  </defs>
 </svg>
 
 <div class="app-root">
@@ -142,6 +165,22 @@
     <SheetHost />
     {#if app.toast}
       <div class="toast show">{app.toast}</div>
+    {/if}
+
+    {#if !ready}
+      <div class="boot-screen">
+        <div class="boot-brand">
+          <div class="boot-logo">20%</div>
+          <span>Мои 20%</span>
+        </div>
+        <GooLoader label="Загружаем…" />
+      </div>
+    {/if}
+
+    {#if app.busy}
+      <div class="busy-overlay" role="status" aria-live="polite">
+        <GooLoader label={app.busy} />
+      </div>
     {/if}
   </div>
 </div>

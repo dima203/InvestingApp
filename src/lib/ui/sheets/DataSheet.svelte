@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, closeSheet, importData, markBackup, notify } from '../../state.svelte';
+  import { app, clearBusy, closeSheet, importData, markBackup, notify, setBusy } from '../../state.svelte';
   import { buildExport, downloadCsv, downloadHistoryCsv, downloadJson, importJsonFile } from '../../storage/fileIo';
   import { copyText } from '../clipboard';
   import Icon from '../Icon.svelte';
@@ -27,6 +27,8 @@
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
+    const started = Date.now();
+    setBusy('Импортируем данные…');
     try {
       const snapshot = await importJsonFile(file);
       importData(snapshot);
@@ -34,6 +36,8 @@
       notify(`Ошибка импорта: ${error instanceof Error ? error.message : 'неизвестная ошибка'}`);
     } finally {
       input.value = '';
+      const left = Math.max(0, 650 - (Date.now() - started));
+      window.setTimeout(clearBusy, left);
     }
   }
 

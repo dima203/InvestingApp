@@ -6,6 +6,7 @@
   import { formatBYN, formatPercent } from '../../core/money';
   import { monthLabel } from '../../core/date';
   import Icon from '../Icon.svelte';
+  import { cursorGlow } from '../actions/cursorGlow';
 
   const forecast = $derived(simulate(app.settings, app.portfolio, app.settings.mode, 20));
   const goalCurrent = $derived(app.portfolio.goal);
@@ -35,7 +36,8 @@
   <span class="pill">{Math.round(goalPct)}%</span>
 </div>
 <div class="goals-grid">
-  <div class="card goal-card">
+  <div class="card goal-card glow-host" use:cursorGlow>
+  <div class="surface-glow" aria-hidden="true"></div>
   <div class="goal-top">
     <div class="goal-badge"><Icon name="target" /></div>
     <div>
@@ -63,7 +65,8 @@
   </div>
 </div>
 
-<div class="card cushion-card">
+<div class="card cushion-card glow-host" use:cursorGlow>
+  <div class="surface-glow" aria-hidden="true"></div>
   <div class="row-head">
     <div class="row-ico"><Icon name="shield" /></div>
     <div><b>Подушка</b><span>{app.settings.cushionMonths} мес. расходов</span></div>
