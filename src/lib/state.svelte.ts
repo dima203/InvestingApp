@@ -28,6 +28,7 @@ import {
   saveProfiles,
   type ProfileRecord
 } from './storage/profilesStore';
+import { createSyncPayload, parseSyncPayload, type SyncPayload } from './sync/payload';
 import { BACKUP_SNOOZE_DAYS, LADDER_SNOOZE_DAYS, snoozeUntil } from './core/reminders';
 
 export type Screen = 'today' | 'goals' | 'more';
@@ -47,6 +48,7 @@ export type SheetName =
   | 'capital'
   | 'balances'
   | 'history'
+  | 'sync'
   | 'onboarding';
 
 type MoneyKey =
@@ -414,6 +416,63 @@ export function removeDeposit(id: string): void {
   app.deposits = app.deposits.filter((deposit) => deposit.id !== id);
   flushSave();
   notify('Вклад удалён');
+}
+
+export function saveGoogleClientId(value: string): void {
+  app.meta.googleClientId = value.trim() || undefined;
+  saveMeta(app.meta);
+}
+
+function ensureDeviceId(): string {
+  if (!app.meta.syncDeviceId) {
+    app.meta.syncDeviceId = newId();
+    saveMeta(app.meta);
+  }
+  return app.meta.syncDeviceId as string;
+}
+
+export function buildSyncPayload(): SyncPayload {
+  persistActiveProfile();
+  return createSyncPayload({
+    settings: app.settings,
+    portfolio: app.portfolio,
+    operations: app.operations,
+    deposits: app.deposits,
+    profiles: app.profiles,
+    activeProfileId: app.activeProfileId,
+    deviceId: ensureDeviceId()
+  });
+}
+
+export function applySyncPayload(value: unknown): void {
+  const parsed = parseSyncPayload(value);
+
+  app.settings = parsed.snapshot.settings;
+  app.portfolio = parsed.snapshot.portfolio;
+  app.operations = parsed.snapshot.operations;
+  app.deposits = parsed.snapshot.deposits;
+  app.profiles = parsed.profiles;
+  app.activeProfileId = parsed.activeProfileId;
+
+  const active = parsed.profiles.find((profile) => profile.id === parsed.activeProfileId);
+  app.meta.activeProfileId = parsed.activeProfileId;
+  app.meta.capitalOpenedAt = active?.capitalOpenedAt;
+  app.meta.ladderSnoozedUntil = active?.ladderSnoozedUntil;
+  saveMeta(app.meta);
+  saveProfiles(app.profiles);
+
+  resetPayoutUi();
+  syncCapitalOpened();
+  app.onboarding = false;
+  if (typeof localStorage !== 'undefined') localStorage.setItem('m20-onboarded', '1');
+  flushSave();
+  notify('Данные загружены с Google Диска');
+}
+
+export function markSynced(remoteModified: string | null): void {
+  app.meta.lastSyncAt = new Date().toISOString();
+  app.meta.lastRemoteModified = remoteModified ?? undefined;
+  saveMeta(app.meta);
 }
 
 export function recordCorrection(before: Portfolio): void {

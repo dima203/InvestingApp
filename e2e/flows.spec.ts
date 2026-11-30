@@ -207,3 +207,22 @@ test('цели: добавить вторую и увидеть общий пр�
   await expect(page.locator('.goal-row')).toHaveCount(1);
   await expect(page.locator('.goal-row')).toContainText('Цель 2');
 });
+
+test('синхронизация: лист Google Диска и настройка клиента', async ({ page }) => {
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'Синхронизация' }).click();
+  await expect(page.locator('.sheet h3')).toHaveText('Синхронизация');
+  await expect(page.locator('.sync-card')).toContainText('Google Диск');
+
+  const connect = page.getByRole('button', { name: 'Подключить Google' });
+
+  if (await page.locator('.sync-setup').count()) {
+    await page.locator('.sync-setup summary').click();
+    const clientInput = page.getByLabel('ID клиента Google');
+    await expect(clientInput).toBeVisible();
+    await expect(connect).toBeDisabled();
+    await clientInput.fill('test-client-id');
+  }
+
+  await expect(connect).toBeEnabled();
+});

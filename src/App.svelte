@@ -73,6 +73,7 @@
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.5 4.5 4.5 0 0 0 7 18z"/><path d="M12 12v6"/><path d="M9 15l3-3 3 3"/></symbol>
   <defs>
     <filter id="goo">
       <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
@@ -112,7 +113,7 @@
 
       <div class="side-footer">
         <Icon name="lock" size={14} />
-        <span>Данные только на устройстве</span>
+        <span>Данные на устройстве</span>
       </div>
     </aside>
 

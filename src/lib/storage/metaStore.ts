@@ -6,6 +6,10 @@ export interface AppMeta {
   capitalOpenedAt?: string;
   ladderSnoozedUntil?: string;
   activeProfileId?: string;
+  googleClientId?: string;
+  syncDeviceId?: string;
+  lastSyncAt?: string;
+  lastRemoteModified?: string;
 }
 
 function text(value: unknown): string | undefined {
@@ -23,7 +27,11 @@ export function loadMeta(): AppMeta {
       backupSnoozedUntil: text(data.backupSnoozedUntil),
       capitalOpenedAt: text(data.capitalOpenedAt),
       ladderSnoozedUntil: text(data.ladderSnoozedUntil),
-      activeProfileId: text(data.activeProfileId)
+      activeProfileId: text(data.activeProfileId),
+      googleClientId: text(data.googleClientId),
+      syncDeviceId: text(data.syncDeviceId),
+      lastSyncAt: text(data.lastSyncAt),
+      lastRemoteModified: text(data.lastRemoteModified)
     };
   } catch {
     return {};

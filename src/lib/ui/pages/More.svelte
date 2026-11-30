@@ -89,6 +89,12 @@
     <span class="row-val">экспорт</span>
     <Icon name="chev" size={12} />
   </button>
+  <button class="row" onclick={() => openSheet('sync')}>
+    <span class="row-ico"><Icon name="cloud" /></span>
+    <span class="row-main"><b>Синхронизация</b><span>Google Диск, без файлов</span></span>
+    <span class="row-val">{app.meta.lastSyncAt ? 'есть' : 'подключить'}</span>
+    <Icon name="chev" size={12} />
+  </button>
   <button class="row" onclick={() => openSheet('onboarding')}>
     <span class="row-ico"><Icon name="info" /></span>
     <span class="row-main"><b>Мастер настройки</b><span>3 вопроса</span></span>
@@ -119,4 +125,4 @@
   </div>
 </div>
 
-<div class="sheet-note" style="text-align:center;margin-top:12px">Данные не уходят в сеть · без аккаунта</div>
+<div class="sheet-note" style="text-align:center;margin-top:12px">Локально · синхронизация по желанию</div>

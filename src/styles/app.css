@@ -1339,6 +1339,95 @@ button.onboard-banner .i {
   border-bottom: 0;
 }
 
+.sync-card {
+  margin-top: 10px;
+}
+
+.sync-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 6px;
+}
+
+.sync-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.sync-head b {
+  display: block;
+  font-size: 12px;
+}
+
+.sync-head > div span {
+  display: block;
+  font-size: 9.5px;
+  color: var(--faint);
+  margin-top: 1px;
+}
+
+.pill.sync-on {
+  background: color-mix(in srgb, var(--primary) 16%, var(--soft));
+  color: var(--primary);
+}
+
+.sync-busy {
+  display: grid;
+  place-items: center;
+  padding: 14px 0 6px;
+}
+
+.sync-error {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.sync-setup {
+  margin-top: 14px;
+  border-top: 1px dashed var(--border);
+  padding-top: 10px;
+}
+
+.sync-setup summary {
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.sync-setup ol {
+  margin: 9px 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.sync-setup li {
+  margin-bottom: 5px;
+}
+
+.sync-setup b {
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.sfield.sync-client {
+  display: block;
+}
+
+.sync-client input {
+  width: 100%;
+  margin-top: 5px;
+}
+
 @media (min-width: 900px) {
   .goal-row-main b {
     font-size: 12.5px;

@@ -12,9 +12,9 @@
   <div class="srow"><span>Схема данных</span><b>v2 · миграции</b></div>
   <div class="srow"><span>Хранилище</span><b>localStorage</b></div>
   <div class="srow"><span>Стек</span><b>Svelte 5 + Vite</b></div>
-  <div class="srow"><span>Приватность</span><b>без аккаунта</b></div>
+  <div class="srow"><span>Приватность</span><b>локально · Google по желанию</b></div>
   <p class="sheet-note">
     Налоги, льготы и медстрахование не моделируются. Приложение работает с фактической суммой на карте и фактическим удержанием ДНПС.
-    Данные не уходят в сеть.
+    По умолчанию данные не уходят в сеть; синхронизация с Google Диском — только по желанию.
   </p>
 </Sheet>
