@@ -118,6 +118,12 @@ export function scheduleSave(): void {
   );
 }
 
+/** Немедленная запись: операции не должны теряться при перезагрузке. */
+export function flushSave(): void {
+  clearTimeout(saveTimer);
+  saveSnapshot(app.settings, app.portfolio, app.operations, uiState());
+}
+
 function clonePortfolio(portfolio: Portfolio): Portfolio {
   return { cushion: portfolio.cushion, goal: portfolio.goal, capital: portfolio.capital };
 }
@@ -144,7 +150,7 @@ export function recordOperation(input: {
   };
   app.operations = [operation, ...app.operations].slice(0, MAX_OPERATIONS);
   syncCapitalOpened();
-  scheduleSave();
+  flushSave();
 }
 
 /** Фиксирует открытие окна долгосрочного капитала по первому пополнению. */
@@ -187,7 +193,7 @@ export function startNextMonth(): void {
   app.inputs.bonusAmount = '0,00';
   app.appliedKey = '';
   refreshReceived();
-  scheduleSave();
+  flushSave();
   notify('Новый месяц: поля готовы');
 }
 
@@ -195,7 +201,7 @@ export function resetPayoutInput(): void {
   if (app.payout === 'vacation') app.inputs.vacationAmount = '0,00';
   if (app.payout === 'bonus') app.inputs.bonusAmount = '0,00';
   app.appliedKey = '';
-  scheduleSave();
+  flushSave();
   notify('Можно ввести следующую сумму');
 }
 
@@ -206,13 +212,13 @@ export function undoLastOperation(): void {
   app.operations = app.operations.slice(1);
   if (last.type !== 'correction') app.appliedKey = '';
   syncCapitalOpened();
-  scheduleSave();
+  flushSave();
   notify(`Отменено: ${last.note || 'операция'}`);
 }
 
 export function clearHistory(): void {
   app.operations = [];
-  scheduleSave();
+  flushSave();
   notify('История очищена');
 }
 

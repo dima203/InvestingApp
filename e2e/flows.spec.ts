@@ -1,0 +1,97 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function reset(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.locator('.start-card')).toBeVisible();
+}
+
+async function openMore(page: Page): Promise<void> {
+  await page.locator('.sidebtn').filter({ hasText: 'Ещё' }).click();
+}
+
+async function openToday(page: Page): Promise<void> {
+  await page.locator('.sidebtn').filter({ hasText: 'Сегодня' }).click();
+}
+
+test.beforeEach(async ({ page }) => {
+  await reset(page);
+});
+
+test('стартовый капитал и первая зарплата', async ({ page }) => {
+  await expect(page.getByLabel('Сумма на руках')).toHaveValue(/2\s*000,00/);
+  await expect(page.getByLabel('Оставить на жизнь')).toHaveValue(/800,00/);
+
+  await page.getByRole('button', { name: 'Распределить' }).click();
+  await expect(page.locator('.start-card')).toHaveCount(0);
+  await expect(page.locator('.result .split')).toContainText(/90,00/);
+
+  await page.locator('.result-actions .btn.primary').click();
+  await expect(page.locator('.result-actions .btn.primary')).toHaveText('Новый месяц');
+
+  await openMore(page);
+  const row = page.locator('.row').filter({ hasText: 'История операций' });
+  await expect(row.locator('.row-val')).toHaveText('2');
+  await row.click();
+  await expect(page.locator('.history-row')).toHaveCount(2);
+  await expect(page.locator('.history-row').first()).toContainText('Зарплата');
+  await expect(page.locator('.history-row').last()).toContainText('Стартовый капитал');
+});
+
+test('зарплата вместе с отпускными и состояние после перезагрузки', async ({ page }) => {
+  await page.locator('.mix-row').click();
+  const vacation = page.getByLabel('Сумма отпускных');
+  await vacation.fill('1000');
+  await vacation.blur();
+
+  await expect(page.locator('.result-big')).toContainText(/404,30/);
+  await expect(page.locator('.result .keep')).toContainText(/1\s*463,50/);
+  await expect(page.locator('.result .split')).toContainText(/285,12/);
+  await expect(page.locator('.result .split')).toContainText(/29,18/);
+
+  await page.locator('.result-actions .btn.primary').click();
+  await expect(page.locator('.result-actions .btn.primary')).toHaveText('Новый месяц');
+
+  await page.reload();
+  await expect(page.locator('.result-actions .btn.primary')).toHaveText('Новый месяц');
+  await expect(page.locator('.page-secondary .section-title h2')).toHaveText('Сейчас в корзинах');
+  await expect(page.locator('.page-secondary .srow').first()).toContainText(/90,00/);
+
+  await openMore(page);
+  await expect(page.locator('.row').filter({ hasText: 'История операций' }).locator('.row-val')).toHaveText('1');
+});
+
+test('корректировка балансов и отмена последней операции', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+
+  await page.locator('.result-actions .btn.primary').click();
+  await page.locator('.page-secondary .link').filter({ hasText: 'Скорректировать' }).click();
+  await page.getByLabel('Баланс подушки').fill('500');
+  await page.locator('.sheet-foot .btn.primary').click();
+
+  await expect(page.locator('.page-secondary .srow').first()).toContainText(/500,00/);
+
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'История операций' }).click();
+  await expect(page.locator('.history-row').first()).toContainText('Корректировка балансов');
+  await page.locator('.history-actions .btn').first().click();
+  await page.locator('.sheet-close').click();
+
+  await openToday(page);
+  await expect(page.locator('.page-secondary .srow').first()).toContainText(/90,00/);
+  await expect(page.locator('.result-actions .btn.primary')).toHaveText('Новый месяц');
+});
+
+test('напоминание о резервной копии скрывается по кнопке «Позже»', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('m20-onboarded', '1'));
+  await page.reload();
+
+  await page.locator('.result-actions .btn.primary').click();
+  const reminder = page.locator('.reminder').filter({ hasText: 'Резервная копия' });
+  await expect(reminder).toBeVisible();
+  await expect(reminder).toContainText('Ещё ни разу не делали');
+
+  await reminder.getByRole('button', { name: 'Позже' }).click();
+  await expect(reminder).toHaveCount(0);
+});
