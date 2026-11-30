@@ -95,3 +95,59 @@ test('напоминание о резервной копии скрываетс
   await reminder.getByRole('button', { name: 'Позже' }).click();
   await expect(reminder).toHaveCount(0);
 });
+
+test('профили: копия, переключение, переименование и удаление', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+
+  await page.getByRole('button', { name: 'Распределить' }).click();
+
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'Профили' }).click();
+  await expect(page.locator('.profile-active')).toContainText('Основной');
+
+  await page.getByLabel('Название нового профиля').fill('Второй');
+  await page.getByRole('button', { name: 'Создать' }).click();
+  await expect(page.locator('.profile-active')).toContainText('Второй');
+
+  await page.locator('.sheet-close').click();
+  await openToday(page);
+  await page.locator('.page-secondary .link').filter({ hasText: 'Скорректировать' }).click();
+  await page.getByLabel('Баланс подушки').fill('500');
+  await page.locator('.sheet-foot .btn.primary').click();
+  await expect(page.locator('.page-secondary .srow').first()).toContainText(/590,00/);
+
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'Профили' }).click();
+  await page
+    .locator('.profile-row')
+    .filter({ hasText: 'Основной' })
+    .locator('.profile-pick')
+    .click();
+  await expect(page.locator('.profile-active')).toContainText('Основной');
+  await page.locator('.sheet-close').click();
+  await openToday(page);
+  await expect(page.locator('.page-secondary .srow').first()).toContainText(/1\s*290,00/);
+
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'Профили' }).click();
+  await page.getByRole('button', { name: 'Переименовать' }).click();
+  await page.getByLabel('Имя активного профиля').fill('Мой');
+  await page.getByRole('button', { name: 'Сохранить' }).click();
+  await expect(page.locator('.profile-active')).toContainText('Мой');
+  await page.locator('.sheet-close').click();
+  await expect(page.locator('.profile-card')).toContainText('Мой');
+
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'Профили' }).click();
+  await page
+    .locator('.profile-row')
+    .filter({ hasText: 'Второй' })
+    .getByRole('button', { name: 'Удалить' })
+    .click();
+  await expect(page.locator('.profile-row')).toHaveCount(0);
+  await expect(page.getByText('Пока один профиль')).toBeVisible();
+
+  await page.reload();
+  await openMore(page);
+  await expect(page.locator('.profile-card')).toContainText('Мой');
+});

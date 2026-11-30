@@ -5,6 +5,7 @@ export interface AppMeta {
   backupSnoozedUntil?: string;
   capitalOpenedAt?: string;
   ladderSnoozedUntil?: string;
+  activeProfileId?: string;
 }
 
 function text(value: unknown): string | undefined {
@@ -21,7 +22,8 @@ export function loadMeta(): AppMeta {
       lastBackupAt: text(data.lastBackupAt),
       backupSnoozedUntil: text(data.backupSnoozedUntil),
       capitalOpenedAt: text(data.capitalOpenedAt),
-      ladderSnoozedUntil: text(data.ladderSnoozedUntil)
+      ladderSnoozedUntil: text(data.ladderSnoozedUntil),
+      activeProfileId: text(data.activeProfileId)
     };
   } catch {
     return {};

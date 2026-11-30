@@ -3,14 +3,19 @@
   import { formatBYN, formatPercent } from '../../core/money';
   import Icon from '../Icon.svelte';
 
+  const profileName = $derived(
+    app.profiles.find((profile) => profile.id === app.activeProfileId)?.name ?? 'Основной'
+  );
+  const profileInitial = $derived(profileName.charAt(0).toUpperCase());
+
   function reset() {
     if (confirm('Сбросить настройки и локальные данные?')) resetAll();
   }
 </script>
 
 <div class="profile-card">
-  <div class="avatar">О</div>
-  <div><b>Основной профиль</b><span>сохраняется на устройстве</span></div>
+  <div class="avatar">{profileInitial}</div>
+  <div><b>{profileName}</b><span>профиль · сохраняется на устройстве</span></div>
   <button class="link" onclick={() => openSheet('profiles')}>Сменить</button>
 </div>
 
@@ -74,8 +79,8 @@
   </button>
   <button class="row" onclick={() => openSheet('profiles')}>
     <span class="row-ico"><Icon name="file" /></span>
-    <span class="row-main"><b>Профили</b><span>Основной · Консервативный · Цель</span></span>
-    <span class="row-val">Основной</span>
+    <span class="row-main"><b>Профили</b><span>настройки, балансы и история</span></span>
+    <span class="row-val">{profileName}</span>
     <Icon name="chev" size={12} />
   </button>
   <button class="row" onclick={() => openSheet('data')}>

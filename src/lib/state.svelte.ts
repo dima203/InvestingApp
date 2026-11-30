@@ -18,6 +18,14 @@ import { bonusSave, splitVacation } from './core/vacation';
 import { clearSnapshot, defaultSnapshot, loadSnapshot, saveSnapshot } from './storage/localStore';
 import { MAX_OPERATIONS, type Snapshot, type UiState } from './storage/schema';
 import { loadMeta, saveMeta, type AppMeta } from './storage/metaStore';
+import {
+  MAX_PROFILES,
+  loadProfiles,
+  makeProfile,
+  profileSnapshot,
+  saveProfiles,
+  type ProfileRecord
+} from './storage/profilesStore';
 import { BACKUP_SNOOZE_DAYS, LADDER_SNOOZE_DAYS, snoozeUntil } from './core/reminders';
 
 export type Screen = 'today' | 'goals' | 'more';
@@ -57,6 +65,31 @@ function initialTheme(): 'light' | 'dark' {
 
 const snapshot = loadSnapshot();
 const savedUi = snapshot.ui;
+const storedMeta = loadMeta();
+const initialProfiles = loadProfiles();
+
+if (initialProfiles.length === 0) {
+  const initial = makeProfile(
+    'default',
+    'Основной',
+    snapshot.settings,
+    snapshot.portfolio,
+    snapshot.operations
+  );
+  initial.capitalOpenedAt = storedMeta.capitalOpenedAt;
+  initial.ladderSnoozedUntil = storedMeta.ladderSnoozedUntil;
+  initialProfiles.push(initial);
+  saveProfiles(initialProfiles);
+}
+
+const initialActiveId = initialProfiles.some((profile) => profile.id === storedMeta.activeProfileId)
+  ? (storedMeta.activeProfileId as string)
+  : initialProfiles[0].id;
+
+if (storedMeta.activeProfileId !== initialActiveId) {
+  storedMeta.activeProfileId = initialActiveId;
+  saveMeta(storedMeta);
+}
 
 export const app = $state({
   screen: 'today' as Screen,
@@ -65,7 +98,9 @@ export const app = $state({
   settings: snapshot.settings,
   portfolio: snapshot.portfolio,
   operations: snapshot.operations,
-  meta: loadMeta() as AppMeta,
+  profiles: initialProfiles,
+  activeProfileId: initialActiveId,
+  meta: storedMeta as AppMeta,
   payout: savedUi?.payout ?? ('salary' as PayoutType),
   mixed: savedUi?.mixed ?? false,
   appliedKey: savedUi?.appliedKey ?? '',
@@ -220,6 +255,119 @@ export function clearHistory(): void {
   app.operations = [];
   flushSave();
   notify('История очищена');
+}
+
+function resetPayoutUi(): void {
+  app.payout = 'salary';
+  app.mixed = false;
+  app.appliedKey = '';
+  app.inputs.cardBefore = '0,00';
+  app.inputs.vacationAmount = '0,00';
+  app.inputs.vacationDays = 14;
+  app.inputs.vacationNextDays = 5;
+  app.inputs.bonusAmount = '0,00';
+  app.inputs.bonusShare = 70;
+  refreshReceived();
+}
+
+export function activeProfile(): ProfileRecord | undefined {
+  return app.profiles.find((profile) => profile.id === app.activeProfileId);
+}
+
+function persistActiveProfile(): void {
+  app.profiles = app.profiles.map((profile) => {
+    if (profile.id !== app.activeProfileId) return profile;
+    const fresh = makeProfile(
+      profile.id,
+      profile.name,
+      app.settings,
+      app.portfolio,
+      app.operations
+    );
+    fresh.capitalOpenedAt = app.meta.capitalOpenedAt;
+    fresh.ladderSnoozedUntil = app.meta.ladderSnoozedUntil;
+    return fresh;
+  });
+  saveProfiles(app.profiles);
+}
+
+export function createProfile(rawName: string): void {
+  if (app.profiles.length >= MAX_PROFILES) {
+    notify(`Максимум ${MAX_PROFILES} профилей`);
+    return;
+  }
+  const name = rawName.trim().slice(0, 40);
+  if (!name) {
+    notify('Введите название профиля');
+    return;
+  }
+  persistActiveProfile();
+  const profile = makeProfile(newId(), name, app.settings, app.portfolio, app.operations);
+  profile.capitalOpenedAt = app.meta.capitalOpenedAt;
+  profile.ladderSnoozedUntil = app.meta.ladderSnoozedUntil;
+  app.profiles = [...app.profiles, profile];
+  app.activeProfileId = profile.id;
+  app.meta.activeProfileId = profile.id;
+  saveProfiles(app.profiles);
+  saveMeta(app.meta);
+  resetPayoutUi();
+  flushSave();
+  notify(`Профиль «${name}» создан`);
+}
+
+export function switchProfile(id: string): void {
+  if (id === app.activeProfileId) return;
+  const target = app.profiles.find((profile) => profile.id === id);
+  if (!target) return;
+
+  persistActiveProfile();
+  try {
+    const loaded = profileSnapshot(target);
+    app.settings = loaded.settings;
+    app.portfolio = loaded.portfolio;
+    app.operations = loaded.operations;
+  } catch (error) {
+    console.error('Не удалось загрузить профиль', error);
+    notify('Не удалось загрузить профиль');
+    return;
+  }
+
+  app.activeProfileId = id;
+  app.meta.activeProfileId = id;
+  app.meta.capitalOpenedAt = target.capitalOpenedAt;
+  app.meta.ladderSnoozedUntil = target.ladderSnoozedUntil;
+  saveMeta(app.meta);
+  resetPayoutUi();
+  syncCapitalOpened();
+  flushSave();
+  notify(`Профиль «${target.name}»`);
+}
+
+export function renameProfile(id: string, rawName: string): void {
+  const name = rawName.trim().slice(0, 40);
+  if (!name) {
+    notify('Введите название профиля');
+    return;
+  }
+  app.profiles = app.profiles.map((profile) =>
+    profile.id === id ? { ...profile, name } : profile
+  );
+  saveProfiles(app.profiles);
+  notify('Профиль переименован');
+}
+
+export function deleteProfile(id: string): void {
+  if (id === app.activeProfileId) {
+    notify('Сначала переключитесь на другой профиль');
+    return;
+  }
+  if (app.profiles.length <= 1) {
+    notify('Нельзя удалить единственный профиль');
+    return;
+  }
+  app.profiles = app.profiles.filter((profile) => profile.id !== id);
+  saveProfiles(app.profiles);
+  notify('Профиль удалён');
 }
 
 export function recordCorrection(before: Portfolio): void {
@@ -472,7 +620,10 @@ export function resetAll(): void {
   app.settings = next.settings;
   app.portfolio = next.portfolio;
   app.operations = next.operations;
-  app.meta = {};
+  app.profiles = [makeProfile('default', 'Основной', next.settings, next.portfolio, [])];
+  app.activeProfileId = 'default';
+  app.meta = { activeProfileId: 'default' };
+  saveProfiles(app.profiles);
   saveMeta(app.meta);
   app.payout = 'salary';
   app.mixed = false;
