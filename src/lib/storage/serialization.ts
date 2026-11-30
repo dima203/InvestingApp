@@ -3,6 +3,7 @@ import { defaultSettings } from '../core/settings';
 import { emptyPortfolio } from '../core/allocation';
 import type {
   CushionMonths,
+  Deposit,
   ExcessMode,
   Mode,
   Operation,
@@ -12,7 +13,7 @@ import type {
   Settings,
   Split
 } from '../core/models';
-import { APP_VERSION, MAX_OPERATIONS, SCHEMA_VERSION, type Snapshot, type UiState } from './schema';
+import { APP_VERSION, MAX_DEPOSITS, MAX_OPERATIONS, SCHEMA_VERSION, type Snapshot, type UiState } from './schema';
 
 type Json = Record<string, unknown>;
 
@@ -155,6 +156,33 @@ function operationsFromJson(value: unknown): Operation[] {
   return result.slice(0, MAX_OPERATIONS);
 }
 
+function depositToJson(deposit: Deposit) {
+  return {
+    id: deposit.id,
+    opened_at: deposit.openedAt,
+    amount: deposit.amount.toFixed(2),
+    rate: deposit.rate.toFixed(4),
+    window_months: deposit.windowMonths
+  };
+}
+
+function depositsFromJson(value: unknown): Deposit[] {
+  if (!Array.isArray(value)) return [];
+  const result: Deposit[] = [];
+  for (const [index, item] of value.entries()) {
+    const raw = record(item);
+    if (typeof raw.opened_at !== 'string' && typeof raw.openedAt !== 'string') continue;
+    result.push({
+      id: text(raw.id, `deposit-${index}`),
+      openedAt: text(raw.opened_at, text(raw.openedAt, new Date().toISOString())),
+      amount: D(money(raw.amount, '0')),
+      rate: D(money(raw.rate, '0')),
+      windowMonths: Math.max(1, Math.min(24, number(raw.window_months, 6)))
+    });
+  }
+  return result.slice(0, MAX_DEPOSITS);
+}
+
 function uiFromJson(value: unknown): UiState | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const raw = record(value);
@@ -181,7 +209,11 @@ function uiFromJson(value: unknown): UiState | undefined {
   };
 }
 
-export function portfolioToJson(portfolio: Portfolio, operations: Operation[] = []) {
+export function portfolioToJson(
+  portfolio: Portfolio,
+  operations: Operation[] = [],
+  deposits: Deposit[] = []
+) {
   return {
     card_balance: '0.00',
     balances: {
@@ -189,12 +221,17 @@ export function portfolioToJson(portfolio: Portfolio, operations: Operation[] = 
       goal: portfolio.goal.toFixed(2),
       capital: portfolio.capital.toFixed(2)
     },
-    deposits: [],
+    deposits: (Array.isArray(deposits) ? deposits : []).map(depositToJson),
     operations: operations.map(operationToJson)
   };
 }
 
-export function toJson(settings: Settings, portfolio: Portfolio, operations: Operation[] = []) {
+export function toJson(
+  settings: Settings,
+  portfolio: Portfolio,
+  operations: Operation[] = [],
+  deposits: Deposit[] = []
+) {
   return {
     app: 'investcalc',
     schema_version: SCHEMA_VERSION,
@@ -202,7 +239,7 @@ export function toJson(settings: Settings, portfolio: Portfolio, operations: Ope
     exported_at: new Date().toISOString(),
     profile_name: 'Основной',
     settings: settingsToJson(settings),
-    state: portfolioToJson(portfolio, operations)
+    state: portfolioToJson(portfolio, operations, deposits)
   };
 }
 
@@ -261,6 +298,7 @@ export function fromJson(input: unknown): Snapshot {
       settings,
       portfolio,
       operations: operationsFromJson(rawPortfolio.operations),
+      deposits: depositsFromJson(rawPortfolio.deposits),
       ui: uiFromJson(data.ui)
     };
   }
@@ -324,6 +362,7 @@ function migrateV1(data: Json): Snapshot {
     settings,
     portfolio,
     operations: operationsFromJson(record(data.state).operations),
+    deposits: depositsFromJson(record(data.state).deposits),
     ui: uiFromJson(data.ui)
   };
 }

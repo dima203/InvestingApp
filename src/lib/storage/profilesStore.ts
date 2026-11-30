@@ -1,5 +1,5 @@
 import { toJson, fromJson } from './serialization';
-import type { Operation, Portfolio, Settings } from '../core/models';
+import type { Deposit, Operation, Portfolio, Settings } from '../core/models';
 import { STORAGE_KEYS, type Snapshot } from './schema';
 
 export const MAX_PROFILES = 10;
@@ -33,14 +33,15 @@ export function makeProfile(
   name: string,
   settings: Settings,
   portfolio: Portfolio,
-  operations: Operation[]
+  operations: Operation[],
+  deposits: Deposit[] = []
 ): ProfileRecord {
   return {
     id,
     name,
     savedAt: new Date().toISOString(),
     summary: summaryOf(portfolio),
-    data: toJson(settings, portfolio, operations)
+    data: toJson(settings, portfolio, operations, deposits)
   };
 }
 

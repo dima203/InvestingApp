@@ -81,6 +81,14 @@ export interface Operation {
   after: Portfolio;
 }
 
+export interface Deposit {
+  id: string;
+  openedAt: string;
+  amount: Decimal;
+  rate: Decimal;
+  windowMonths: number;
+}
+
 export interface PaydayResult {
   base: Decimal;
   life: Decimal;

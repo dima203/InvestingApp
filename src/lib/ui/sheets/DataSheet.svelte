@@ -8,7 +8,7 @@
   let fileInput: HTMLInputElement;
 
   function exportJson() {
-    downloadJson(app.settings, app.portfolio, app.operations);
+    downloadJson(app.settings, app.portfolio, app.operations, app.deposits);
     markBackup();
     notify('Резервная копия скачана');
   }
@@ -42,7 +42,7 @@
   }
 
   async function copyBackup() {
-    if (await copyText(buildExport(app.settings, app.portfolio, app.operations))) {
+    if (await copyText(buildExport(app.settings, app.portfolio, app.operations, app.deposits))) {
       markBackup();
       notify('JSON скопирован');
     } else {

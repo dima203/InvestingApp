@@ -1,6 +1,7 @@
 import { flushSync } from 'svelte';
 import { D, ZERO, formatBYN, formatMoneyInput, parseMoney, parsePercent, type Decimal } from './core/money';import type {
   CushionMonths,
+  Deposit,
   ExcessMode,
   Operation,
   OperationType,
@@ -16,7 +17,7 @@ import { allocateExtra, applySplit } from './core/allocation';
 import { calculatePayday } from './core/payday';
 import { bonusSave, splitVacation } from './core/vacation';
 import { clearSnapshot, defaultSnapshot, loadSnapshot, saveSnapshot } from './storage/localStore';
-import { MAX_OPERATIONS, type Snapshot, type UiState } from './storage/schema';
+import { MAX_DEPOSITS, MAX_OPERATIONS, type Snapshot, type UiState } from './storage/schema';
 import { loadMeta, saveMeta, type AppMeta } from './storage/metaStore';
 import {
   MAX_PROFILES,
@@ -74,7 +75,8 @@ if (initialProfiles.length === 0) {
     'Основной',
     snapshot.settings,
     snapshot.portfolio,
-    snapshot.operations
+    snapshot.operations,
+    snapshot.deposits
   );
   initial.capitalOpenedAt = storedMeta.capitalOpenedAt;
   initial.ladderSnoozedUntil = storedMeta.ladderSnoozedUntil;
@@ -98,6 +100,7 @@ export const app = $state({
   settings: snapshot.settings,
   portfolio: snapshot.portfolio,
   operations: snapshot.operations,
+  deposits: snapshot.deposits,
   profiles: initialProfiles,
   activeProfileId: initialActiveId,
   meta: storedMeta as AppMeta,
@@ -157,7 +160,7 @@ function uiState(): UiState {
 export function scheduleSave(): void {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(
-    () => saveSnapshot(app.settings, app.portfolio, app.operations, uiState()),
+    () => saveSnapshot(app.settings, app.portfolio, app.operations, app.deposits, uiState()),
     300
   );
 }
@@ -165,7 +168,7 @@ export function scheduleSave(): void {
 /** Немедленная запись: операции не должны теряться при перезагрузке. */
 export function flushSave(): void {
   clearTimeout(saveTimer);
-  saveSnapshot(app.settings, app.portfolio, app.operations, uiState());
+  saveSnapshot(app.settings, app.portfolio, app.operations, app.deposits, uiState());
 }
 
 function clonePortfolio(portfolio: Portfolio): Portfolio {
@@ -291,7 +294,8 @@ function persistActiveProfile(): void {
       profile.name,
       app.settings,
       app.portfolio,
-      app.operations
+      app.operations,
+      app.deposits
     );
     fresh.capitalOpenedAt = app.meta.capitalOpenedAt;
     fresh.ladderSnoozedUntil = app.meta.ladderSnoozedUntil;
@@ -311,7 +315,7 @@ export function createProfile(rawName: string): void {
     return;
   }
   persistActiveProfile();
-  const profile = makeProfile(newId(), name, app.settings, app.portfolio, app.operations);
+  const profile = makeProfile(newId(), name, app.settings, app.portfolio, app.operations, app.deposits);
   profile.capitalOpenedAt = app.meta.capitalOpenedAt;
   profile.ladderSnoozedUntil = app.meta.ladderSnoozedUntil;
   app.profiles = [...app.profiles, profile];
@@ -335,6 +339,7 @@ export function switchProfile(id: string): void {
     app.settings = loaded.settings;
     app.portfolio = loaded.portfolio;
     app.operations = loaded.operations;
+    app.deposits = loaded.deposits;
   } catch (error) {
     console.error('Не удалось загрузить профиль', error);
     notify('Не удалось загрузить профиль');
@@ -377,6 +382,38 @@ export function deleteProfile(id: string): void {
   app.profiles = app.profiles.filter((profile) => profile.id !== id);
   saveProfiles(app.profiles);
   notify('Профиль удалён');
+}
+
+export function addDeposit(input: { amount: Decimal; rate: Decimal; openedAt: string }): void {
+  if (input.amount.lte(0)) {
+    notify('Введите сумму вклада');
+    return;
+  }
+  if (app.deposits.length >= MAX_DEPOSITS) {
+    notify(`Максимум ${MAX_DEPOSITS} вкладов`);
+    return;
+  }
+  const date = new Date(`${input.openedAt}T12:00:00`);
+  if (Number.isNaN(date.getTime())) {
+    notify('Проверьте дату открытия');
+    return;
+  }
+  const deposit: Deposit = {
+    id: newId(),
+    openedAt: date.toISOString(),
+    amount: input.amount,
+    rate: input.rate,
+    windowMonths: 6
+  };
+  app.deposits = [deposit, ...app.deposits].slice(0, MAX_DEPOSITS);
+  flushSave();
+  notify('Вклад добавлен');
+}
+
+export function removeDeposit(id: string): void {
+  app.deposits = app.deposits.filter((deposit) => deposit.id !== id);
+  flushSave();
+  notify('Вклад удалён');
 }
 
 export function recordCorrection(before: Portfolio): void {
@@ -657,6 +694,7 @@ export function importData(next: Snapshot): void {
   app.settings = next.settings;
   app.portfolio = next.portfolio;
   app.operations = next.operations ?? [];
+  app.deposits = next.deposits ?? [];
   app.appliedKey = '';
   syncCapitalOpened();
   refreshReceived();
@@ -669,7 +707,10 @@ export function resetAll(): void {
   app.settings = next.settings;
   app.portfolio = next.portfolio;
   app.operations = next.operations;
-  app.profiles = [makeProfile('default', 'Основной', next.settings, next.portfolio, [])];
+  app.deposits = next.deposits;
+  app.profiles = [
+    makeProfile('default', 'Основной', next.settings, next.portfolio, [], [])
+  ];
   app.activeProfileId = 'default';
   app.busy = '';
   app.meta = { activeProfileId: 'default' };

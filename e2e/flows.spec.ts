@@ -163,3 +163,28 @@ test('профили: копия, переключение, переименов
   await openMore(page);
   await expect(page.locator('.profile-card')).toContainText('Мой');
 });
+
+test('лесенка: добавить, сохранить и удалить вклад', async ({ page }) => {
+  page.on('dialog', (dialog) => dialog.accept());
+
+  await page.locator('.sidebtn').filter({ hasText: 'Цели' }).click();
+  await page.locator('.capital-row .link').click();
+  await expect(page.locator('.sheet h3')).toHaveText('Долгосрочный капитал');
+
+  await page.getByLabel('Сумма вклада').fill('1000');
+  await page.getByLabel('Ставка вклада').fill('12,15');
+  await page.getByRole('button', { name: 'Добавить вклад' }).click();
+
+  await expect(page.locator('.deposit-card')).toHaveCount(1);
+  await expect(page.locator('.deposit-card')).toContainText(/1\s*000,00/);
+  await expect(page.locator('.deposit-card')).toContainText(/окно до/);
+
+  await page.locator('.sheet-close').click();
+  await page.reload();
+  await page.locator('.sidebtn').filter({ hasText: 'Цели' }).click();
+  await page.locator('.capital-row .link').click();
+  await expect(page.locator('.deposit-card')).toHaveCount(1);
+
+  await page.locator('.deposit-card .link').click();
+  await expect(page.locator('.deposit-card')).toHaveCount(0);
+});

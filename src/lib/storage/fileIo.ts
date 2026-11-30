@@ -1,15 +1,16 @@
 import { simulate } from '../core/forecast';
-import type { Operation, Portfolio, Settings } from '../core/models';
+import type { Deposit, Operation, Portfolio, Settings } from '../core/models';
 import { fromJson, toJson } from './serialization';
 import { APP_VERSION } from './schema';
 
 export function buildExport(
   settings: Settings,
   portfolio: Portfolio,
-  operations: Operation[] = []
+  operations: Operation[] = [],
+  deposits: Deposit[] = []
 ): string {
   const data = {
-    ...toJson(settings, portfolio, operations),
+    ...toJson(settings, portfolio, operations, deposits),
     app_version: APP_VERSION
   };
   return JSON.stringify(data, null, 2);
@@ -36,10 +37,11 @@ export function timestamp(): string {
 export function downloadJson(
   settings: Settings,
   portfolio: Portfolio,
-  operations: Operation[] = []
+  operations: Operation[] = [],
+  deposits: Deposit[] = []
 ): void {
   downloadText(
-    buildExport(settings, portfolio, operations),
+    buildExport(settings, portfolio, operations, deposits),
     `investcalc-backup-${timestamp()}.json`,
     'application/json'
   );

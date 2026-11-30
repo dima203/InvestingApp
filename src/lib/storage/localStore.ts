@@ -1,12 +1,12 @@
 import { emptyPortfolio } from '../core/allocation';
 import { defaultSettings } from '../core/settings';
-import type { Operation, Portfolio, Settings } from '../core/models';
+import type { Deposit, Operation, Portfolio, Settings } from '../core/models';
 import { fromJson, toJson } from './serialization';
 import { STORAGE_KEYS, type Snapshot, type UiState } from './schema';
 
 export function defaultSnapshot(): Snapshot {
   const settings = defaultSettings();
-  return { settings, portfolio: emptyPortfolio(), operations: [] };
+  return { settings, portfolio: emptyPortfolio(), operations: [], deposits: [] };
 }
 
 export function loadSnapshot(): Snapshot {
@@ -30,11 +30,12 @@ export function saveSnapshot(
   settings: Settings,
   portfolio: Portfolio,
   operations: Operation[] = [],
+  deposits: Deposit[] = [],
   ui?: UiState
 ): void {
   if (typeof localStorage === 'undefined') return;
   try {
-    const data = toJson(settings, portfolio, operations);
+    const data = toJson(settings, portfolio, operations, deposits);
     localStorage.setItem(
       STORAGE_KEYS.current,
       JSON.stringify(ui ? { ...data, ui } : data)

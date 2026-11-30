@@ -99,6 +99,26 @@ describe('сериализация', () => {
     expect(fromJson(data).operations).toHaveLength(500);
   });
 
+  it('сохраняет и восстанавливает вклады', () => {
+    const settings = defaultSettings();
+    const portfolio = emptyPortfolio();
+    const deposit = {
+      id: 'dep-1',
+      openedAt: '2026-11-30T09:00:00.000Z',
+      amount: D('1000'),
+      rate: D('0.1215'),
+      windowMonths: 6
+    };
+    const restored = fromJson(
+      JSON.parse(JSON.stringify(toJson(settings, portfolio, [], [deposit])))
+    );
+    expect(restored.deposits).toHaveLength(1);
+    expect(restored.deposits[0].id).toBe('dep-1');
+    expect(money(restored.deposits[0].amount)).toBe('1000.00');
+    expect(restored.deposits[0].rate.toFixed(4)).toBe('0.1215');
+    expect(restored.deposits[0].windowMonths).toBe(6);
+  });
+
   it('выгружает историю в CSV', () => {
     const csv = buildHistoryCsv([salaryOperation()]);
     const lines = csv.split('\r\n');
