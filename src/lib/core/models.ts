@@ -6,6 +6,12 @@ export type PayoutYears = 5 | 10;
 export type CushionMonths = 3 | 6;
 export type PayoutType = 'salary' | 'advance' | 'vacation' | 'bonus';
 
+export interface Goal {
+  id: string;
+  name: string;
+  cost: Decimal;
+}
+
 export interface Settings {
   monthlyCard: Decimal;
   dnpsEmployee: Decimal;
@@ -28,6 +34,7 @@ export interface Settings {
 
   goal: Decimal;
   goalName: string;
+  goals: Goal[];
   usdEnabled: boolean;
   usdRate: Decimal;
 

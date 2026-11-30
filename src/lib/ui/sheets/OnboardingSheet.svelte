@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app, closeSheet, finishOnboarding, notify, refreshReceived } from '../../state.svelte';
+  import { syncGoalTotals } from '../../core/goals';
   import { formatMoneyInput, parseMoney } from '../../core/money';
   import Sheet from '../Sheet.svelte';
 
@@ -21,8 +22,15 @@
       return;
     }
     if (step === 2) {
-      app.settings.goalName = goalName.trim().slice(0, 60) || 'Цель';
-      app.settings.goal = parseMoney(goal);
+      const name = goalName.trim().slice(0, 60) || 'Цель';
+      const cost = parseMoney(goal);
+      const first = app.settings.goals[0];
+      app.settings.goals = first
+        ? app.settings.goals.map((item, index) =>
+            index === 0 ? { ...item, name, cost } : item
+          )
+        : [{ id: 'goal-1', name, cost }];
+      syncGoalTotals(app.settings);
       step = 3;
       return;
     }
@@ -63,7 +71,7 @@
   {:else if step === 2}
     <div class="onb-kicker">Шаг 2 из 3</div>
     <div class="onb-title">На что копите?</div>
-    <p class="onb-lead">Одна цель — так проще. Название и стоимость можно поменять позже.</p>
+    <p class="onb-lead">Одна цель для старта. Другие можно добавить позже в «Целях».</p>
     <label class="sfield">
       <span>Название</span>
       <input type="text" bind:value={goalName} maxlength="60" />

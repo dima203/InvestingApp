@@ -1,18 +1,33 @@
 ﻿<script lang="ts">
   import { app, openSheet, setPayout } from '../../state.svelte';
   import { cushionTarget, lifeBudget, monthlyTransfer } from '../../core/budget';
+  import { activeGoalProgress, goalProgress } from '../../core/goals';
   import { dnpsCapital, dnpsPayout } from '../../core/dnps';
   import { simulate } from '../../core/forecast';
-  import { formatBYN, formatPercent } from '../../core/money';
+  import { Decimal, formatBYN, formatPercent } from '../../core/money';
   import { monthLabel } from '../../core/date';
   import Icon from '../Icon.svelte';
   import { cursorGlow } from '../actions/cursorGlow';
 
   const forecast = $derived(simulate(app.settings, app.portfolio, app.settings.mode, 20));
-  const goalCurrent = $derived(app.portfolio.goal);
-  const goalPct = $derived(
-    app.settings.goal.gt(0) ? Math.min(100, goalCurrent.div(app.settings.goal).mul(100).toNumber()) : 0
+  const goalsSaved = $derived(app.portfolio.goal);
+  const totalCost = $derived(app.settings.goal);
+  const totalPct = $derived(
+    totalCost.gt(0) ? Math.min(100, goalsSaved.div(totalCost).mul(100).toNumber()) : 0
   );
+  const goalItems = $derived(goalProgress(app.settings.goals, goalsSaved));
+  const activeGoalItem = $derived(activeGoalProgress(app.settings, goalsSaved));
+  const focus = $derived(activeGoalItem ?? goalItems[goalItems.length - 1] ?? null);
+  const otherGoals = $derived(
+    focus ? goalItems.filter((item) => item.goal.id !== focus.goal.id) : goalItems
+  );
+  const focusPct = $derived(
+    focus && focus.goal.cost.gt(0)
+      ? Math.min(100, focus.saved.div(focus.goal.cost).mul(100).toNumber())
+      : 0
+  );
+  const focusLeft = $derived(focus ? Decimal.max(focus.goal.cost.minus(focus.saved), 0) : 0);
+
   const cushionCurrent = $derived(app.portfolio.cushion);
   const cushionGoal = $derived(cushionTarget(app.settings));
   const cushionPct = $derived(
@@ -22,48 +37,75 @@
   const capitalFlow = $derived(monthlyTransfer(app.settings).mul(app.settings.capitalShare));
   const pensionFv = $derived(dnpsCapital(app.settings));
   const pensionMonthly = $derived(dnpsPayout(app.settings));
-  const goalDate = $derived(
-    forecast.goalMonth == null
-      ? 'не достигается'
-      : forecast.goalMonth === 0
-        ? 'уже достигнута'
-        : monthLabel(forecast.goalMonth)
-  );
+
+  function goalDate(cumulative: Decimal): string {
+    const index = forecast.points.findIndex((point) => new Decimal(point.goal).gte(cumulative));
+    if (index < 0) return 'не достигается';
+    if (index === 0) return 'уже достигнута';
+    return monthLabel(index);
+  }
 </script>
 
 <div class="section-title">
-  <h2>Цель</h2>
-  <span class="pill">{Math.round(goalPct)}%</span>
+  <h2>Цели</h2>
+  <span class="pill">{Math.round(totalPct)}%</span>
 </div>
 <div class="goals-grid">
-  <div class="card goal-card glow-host" use:cursorGlow>
-  <div class="surface-glow" aria-hidden="true"></div>
-  <div class="goal-top">
-    <div class="goal-badge"><Icon name="target" /></div>
-    <div>
-      <b>{app.settings.goalName}</b>
-      <span>{goalCurrent.gte(app.settings.goal) ? 'цель достигнута' : `осталось ${formatBYN(app.settings.goal.minus(goalCurrent))}`}</span>
-    </div>
-    <button class="iconbtn" onclick={() => openSheet('goal')} aria-label="Изменить цель">
-      <Icon name="sliders" />
-    </button>
+  <div class="goal-stack">
+    {#if focus}
+      <div class="card goal-card glow-host" use:cursorGlow>
+        <div class="surface-glow" aria-hidden="true"></div>
+        <div class="goal-top">
+          <div class="goal-badge"><Icon name="target" /></div>
+          <div>
+            <b>{focus.goal.name}</b>
+            <span>
+              {#if activeGoalItem}
+                осталось {formatBYN(focusLeft)}
+              {:else}
+                все цели достигнуты
+              {/if}
+            </span>
+          </div>
+          <button class="iconbtn" onclick={() => openSheet('goal')} aria-label="Изменить цели">
+            <Icon name="sliders" />
+          </button>
+        </div>
+        <div class="goal-amount">
+          <b>{formatBYN(focus.saved, false)}</b>
+          <span>/ {formatBYN(focus.goal.cost, false)} Br</span>
+        </div>
+        <div class="bar"><i style:width={`${focusPct}%`}></i></div>
+        <div class="meta">
+          <span>{activeGoalItem ? goalDate(focus.cumulative) : 'готово'}</span>
+          <span>
+            {#if app.settings.usdEnabled}
+              ≈ ${focus.saved.div(app.settings.usdRate).toNumber().toFixed(0)}
+            {:else}
+              USD: выкл.
+            {/if}
+          </span>
+        </div>
+      </div>
+    {/if}
+
+    {#if otherGoals.length}
+      <div class="card goal-list">
+        {#each otherGoals as item (item.goal.id)}
+          <div class="goal-row">
+            <span class="sdot"></span>
+            <span class="goal-row-main">
+              <b>{item.goal.name}</b>
+              <span>
+                {item.reached ? 'достигнута' : `${formatBYN(item.saved)} из ${formatBYN(item.goal.cost)}`}
+              </span>
+            </span>
+            <span class="goal-row-date">{goalDate(item.cumulative)}</span>
+          </div>
+        {/each}
+      </div>
+    {/if}
   </div>
-  <div class="goal-amount">
-    <b>{formatBYN(goalCurrent, false)}</b>
-    <span>/ {formatBYN(app.settings.goal, false)} Br</span>
-  </div>
-  <div class="bar"><i style:width={`${goalPct}%`}></i></div>
-  <div class="meta">
-    <span>{goalDate}</span>
-    <span>
-      {#if app.settings.usdEnabled}
-        ≈ ${goalCurrent.div(app.settings.usdRate).toNumber().toFixed(0)}
-      {:else}
-        USD: выкл.
-      {/if}
-    </span>
-  </div>
-</div>
 
 <div class="card cushion-card glow-host" use:cursorGlow>
   <div class="surface-glow" aria-hidden="true"></div>

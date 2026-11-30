@@ -24,6 +24,7 @@ export function defaultSettings(): Settings {
 
     goal: D('5000.00'),
     goalName: 'Покупка ПК',
+    goals: [{ id: 'goal-1', name: 'Покупка ПК', cost: D('5000.00') }],
     usdEnabled: false,
     usdRate: D('3.20'),
 

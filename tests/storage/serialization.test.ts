@@ -119,6 +119,36 @@ describe('сериализация', () => {
     expect(restored.deposits[0].windowMonths).toBe(6);
   });
 
+  it('сохраняет несколько целей', () => {
+    const settings = defaultSettings();
+    settings.goals = [
+      { id: 'g1', name: 'ПК', cost: D('5000') },
+      { id: 'g2', name: 'Отпуск', cost: D('2000') }
+    ];
+    settings.goal = D('7000');
+    settings.goalName = 'ПК';
+
+    const restored = fromJson(JSON.parse(JSON.stringify(toJson(settings, emptyPortfolio()))));
+    expect(restored.settings.goals).toHaveLength(2);
+    expect(restored.settings.goals[1].name).toBe('Отпуск');
+    expect(money(restored.settings.goals[1].cost)).toBe('2000.00');
+    expect(money(restored.settings.goal)).toBe('7000.00');
+    expect(restored.settings.goalName).toBe('ПК');
+  });
+
+  it('старый файл без списка целей даёт одну цель', () => {
+    const settings = defaultSettings();
+    const data = JSON.parse(JSON.stringify(toJson(settings, emptyPortfolio())));
+    delete data.settings.goal.list;
+    data.settings.goal.name = 'Ноутбук';
+    data.settings.goal.cost = '7000.00';
+
+    const restored = fromJson(data);
+    expect(restored.settings.goals).toHaveLength(1);
+    expect(restored.settings.goals[0].name).toBe('Ноутбук');
+    expect(money(restored.settings.goals[0].cost)).toBe('7000.00');
+  });
+
   it('выгружает историю в CSV', () => {
     const csv = buildHistoryCsv([salaryOperation()]);
     const lines = csv.split('\r\n');

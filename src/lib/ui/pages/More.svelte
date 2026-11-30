@@ -43,7 +43,7 @@
   </button>
   <button class="row" onclick={() => openSheet('goal')}>
     <span class="row-ico"><Icon name="target" /></span>
-    <span class="row-main"><b>Цель</b><span>название и стоимость</span></span>
+    <span class="row-main"><b>Цели</b><span>список и стоимость</span></span>
     <span class="row-val">{formatBYN(app.settings.goal, false)}</span>
     <Icon name="chev" size={12} />
   </button>

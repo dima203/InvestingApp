@@ -1,6 +1,7 @@
 ﻿<script lang="ts">
   import { app, applyBonus, applyInitialCapital, applyPayday, applyVacation, inputKey, notify, openSheet, resetPayoutInput, setMoney, setPayoutType, snoozeBackup, snoozeLadder, startNextMonth } from '../../state.svelte';
   import { calculatePayday } from '../../core/payday';
+  import { activeGoal } from '../../core/goals';
   import { bonusSave, splitVacation } from '../../core/vacation';
   import { allocateExtra } from '../../core/allocation';
   import { base } from '../../core/budget';
@@ -111,11 +112,12 @@
   }
 
   async function copyChecklist() {
+    const goalName = activeGoal(app.settings, app.portfolio.goal)?.name ?? 'Цели';
     const lines = [
       'День зарплаты',
       `1. ДНПС: ${formatBYN(app.settings.dnpsEmployee)} (удержано)`,
       `2. Подушка: ${formatBYN(result.split.cushion)}`,
-      `3. Цель «${app.settings.goalName}»: ${formatBYN(result.split.goal)}`
+      `3. Цель «${goalName}»: ${formatBYN(result.split.goal)}`
     ];
     if (result.vacation) {
       lines.push(
@@ -210,7 +212,7 @@
         <Icon name="chev" size={12} />
       </button>
       <button class="chip" onclick={() => openSheet('goal')}>
-        <span class="chip-txt"><span>Цель</span><b>{formatBYN(app.settings.goal, false)}</b></span>
+        <span class="chip-txt"><span>{app.settings.goals.length > 1 ? 'Цели' : 'Цель'}</span><b>{formatBYN(app.settings.goal, false)}</b></span>
         <Icon name="chev" size={12} />
       </button>
       <button class="chip" onclick={() => openSheet('mode')}>

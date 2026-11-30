@@ -1,35 +1,70 @@
 <script lang="ts">
-  import { app, closeSheet, setGoalName, setMoney } from '../../state.svelte';
+  import { app, addGoal, closeSheet, removeGoal, setMoney, updateGoal } from '../../state.svelte';
   import { simulate } from '../../core/forecast';
-  import { Decimal, formatBYN } from '../../core/money';
+  import { Decimal, formatBYN, parseMoney } from '../../core/money';
   import { monthLabel } from '../../core/date';
+  import type { Goal } from '../../core/models';
   import FieldInput from '../FieldInput.svelte';
   import Sheet from '../Sheet.svelte';
 
   const forecast = $derived(simulate(app.settings, app.portfolio, app.settings.mode, 20));
   const left = $derived(Decimal.max(app.settings.goal.minus(app.portfolio.goal), 0));
+
+  function remove(goal: Goal) {
+    if (!confirm(`Удалить цель «${goal.name}»?`)) return;
+    removeGoal(goal.id);
+  }
 </script>
 
 {#snippet footer()}
   <button class="btn primary" onclick={closeSheet}>Готово</button>
 {/snippet}
 
-<Sheet title="Цель" onclose={closeSheet} footer={footer}>
-  <p class="sheet-lead">Одна цель. Приложение посчитает дату по текущему балансу и режиму.</p>
+<Sheet title="Цели" onclose={closeSheet} footer={footer}>
+  <p class="sheet-lead">
+    До 5 целей. Деньги засчитываются по порядку: сначала первая, затем следующая.
+  </p>
 
-  <label class="sfield">
-    <span>Название</span>
-    <input
-      type="text"
-      value={app.settings.goalName}
-      maxlength="60"
-      oninput={(event) => setGoalName(event.currentTarget.value)}
-    />
-  </label>
-  <label class="sfield">
-    <span>Стоимость</span>
-    <FieldInput value={app.settings.goal} onchange={(value) => setMoney('goal', value)} ariaLabel="Стоимость цели" />
-  </label>
+  <div class="goal-edit-list">
+    {#each app.settings.goals as goal, index (goal.id)}
+      <div class="goal-edit">
+        <div class="goal-edit-head">
+          <span>Цель {index + 1}{#if index === 0} · сейчас{/if}</span>
+          {#if app.settings.goals.length > 1}
+            <button class="link danger" onclick={() => remove(goal)}>Удалить</button>
+          {/if}
+        </div>
+        <label class="sfield">
+          <span>Название</span>
+          <input
+            type="text"
+            value={goal.name}
+            maxlength="60"
+            oninput={(event) => updateGoal(goal.id, { name: event.currentTarget.value })}
+          />
+        </label>
+        <label class="sfield">
+          <span>Стоимость</span>
+          <FieldInput
+            value={goal.cost}
+            onchange={(value) => updateGoal(goal.id, { cost: parseMoney(value) })}
+            ariaLabel={`Стоимость цели ${index + 1}`}
+          />
+        </label>
+      </div>
+    {/each}
+  </div>
+
+  <button
+    class="btn secondary"
+    style="width:100%;margin-top:8px"
+    onclick={addGoal}
+    disabled={app.settings.goals.length >= 5}
+  >
+    Добавить цель
+  </button>
+
+  <div class="srow" style="margin-top:8px"><span>Всего по целям</span><b>{formatBYN(app.settings.goal)}</b></div>
   <div class="srow"><span>Осталось</span><b>{formatBYN(left)}</b></div>
 
   <label class="srow toggle-row">
@@ -48,11 +83,11 @@
 
   <div class="preview">
     {#if forecast.goalMonth == null}
-      Цель не достигается за 20 лет при текущем потоке.
+      Все цели не достигаются за 20 лет при текущем потоке.
     {:else if forecast.goalMonth === 0}
-      Цель уже достигнута.
+      Все цели уже достигнуты.
     {:else}
-      Ориентировочно <b>{forecast.goalMonth} мес.</b> · {monthLabel(forecast.goalMonth)}
+      Все цели: <b>{forecast.goalMonth} мес.</b> · {monthLabel(forecast.goalMonth)}
       {#if app.settings.usdEnabled} · ≈ ${app.settings.goal.div(app.settings.usdRate).toFixed(2).replace('.', ',')}{/if}
     {/if}
   </div>

@@ -188,3 +188,22 @@ test('лесенка: добавить, сохранить и удалить в�
   await page.locator('.deposit-card .link').click();
   await expect(page.locator('.deposit-card')).toHaveCount(0);
 });
+
+test('цели: добавить вторую и увидеть общий прогресс', async ({ page }) => {
+  await page.locator('.sidebtn').filter({ hasText: 'Цели' }).click();
+  await page.locator('.goal-card .iconbtn').click();
+  await expect(page.locator('.sheet h3')).toHaveText('Цели');
+
+  await page.getByRole('button', { name: 'Добавить цель' }).click();
+  await expect(page.locator('.goal-edit')).toHaveCount(2);
+
+  await page.getByLabel('Стоимость цели 2').fill('2000');
+  await page.locator('.sheet-close').click();
+
+  await page.locator('.sidebtn').filter({ hasText: 'Сегодня' }).click();
+  await expect(page.locator('.chip').filter({ hasText: 'Цели' })).toContainText(/7\s*000,00/);
+
+  await page.locator('.sidebtn').filter({ hasText: 'Цели' }).click();
+  await expect(page.locator('.goal-row')).toHaveCount(1);
+  await expect(page.locator('.goal-row')).toContainText('Цель 2');
+});

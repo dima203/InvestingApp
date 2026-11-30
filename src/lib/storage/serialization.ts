@@ -1,10 +1,12 @@
 ﻿import { D, Decimal, ZERO } from '../core/money';
 import { defaultSettings } from '../core/settings';
 import { emptyPortfolio } from '../core/allocation';
+import { MAX_GOALS, totalGoalCost } from '../core/goals';
 import type {
   CushionMonths,
   Deposit,
   ExcessMode,
+  Goal,
   Mode,
   Operation,
   OperationType,
@@ -51,6 +53,38 @@ function cushionMonths(value: unknown): CushionMonths {
   return Number(value) === 6 ? 6 : 3;
 }
 
+function goalsFromJson(
+  value: unknown,
+  fallbackName: unknown,
+  fallbackCost: unknown,
+  defaults: Goal[]
+): Goal[] {
+  if (Array.isArray(value)) {
+    const parsed: Goal[] = [];
+    for (const [index, item] of value.entries()) {
+      const raw = record(item);
+      const cost = D(money(raw.cost, '0'));
+      if (cost.lte(0)) continue;
+      parsed.push({
+        id: text(raw.id, `goal-${index + 1}`),
+        name: text(raw.name, `Цель ${index + 1}`).slice(0, 60),
+        cost
+      });
+    }
+    if (parsed.length) return parsed.slice(0, MAX_GOALS);
+  }
+
+  const cost = D(money(fallbackCost, defaults[0]?.cost.toString() ?? '5000'));
+  if (cost.lte(0)) return defaults.map((goal) => ({ ...goal }));
+  return [
+    {
+      id: 'goal-1',
+      name: text(fallbackName, defaults[0]?.name ?? 'Цель').slice(0, 60),
+      cost
+    }
+  ];
+}
+
 export function settingsToJson(settings: Settings) {
   return {
     income: {
@@ -80,6 +114,11 @@ export function settingsToJson(settings: Settings) {
     goal: {
       name: settings.goalName,
       cost: settings.goal.toFixed(2),
+      list: settings.goals.map((goal) => ({
+        id: goal.id,
+        name: goal.name,
+        cost: goal.cost.toFixed(2)
+      })),
       usd_enabled: settings.usdEnabled,
       usd_rate: settings.usdRate.toFixed(4)
     }
@@ -258,6 +297,7 @@ export function fromJson(input: unknown): Snapshot {
     const dnps = record(rawSettings.dnps);
     const allocation = record(rawSettings.allocation);
     const goal = record(rawSettings.goal);
+    const goals = goalsFromJson(goal.list, goal.name, goal.cost, defaults.goals);
 
     const settings: Settings = {
       ...defaults,
@@ -279,8 +319,9 @@ export function fromJson(input: unknown): Snapshot {
       capitalShare: D(money(allocation.capital_share, defaults.capitalShare.toString())),
       mode: mode(allocation.mode),
       excessMode: excessMode(allocation.excess_mode),
-      goal: D(money(goal.cost, defaults.goal.toString())),
-      goalName: text(goal.name, defaults.goalName),
+      goals,
+      goal: totalGoalCost(goals),
+      goalName: goals[0].name,
       usdEnabled: goal.usd_enabled === true,
       usdRate: D(money(goal.usd_rate, defaults.usdRate.toString()))
     };
@@ -313,6 +354,7 @@ function migrateV1(data: Json): Snapshot {
   const dnps = record(record(data.settings).dnps);
   const allocation = record(record(data.settings).allocation);
   const goal = record(record(data.settings).goal);
+  const goals = goalsFromJson(goal.list, goal.name, goal.cost, defaults.goals);
 
   const gross = D(money(income.gross, '2000'));
   const rate = D(money(dnps.employee_rate, '0.03'));
@@ -343,8 +385,9 @@ function migrateV1(data: Json): Snapshot {
     capitalShare: D(money(allocation.capital_share, defaults.capitalShare.toString())),
     mode: mode(allocation.mode),
     excessMode: excessMode(allocation.excess_mode),
-    goal: D(money(goal.cost, defaults.goal.toString())),
-    goalName: text(goal.name, defaults.goalName),
+    goals,
+    goal: totalGoalCost(goals),
+    goalName: goals[0].name,
     usdEnabled: goal.usd_enabled === true,
     usdRate: D(money(goal.usd_rate, defaults.usdRate.toString()))
   };

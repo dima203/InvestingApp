@@ -14,6 +14,7 @@ import { D, ZERO, formatBYN, formatMoneyInput, parseMoney, parsePercent, type De
 import { mainPayment } from './core/budget';
 import { defaultSettings } from './core/settings';
 import { allocateExtra, applySplit } from './core/allocation';
+import { MAX_GOALS, syncGoalTotals } from './core/goals';
 import { calculatePayday } from './core/payday';
 import { bonusSave, splitVacation } from './core/vacation';
 import { clearSnapshot, defaultSnapshot, loadSnapshot, saveSnapshot } from './storage/localStore';
@@ -53,7 +54,6 @@ type MoneyKey =
   | 'dnpsEmployee'
   | 'dnpsTotal'
   | 'advance'
-  | 'goal'
   | 'startCapital'
   | 'usdRate';
 
@@ -465,8 +465,44 @@ export function setRate(key: RateKey, raw: string): void {
   app.settings[key] = parsePercent(raw);
 }
 
-export function setGoalName(value: string): void {
-  app.settings.goalName = value.slice(0, 60);
+export function addGoal(): void {
+  if (app.settings.goals.length >= MAX_GOALS) {
+    notify(`Максимум ${MAX_GOALS} целей`);
+    return;
+  }
+  app.settings.goals = [
+    ...app.settings.goals,
+    {
+      id: newId(),
+      name: `Цель ${app.settings.goals.length + 1}`,
+      cost: D('1000.00')
+    }
+  ];
+  syncGoalTotals(app.settings);
+  scheduleSave();
+}
+
+export function updateGoal(id: string, patch: { name?: string; cost?: Decimal }): void {
+  app.settings.goals = app.settings.goals.map((goal) => {
+    if (goal.id !== id) return goal;
+    return {
+      ...goal,
+      name: patch.name !== undefined ? patch.name.slice(0, 60) : goal.name,
+      cost: patch.cost !== undefined ? patch.cost : goal.cost
+    };
+  });
+  syncGoalTotals(app.settings);
+  scheduleSave();
+}
+
+export function removeGoal(id: string): void {
+  if (app.settings.goals.length <= 1) {
+    notify('Нужна хотя бы одна цель');
+    return;
+  }
+  app.settings.goals = app.settings.goals.filter((goal) => goal.id !== id);
+  syncGoalTotals(app.settings);
+  scheduleSave();
 }
 
 export function setExcessMode(mode: ExcessMode): void {
@@ -674,7 +710,10 @@ export function finishOnboarding(): void {
 
 export function loadPreset(name: 'basic' | 'conservative' | 'goal2027'): void {
   const base = defaultSettings();
-  if (name === 'conservative') {    base.savingsRate = D('0.25');
+  base.goals = app.settings.goals.map((goal) => ({ ...goal }));
+  syncGoalTotals(base);
+  if (name === 'conservative') {
+    base.savingsRate = D('0.25');
     base.cushionMonths = 6;
     base.cushionRate = D('0.04');
     base.depositRate = D('0.10');
