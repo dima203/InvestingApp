@@ -1199,8 +1199,8 @@ button.onboard-banner .i {
   border-top: 1px dashed var(--border);
 }
 
-.date-amount input {
-  width: 152px;
+.sfield .date-amount input {
+  width: 160px;
   text-align: left;
   font-size: 12px;
 }
