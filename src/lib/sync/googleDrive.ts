@@ -61,8 +61,12 @@ export function loadGis(): Promise<void> {
     script.async = true;
     script.defer = true;
     script.onload = () => {
-      if (window.google?.accounts?.oauth2) resolve();
-      else reject(new Error('Google Identity Services не загрузился'));
+      if (window.google?.accounts?.oauth2) {
+        resolve();
+      } else {
+        gisPromise = null;
+        reject(new Error('Google Identity Services не загрузился'));
+      }
     };
     script.onerror = () => {
       gisPromise = null;
@@ -155,7 +159,9 @@ export async function findSyncFile(current: GoogleToken): Promise<DriveFile | nu
   );
   if (!response.ok) throw await driveError(response);
   const data = (await response.json()) as { files?: DriveFile[] };
-  return data.files?.[0] ?? null;
+  const files = data.files ?? [];
+  files.sort((left, right) => Date.parse(right.modifiedTime) - Date.parse(left.modifiedTime));
+  return files[0] ?? null;
 }
 
 export async function downloadSyncFile(current: GoogleToken, id: string): Promise<unknown> {

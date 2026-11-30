@@ -34,7 +34,9 @@
 
   function fail(value: unknown) {
     const message = value instanceof Error ? value.message : 'Неизвестная ошибка';
-    error = message;
+    error = /failed to fetch|networkerror|load failed/i.test(message)
+      ? 'Нет связи с Google Диском. Проверьте интернет и попробуйте снова.'
+      : message;
     if (/истекла|401|войти|подключ/i.test(message)) connected = false;
   }
 
@@ -122,8 +124,12 @@
         return;
       }
       const remoteTime = Date.parse(file.modifiedTime);
-      const lastTime = app.meta.lastSyncAt ? Date.parse(app.meta.lastSyncAt) : 0;
-      if (!lastTime || remoteTime > lastTime + 2000) await download(true);
+      const knownRemote = app.meta.lastRemoteModified
+        ? Date.parse(app.meta.lastRemoteModified)
+        : app.meta.lastSyncAt
+          ? Date.parse(app.meta.lastSyncAt)
+          : 0;
+      if (!knownRemote || remoteTime > knownRemote + 2000) await download(true);
       else await upload(true);
     } catch (value) {
       busy = '';
