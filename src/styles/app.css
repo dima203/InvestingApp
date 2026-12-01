@@ -1389,6 +1389,24 @@ button.onboard-banner .i {
   line-height: 1.4;
 }
 
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 14px;
+  font-size: 11.5px;
+}
+
+.about-links a {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.about-links a:hover {
+  text-decoration: underline;
+}
+
 .sync-unconfigured {
   margin-top: 8px;
   padding: 9px 11px;

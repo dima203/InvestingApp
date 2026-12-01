@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f766e" />
+    <title>Условия использования — Мои 20%</title>
+    <style>
+      :root {
+        --bg: #f2f5f1;
+        --surface: #ffffff;
+        --ink: #12211d;
+        --muted: #66766f;
+        --border: #e2e8e3;
+        --primary: #0f766e;
+        --soft: #ddf3ee;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(900px 520px at 4% -6%, rgba(15, 118, 110, 0.09), transparent 70%),
+          radial-gradient(700px 420px at 100% 0%, rgba(217, 119, 6, 0.07), transparent 70%),
+          var(--bg);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        width: min(760px, calc(100% - 32px));
+        margin: 32px auto;
+        padding: clamp(24px, 4vw, 44px);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 26px;
+        box-shadow: 0 24px 70px rgba(18, 33, 29, 0.1);
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 18px;
+        color: var(--primary);
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .back:hover { text-decoration: underline; }
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(30px, 6vw, 46px);
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+      }
+      .date { margin: 0 0 28px; color: var(--muted); font-size: 15px; }
+      h2 { margin: 30px 0 8px; font-size: 21px; line-height: 1.25; }
+      p, li { font-size: 17px; }
+      ul { padding-left: 22px; }
+      li { margin-bottom: 7px; }
+      a { color: var(--primary); }
+      .note {
+        margin-top: 30px;
+        padding: 16px 18px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--soft);
+        font-size: 15px;
+      }
+      footer {
+        margin-top: 34px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a110f;
+          --surface: #121d19;
+          --ink: #e9f1ed;
+          --muted: #9cafa8;
+          --border: #22342d;
+          --primary: #2dd4bf;
+          --soft: #123b35;
+        }
+        body {
+          background:
+            radial-gradient(900px 520px at 4% -6%, rgba(45, 212, 191, 0.09), transparent 70%),
+            radial-gradient(700px 420px at 100% 0%, rgba(245, 158, 11, 0.06), transparent 70%),
+            var(--bg);
+        }
+        main { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4); }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="./">← Вернуться в приложение</a>
+      <h1>Условия использования</h1>
+      <p class="date">Приложение «Мои 20%» · редакция от 1 декабря 2026 года</p>
+
+      <p>
+        «Мои 20%» — бесплатный калькулятор личных накоплений. Используя приложение, вы соглашаетесь
+        с этими условиями. Если вы не согласны, пожалуйста, не используйте приложение.
+      </p>
+
+      <h2>Назначение</h2>
+      <p>
+        Приложение помогает планировать распределение дохода, подушку безопасности, цели и
+        долгосрочный капитал. Оно не является банком, брокером, налоговым консультантом или
+        инвестиционным советником. Все расчёты носят информационный характер и не являются
+        индивидуальной финансовой рекомендацией.
+      </p>
+
+      <h2>Ответственность пользователя</h2>
+      <ul>
+        <li>вы самостоятельно проверяете введённые суммы, ставки и даты;</li>
+        <li>решения о переводах, вкладах и инвестициях вы принимаете на свой риск;</li>
+        <li>приложение не моделирует налоги, льготы и медстрахование, кроме фактического удержания ДНПС;</li>
+        <li>резервные копии и проверка актуальности данных — ответственность пользователя.</li>
+      </ul>
+
+      <h2>Данные и синхронизация</h2>
+      <p>
+        По умолчанию данные хранятся локально в браузере. Синхронизация с Google Диском включается
+        по желанию и требует входа в Google. При синхронизации действует правило «кто сохранил позже,
+        тот и прав»: более старая копия может быть заменена. Перед заменой приложение запрашивает
+        подтверждение.
+      </p>
+      <p>
+        Подробнее об обработке данных — в
+        <a href="./privacy.html">политике конфиденциальности</a>.
+      </p>
+
+      <h2>Доступность и изменения</h2>
+      <p>
+        Приложение предоставляется «как есть». Мы можем изменять функции, интерфейс и эти условия.
+        При существенных изменениях обновляется дата редакции. Приложение может быть временно
+        недоступно из-за обновлений, проблем GitHub Pages, Google или вашего интернет-соединения.
+      </p>
+
+      <h2>Ограничение ответственности</h2>
+      <p>
+        В максимальной степени, разрешённой законом, авторы приложения не несут ответственности за
+        прямые или косвенные убытки, упущенную выгоду, потерю данных или последствия финансовых
+        решений, принятых на основе расчётов приложения.
+      </p>
+
+      <h2>Интеллектуальная собственность</h2>
+      <p>
+        Исходный код приложения открыт в
+        <a href="https://github.com/dima203/InvestingApp" target="_blank" rel="noopener noreferrer">
+          репозитории GitHub
+        </a>. Сторонние названия и сервисы принадлежат их правообладателям.
+      </p>
+
+      <div class="note">
+        Вопросы и сообщения об ошибках:
+        <a href="https://github.com/dima203/InvestingApp/issues" target="_blank" rel="noopener noreferrer">
+          github.com/dima203/InvestingApp/issues
+        </a>.
+      </div>
+
+      <footer>«Мои 20%» · накопления и цели · данные на вашем устройстве</footer>
+    </main>
+  </body>
+</html>

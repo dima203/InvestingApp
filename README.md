@@ -86,6 +86,16 @@ mockup/            # дизайн-макеты
 
 **Ограничения:** нужен интернет; access token живёт около часа; конфликты решаются «кто позже, тот прав»; Google Identity Services — внешний скрипт. Пока OAuth consent screen в режиме **Testing**, войти смогут только добавленные тестовые пользователи; для всех пользователей переведите приложение в **In production / Publish app**.
 
+**Branding для публикации OAuth:**
+
+- App name: `Мои 20%`
+- Application home page: `https://dima203.github.io/InvestingApp/`
+- Privacy policy: `https://dima203.github.io/InvestingApp/privacy.html`
+- Terms of service: `https://dima203.github.io/InvestingApp/terms.html`
+- Authorized domain: `dima203.github.io`
+
+Эти страницы лежат в `public/privacy.html` и `public/terms.html`, доступны из «О приложении».
+
 ## Деплой
 
 Workflow: `.github/workflows/pages.yml`.

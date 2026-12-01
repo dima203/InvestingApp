@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f766e" />
+    <title>Политика конфиденциальности — Мои 20%</title>
+    <style>
+      :root {
+        --bg: #f2f5f1;
+        --surface: #ffffff;
+        --ink: #12211d;
+        --muted: #66766f;
+        --border: #e2e8e3;
+        --primary: #0f766e;
+        --soft: #ddf3ee;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(900px 520px at 4% -6%, rgba(15, 118, 110, 0.09), transparent 70%),
+          radial-gradient(700px 420px at 100% 0%, rgba(217, 119, 6, 0.07), transparent 70%),
+          var(--bg);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        width: min(760px, calc(100% - 32px));
+        margin: 32px auto;
+        padding: clamp(24px, 4vw, 44px);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 26px;
+        box-shadow: 0 24px 70px rgba(18, 33, 29, 0.1);
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 18px;
+        color: var(--primary);
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .back:hover { text-decoration: underline; }
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(30px, 6vw, 46px);
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+      }
+      .date { margin: 0 0 28px; color: var(--muted); font-size: 15px; }
+      h2 { margin: 30px 0 8px; font-size: 21px; line-height: 1.25; }
+      p, li { font-size: 17px; }
+      ul { padding-left: 22px; }
+      li { margin-bottom: 7px; }
+      a { color: var(--primary); }
+      .note {
+        margin-top: 30px;
+        padding: 16px 18px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--soft);
+        font-size: 15px;
+      }
+      footer {
+        margin-top: 34px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a110f;
+          --surface: #121d19;
+          --ink: #e9f1ed;
+          --muted: #9cafa8;
+          --border: #22342d;
+          --primary: #2dd4bf;
+          --soft: #123b35;
+        }
+        body {
+          background:
+            radial-gradient(900px 520px at 4% -6%, rgba(45, 212, 191, 0.09), transparent 70%),
+            radial-gradient(700px 420px at 100% 0%, rgba(245, 158, 11, 0.06), transparent 70%),
+            var(--bg);
+        }
+        main { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4); }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="./">← Вернуться в приложение</a>
+      <h1>Политика конфиденциальности</h1>
+      <p class="date">Приложение «Мои 20%» · редакция от 1 декабря 2026 года</p>
+
+      <p>
+        «Мои 20%» — бесплатный калькулятор накоплений. Приложение работает в браузере и по умолчанию
+        хранит данные только на вашем устройстве. Синхронизация с Google Диском включается только
+        по вашему желанию.
+      </p>
+
+      <h2>Какие данные хранятся на устройстве</h2>
+      <ul>
+        <li>настройки доходов, целей, подушки и капитала;</li>
+        <li>балансы, история операций и вклады;</li>
+        <li>профили и активный профиль;</li>
+        <li>служебные отметки: тема, последняя синхронизация, идентификатор устройства.</li>
+      </ul>
+      <p>
+        Эти данные находятся в <b>localStorage</b> вашего браузера. Они не отправляются на серверы
+        приложения: у приложения нет собственного бэкенда, аналитики и рекламы.
+      </p>
+
+      <h2>Синхронизация с Google Диском</h2>
+      <p>
+        Если вы нажимаете «Войти через Google», приложение получает доступ к скрытой папке приложения
+        (<b>appDataFolder</b>) на вашем Google Диске. Используется только область доступа
+        <b>drive.appdata</b>: приложение видит и изменяет только созданный им файл синхронизации.
+      </p>
+      <ul>
+        <li>файл синхронизации содержит настройки, балансы, историю, вклады и профили;</li>
+        <li>доступ выдаётся через Google Identity Services после вашего явного входа;</li>
+        <li>токен доступа хранится только в памяти вкладки и не сохраняется на диск;</li>
+        <li>чтобы отключить доступ, нажмите «Отключить Google» в приложении или отзовите доступ
+          в настройках безопасности Google-аккаунта.</li>
+      </ul>
+      <p>
+        Передача данных в Google регулируется
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">политикой конфиденциальности Google</a>.
+        Файл синхронизации сейчас не шифруется на стороне приложения.
+      </p>
+
+      <h2>Передача данных третьим лицам</h2>
+      <p>
+        Приложение не продаёт и не передаёт ваши данные третьим лицам. Единственное внешнее
+        взаимодействие — Google Identity Services и Google Drive, и только если вы включили
+        синхронизацию.
+      </p>
+
+      <h2>Удаление данных</h2>
+      <ul>
+        <li>локальные данные удаляются очисткой данных сайта в браузере или кнопкой «Сбросить данные»;</li>
+        <li>данные на Google Диске удаляются отзывом доступа или удалением скрытых данных приложения
+          в аккаунте Google;</li>
+        <li>резервную копию можно скачать в разделе «Ещё → Резервная копия».</li>
+      </ul>
+
+      <h2>Безопасность и ограничения</h2>
+      <p>
+        Приложение использует HTTPS. Автосохранение защищает от потери данных при перезагрузке, но
+        не заменяет резервную копию. При синхронизации конфликты решаются по правилу «кто сохранил
+        позже, тот и прав».
+      </p>
+
+      <h2>Дети</h2>
+      <p>Приложение не предназначено для детей младше 14 лет и не собирает данные о них целенаправленно.</p>
+
+      <h2>Изменения политики</h2>
+      <p>
+        Актуальная редакция всегда доступна на этой странице. При существенных изменениях дата
+        редакции обновляется.
+      </p>
+
+      <div class="note">
+        Вопросы по обработке данных:
+        <a href="https://github.com/dima203/InvestingApp/issues" target="_blank" rel="noopener noreferrer">
+          github.com/dima203/InvestingApp/issues
+        </a>.
+      </div>
+
+      <footer>«Мои 20%» · накопления и цели · данные на вашем устройстве</footer>
+    </main>
+  </body>
+</html>

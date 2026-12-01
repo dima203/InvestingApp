@@ -17,4 +17,8 @@
     Налоги, льготы и медстрахование не моделируются. Приложение работает с фактической суммой на карте и фактическим удержанием ДНПС.
     По умолчанию данные не уходят в сеть; синхронизация с Google Диском — только по желанию.
   </p>
+  <div class="about-links">
+    <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
+    <a href="./terms.html" target="_blank" rel="noopener noreferrer">Условия использования</a>
+  </div>
 </Sheet>
