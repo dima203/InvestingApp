@@ -34,6 +34,13 @@
     return `${formatShortDate(date)}, ${time}`;
   }
 
+  function knownRemoteTime(): number {
+    const stored = app.meta.lastRemoteModified ?? app.meta.lastSyncAt;
+    if (!stored) return 0;
+    const parsed = Date.parse(stored);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+
   function fail(value: unknown) {
     const message = value instanceof Error ? value.message : 'Неизвестная ошибка';
     error = /failed to fetch|networkerror|load failed/i.test(message)
@@ -60,11 +67,17 @@
       const token = await needToken();
       remote = await findSyncFile(token);
       checked = true;
-      if (remote) {
-        notify('Google Диск подключён');
-      } else {
+      if (!remote) {
         busy = '';
         await upload(false);
+        return;
+      }
+      const remoteTime = Date.parse(remote.modifiedTime);
+      const knownRemote = knownRemoteTime();
+      if (!knownRemote || remoteTime > knownRemote + 2000) {
+        await download(true);
+      } else {
+        notify('Google Диск подключён');
       }
     } catch (value) {
       fail(value);
@@ -131,11 +144,7 @@
         return;
       }
       const remoteTime = Date.parse(file.modifiedTime);
-      const knownRemote = app.meta.lastRemoteModified
-        ? Date.parse(app.meta.lastRemoteModified)
-        : app.meta.lastSyncAt
-          ? Date.parse(app.meta.lastSyncAt)
-          : 0;
+      const knownRemote = knownRemoteTime();
       if (!knownRemote || remoteTime > knownRemote + 2000) await download(true);
       else await upload(true);
     } catch (value) {
