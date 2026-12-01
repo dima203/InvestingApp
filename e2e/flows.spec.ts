@@ -230,3 +230,15 @@ test('синхронизация: лист Google Диска и вход без 
     await expect(connect).toBeEnabled();
   }
 });
+
+test('публичные страницы политики и условий не перехватываются service worker', async ({ page }) => {
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+
+  await page.goto('/privacy.html');
+  await expect(page.getByRole('heading', { name: 'Политика конфиденциальности' })).toBeVisible();
+
+  await page.goto('/terms.html');
+  await expect(page.getByRole('heading', { name: 'Условия использования' })).toBeVisible();
+});
