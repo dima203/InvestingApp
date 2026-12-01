@@ -56,6 +56,9 @@ test('короткая зарплата: остаток на карте покр
   await received.blur();
 
   await expect(page.locator('.result-big')).toContainText(/191,80/);
+  await expect(page.locator('.result .split')).toContainText(/59,16/);
+  await expect(page.locator('.result .split')).toContainText(/113,46/);
+  await expect(page.locator('.result .split')).toContainText(/19,18/);
   await expect(page.locator('.result .keep')).toContainText(/576,00/);
   await expect(page.locator('.warn')).toContainText('Разницу покрыл остаток');
 });
