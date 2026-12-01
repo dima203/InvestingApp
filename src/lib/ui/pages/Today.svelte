@@ -73,7 +73,8 @@
         ? 'Сначала цель'
         : 'Старт в цель'
   );
-  const deficit = $derived(result.expected.minus(salaryIn).gt(1));
+  const salaryShort = $derived(result.expected.minus(salaryIn).gt(1));
+  const budgetShort = $derived(result.budget.lt(result.life.minus(1)));
 
   const paydayToday = new Date().getDate() === app.settings.salaryDay;
   const backupDue = $derived(
@@ -374,10 +375,15 @@
           <Icon name="info" size={15} />
           <span>Пришло на {formatBYN(result.excess)} больше плана. Превышение: {app.settings.excessMode === 'save' ? 'в накопления' : app.settings.excessMode === 'split' ? '80/20' : 'на карту'}. Бюджет {formatBYN(result.budget)}.</span>
         </div>
-      {:else if deficit}
+      {:else if budgetShort}
         <div class="warn">
           <Icon name="info" size={15} />
-          <span>Пришло меньше плана. Бюджет {formatBYN(result.budget)} вместо {formatBYN(result.life)}.</span>
+          <span>Пришло меньше плана, и остатка на карте не хватило. Бюджет {formatBYN(result.budget)} вместо {formatBYN(result.life)}.</span>
+        </div>
+      {:else if salaryShort}
+        <div class="warn">
+          <Icon name="info" size={15} />
+          <span>Пришло меньше плана — разницу покрыл остаток на карте. Бюджет сохранён: {formatBYN(result.budget)}.</span>
         </div>
       {/if}
     {:else if app.payout === 'advance'}

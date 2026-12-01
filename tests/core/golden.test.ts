@@ -64,6 +64,37 @@ describe('80/20 и день зарплаты', () => {
     expect(money(result.split.capital)).toBe('29.18');
   });
 
+  it('короткая зарплата: остаток на карте покрывает разницу, а не уходит в накопления', () => {
+    const result = calculatePayday(settings, portfolio, {
+      cardBefore: D('100.00'),
+      received: D('667.80')
+    });
+    expect(money(result.excess)).toBe('0.00');
+    expect(money(result.salaryTransfer)).toBe('191.80');
+    expect(money(result.cardLeft)).toBe('576.00');
+    expect(money(result.budget)).toBe('1376.00');
+  });
+
+  it('короткая зарплата без остатка: переводит только излишек над бюджетом', () => {
+    const result = calculatePayday(settings, portfolio, {
+      cardBefore: D(0),
+      received: D('667.80')
+    });
+    expect(money(result.salaryTransfer)).toBe('91.80');
+    expect(money(result.cardLeft)).toBe('576.00');
+    expect(money(result.budget)).toBe('1376.00');
+  });
+
+  it('короткая зарплата: если остатка не хватает, перевод равен нулю', () => {
+    const result = calculatePayday(settings, portfolio, {
+      cardBefore: D(0),
+      received: D('567.80')
+    });
+    expect(money(result.salaryTransfer)).toBe('0.00');
+    expect(money(result.cardLeft)).toBe('567.80');
+    expect(money(result.budget)).toBe('1367.80');
+  });
+
   it('обрабатывает превышение в режиме save', () => {
     const result = calculatePayday(settings, portfolio, {
       cardBefore: D(0),

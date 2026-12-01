@@ -21,9 +21,14 @@ export function calculatePayday(
   else if (settings.excessMode === 'split') extraSavings = excess.mul(settings.savingsRate);
 
   const transfer = monthlyTransfer(settings);
+  const requiredOnCard = Decimal.max(lifeBudget(settings).minus(settings.advance), ZERO);
+  const availableForTransfer = Decimal.max(
+    input.cardBefore.plus(input.received).minus(requiredOnCard),
+    ZERO
+  );
   const salaryTransfer = Decimal.min(
     transfer.plus(input.cardBefore).plus(extraSavings),
-    input.cardBefore.plus(input.received)
+    availableForTransfer
   );
   const totalTransfer = salaryTransfer.plus(vacationSave);
   const cardLeft = Decimal.max(

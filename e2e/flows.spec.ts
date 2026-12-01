@@ -43,6 +43,23 @@ test('стартовый капитал и первая зарплата', async
   await expect(page.locator('.history-row').last()).toContainText('Стартовый капитал');
 });
 
+test('короткая зарплата: остаток на карте покрывает разницу', async ({ page }) => {
+  await page.getByRole('button', { name: 'Распределить' }).click();
+  await expect(page.locator('.result .split')).toContainText(/90,00/);
+
+  const cardBefore = page.locator('.field').filter({ hasText: 'Остаток на карте' }).first().locator('input');
+  await cardBefore.fill('100');
+  await cardBefore.blur();
+
+  const received = page.locator('.field').filter({ hasText: 'Пришло на карту' }).locator('input');
+  await received.fill('667,80');
+  await received.blur();
+
+  await expect(page.locator('.result-big')).toContainText(/191,80/);
+  await expect(page.locator('.result .keep')).toContainText(/576,00/);
+  await expect(page.locator('.warn')).toContainText('разницу покрыл остаток');
+});
+
 test('зарплата вместе с отпускными и состояние после перезагрузки', async ({ page }) => {
   await page.locator('.mix-row').click();
   const vacation = page.getByLabel('Сумма отпускных');
