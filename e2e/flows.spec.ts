@@ -208,13 +208,14 @@ test('цели: добавить вторую и увидеть общий пр�
   await expect(page.locator('.goal-row')).toContainText('Цель 2');
 });
 
-test('синхронизация: лист Google Диска и настройка клиента', async ({ page }) => {
+test('синхронизация: лист Google Диска и вход без Client ID у пользователя', async ({ page }) => {
   await openMore(page);
   await page.locator('.row').filter({ hasText: 'Синхронизация' }).click();
   await expect(page.locator('.sheet h3')).toHaveText('Синхронизация');
   await expect(page.locator('.sync-card')).toContainText('Google Диск');
 
-  const connect = page.getByRole('button', { name: 'Подключить Google' });
+  const connect = page.getByRole('button', { name: 'Войти через Google' });
+  await expect(connect).toBeVisible();
 
   if (await page.locator('.sync-setup').count()) {
     await page.locator('.sync-setup summary').click();
@@ -222,7 +223,10 @@ test('синхронизация: лист Google Диска и настройк
     await expect(clientInput).toBeVisible();
     await expect(connect).toBeDisabled();
     await clientInput.fill('test-client-id');
+    await expect(connect).toBeEnabled();
+  } else if (await page.locator('.sync-unconfigured').count()) {
+    await expect(connect).toBeDisabled();
+  } else {
+    await expect(connect).toBeEnabled();
   }
-
-  await expect(connect).toBeEnabled();
 });

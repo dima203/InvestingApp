@@ -1389,6 +1389,14 @@ button.onboard-banner .i {
   line-height: 1.4;
 }
 
+.sync-unconfigured {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--soft);
+}
+
 .sync-setup {
   margin-top: 14px;
   border-top: 1px dashed var(--border);

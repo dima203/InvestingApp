@@ -7,6 +7,9 @@
     app.profiles.find((profile) => profile.id === app.activeProfileId)?.name ?? 'Основной'
   );
   const profileInitial = $derived(profileName.charAt(0).toUpperCase());
+  const syncReady = $derived(
+    !!((import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || app.meta.googleClientId)
+  );
 
   function reset() {
     if (confirm('Сбросить настройки и локальные данные?')) resetAll();
@@ -92,7 +95,7 @@
   <button class="row" onclick={() => openSheet('sync')}>
     <span class="row-ico"><Icon name="cloud" /></span>
     <span class="row-main"><b>Синхронизация</b><span>Google Диск, без файлов</span></span>
-    <span class="row-val">{app.meta.lastSyncAt ? 'есть' : 'подключить'}</span>
+    <span class="row-val">{app.meta.lastSyncAt ? 'есть' : syncReady ? 'вход' : 'не настроено'}</span>
     <Icon name="chev" size={12} />
   </button>
   <button class="row" onclick={() => openSheet('onboarding')}>

@@ -15,6 +15,7 @@
   import Sheet from '../Sheet.svelte';
 
   const envClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? '';
+  const devMode = import.meta.env.DEV;
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
   let clientId = $state(app.meta.googleClientId ?? envClientId);
@@ -23,6 +24,7 @@
   let error = $state('');
   let remote = $state<DriveFile | null>(null);
   let checked = $state(false);
+  const configured = $derived(!!clientId.trim());
 
   function formatDateTime(iso?: string): string {
     if (!iso) return '—';
@@ -49,16 +51,21 @@
 
   async function connect() {
     error = '';
-    if (!clientId.trim()) {
-      error = 'Укажите ID клиента Google';
+    if (!configured) {
+      error = 'Синхронизация ещё не настроена';
       return;
     }
-    busy = 'Подключаем Google…';
+    busy = 'Входим в Google…';
     try {
       const token = await needToken();
       remote = await findSyncFile(token);
       checked = true;
-      notify('Google Диск подключён');
+      if (remote) {
+        notify('Google Диск подключён');
+      } else {
+        busy = '';
+        await upload(false);
+      }
     } catch (value) {
       fail(value);
     } finally {
@@ -175,10 +182,15 @@
   </div>
 
   {#if !connected}
-    <button class="btn primary" style="width:100%" onclick={connect} disabled={!!busy || !clientId.trim()}>
+    <button class="btn primary" style="width:100%" onclick={connect} disabled={!!busy || !configured}>
       <Icon name="cloud" size={15} />
-      Подключить Google
+      Войти через Google
     </button>
+    {#if !configured}
+      <p class="sheet-note sync-unconfigured">
+        Синхронизация ещё не настроена. Владельцу приложения нужно один раз указать Google Client ID при сборке — пользователям вводить его не нужно.
+      </p>
+    {/if}
   {:else}
     <button class="btn primary" style="width:100%" onclick={sync} disabled={!!busy}>
       <Icon name="refresh" size={15} />
@@ -205,14 +217,14 @@
     Нужен интернет; без него приложение продолжает работать локально.
   </p>
 
-  {#if !envClientId}
+  {#if !envClientId && devMode}
     <details class="sync-setup">
-      <summary>Как подключить Google Диск</summary>
+      <summary>Настройка для разработчика</summary>
       <ol>
         <li>Создайте проект в Google Cloud Console и включите <b>Google Drive API</b>.</li>
         <li>OAuth consent screen → External → Testing, добавьте свой аккаунт в тестовые пользователи.</li>
         <li>Credentials → OAuth client ID → Web application. Authorized JavaScript origin: <b>{origin}</b>.</li>
-        <li>Вставьте client ID ниже и нажмите «Подключить Google».</li>
+        <li>Вставьте client ID ниже для локальной проверки. В рабочей сборке задайте <b>VITE_GOOGLE_CLIENT_ID</b>.</li>
       </ol>
       <label class="sfield sync-client">
         <span>ID клиента Google</span>
@@ -226,7 +238,8 @@
       </label>
       <button class="btn secondary small" onclick={saveId}>Сохранить ID</button>
       <p class="sheet-note">
-        Client ID публичный, секрета нет. Токен доступа хранится только в памяти вкладки.
+        Client ID один на всё приложение и публичен, секрета нет. Пользователи его не видят и не вводят.
+        Токен доступа хранится только в памяти вкладки.
       </p>
     </details>
   {/if}
