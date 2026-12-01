@@ -3,6 +3,11 @@ import { allocateMonthly, initialPortfolio } from './allocation';
 import { cushionTarget, monthlyTransfer } from './budget';
 import type { Forecast, ForecastPoint, Mode, Portfolio, Settings } from './models';
 
+export function goalIndexFactor(settings: Settings): Decimal {
+  if (!settings.usdEnabled || settings.devaluationRate.lte(0)) return D(1);
+  return D(1).plus(settings.devaluationRate).pow(D(1).div(12));
+}
+
 export function simulate(
   settings: Settings,
   portfolio: Portfolio,
@@ -10,7 +15,8 @@ export function simulate(
   years: number
 ): Forecast {
   const months = Math.max(1, Math.round(years * 12));
-  const targetGoal = settings.goal;
+  let targetGoal = settings.goal;
+  const goalIndex = goalIndexFactor(settings);
   const targetCushion = cushionTarget(settings);
 
   let cushion = portfolio.cushion;
@@ -29,6 +35,7 @@ export function simulate(
   const modeSettings: Settings = { ...settings, mode };
 
   for (let month = 1; month <= months; month += 1) {
+    targetGoal = targetGoal.mul(goalIndex);
     cushion = cushion.mul(D(1).plus(rC));
     goal = goal.mul(D(1).plus(rG));
     capital = capital.mul(D(1).plus(rG));

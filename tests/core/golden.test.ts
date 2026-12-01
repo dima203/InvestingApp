@@ -5,7 +5,7 @@ import { initialPortfolio, emptyPortfolio } from '../../src/lib/core/allocation'
 import { base, cushionTarget, lifeBudget, mainPayment, monthlyTransfer, savingsPlan } from '../../src/lib/core/budget';
 import { calculatePayday } from '../../src/lib/core/payday';
 import { dnpsCapital, dnpsPayout } from '../../src/lib/core/dnps';
-import { simulate, simulateScenario } from '../../src/lib/core/forecast';
+import { goalIndexFactor, simulate, simulateScenario } from '../../src/lib/core/forecast';
 import { validateSettings } from '../../src/lib/core/validation';
 
 function money(value: { toFixed: (n: number) => string }): string {
@@ -201,6 +201,16 @@ describe('сценарии', () => {
     expect(result.points.length).toBe(121);
     expect(result.end.total).toBeGreaterThan(0);
   });
+
+  it('индексирует цель при включённой девальвации', () => {
+    const s = defaultSettings();
+    s.usdEnabled = true;
+    s.devaluationRate = D('0.10');
+    expect(goalIndexFactor(s).gt(1)).toBe(true);
+    const stressed = simulateScenario(s, 1, 20);
+    expect(stressed.goalMonth).not.toBeNull();
+    expect(stressed.goalMonth as number).toBeGreaterThan(19);
+  });
 });
 
 describe('валидация', () => {
@@ -212,6 +222,12 @@ describe('валидация', () => {
     const s = defaultSettings();
     s.advance = D(5000);
     expect(validateSettings(s)).toContain('Аванс не может быть больше суммы на карте');
+  });
+
+  it('ловит девальвацию выше 50%', () => {
+    const s = defaultSettings();
+    s.devaluationRate = D('0.60');
+    expect(validateSettings(s).some((error) => error.includes('Девальвация'))).toBe(true);
   });
 
   it('ловит день зарплаты позже аванса', () => {

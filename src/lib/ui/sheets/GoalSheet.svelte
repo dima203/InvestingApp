@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, addGoal, closeSheet, removeGoal, setMoney, updateGoal } from '../../state.svelte';
+  import { app, addGoal, closeSheet, removeGoal, setMoney, setRate, updateGoal } from '../../state.svelte';
   import { simulate } from '../../core/forecast';
   import { Decimal, formatBYN, parseMoney } from '../../core/money';
   import { monthLabel } from '../../core/date';
@@ -79,6 +79,19 @@
       <span>Курс USD/BYN</span>
       <FieldInput value={app.settings.usdRate} onchange={(value) => setMoney('usdRate', value)} ariaLabel="Курс USD/BYN" />
     </label>
+    <label class="sfield">
+      <span>Девальвация BYN</span>
+      <FieldInput
+        value={app.settings.devaluationRate}
+        percent
+        onchange={(value) => setRate('devaluationRate', value)}
+        suffix="%"
+        ariaLabel="Ожидаемая девальвация BYN"
+      />
+    </label>
+    <p class="sheet-note">
+      Стресс-тест: цель индексируется на девальвацию, и прогноз ищет месяц, когда накопления покрывают подорожавшую цель. Это не прогноз курса.
+    </p>
   {/if}
 
   <div class="preview">

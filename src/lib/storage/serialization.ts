@@ -120,7 +120,8 @@ export function settingsToJson(settings: Settings) {
         cost: goal.cost.toFixed(2)
       })),
       usd_enabled: settings.usdEnabled,
-      usd_rate: settings.usdRate.toFixed(4)
+      usd_rate: settings.usdRate.toFixed(4),
+      devaluation_rate: settings.devaluationRate.toFixed(4)
     }
   };
 }
@@ -323,7 +324,10 @@ export function fromJson(input: unknown): Snapshot {
       goal: totalGoalCost(goals),
       goalName: goals[0].name,
       usdEnabled: goal.usd_enabled === true,
-      usdRate: D(money(goal.usd_rate, defaults.usdRate.toString()))
+      usdRate: D(money(goal.usd_rate, defaults.usdRate.toString())),
+      devaluationRate: D(
+        money(goal.devaluation_rate, defaults.devaluationRate.toString())
+      )
     };
 
     const hasBalances = balances.cushion != null || balances.goal != null || balances.capital != null;
@@ -389,7 +393,10 @@ function migrateV1(data: Json): Snapshot {
     goal: totalGoalCost(goals),
     goalName: goals[0].name,
     usdEnabled: goal.usd_enabled === true,
-    usdRate: D(money(goal.usd_rate, defaults.usdRate.toString()))
+    usdRate: D(money(goal.usd_rate, defaults.usdRate.toString())),
+    devaluationRate: D(
+      money(goal.devaluation_rate, defaults.devaluationRate.toString())
+    )
   };
 
   const balances = record(record(data.state).balances);

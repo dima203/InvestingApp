@@ -232,6 +232,32 @@ test('цели: добавить вторую и увидеть общий пр�
   await expect(page.locator('.goal-row')).toContainText('Цель 2');
 });
 
+test('цели: девальвация включается вместе с USD', async ({ page }) => {
+  await page.locator('.sidebtn').filter({ hasText: 'Цели' }).click();
+  await page.locator('.goal-card .iconbtn').click();
+
+  await page.locator('.toggle-row').filter({ hasText: 'Пересчёт в USD' }).click();
+  const devaluation = page.getByLabel('Ожидаемая девальвация BYN');
+  await expect(devaluation).toBeVisible();
+
+  await devaluation.fill('10');
+  await devaluation.blur();
+  await page.locator('.sheet-close').click();
+
+  await page.locator('.goal-card .iconbtn').click();
+  await expect(devaluation).toHaveValue(/10/);
+});
+
+test('сценарии: капитал по годам и даты целей', async ({ page }) => {
+  await page.locator('.sidebtn').filter({ hasText: 'Цели' }).click();
+  await page.getByRole('button', { name: 'Сравнить стратегии' }).click();
+  await expect(page.locator('.sheet h3')).toHaveText('Сценарии');
+  await expect(page.locator('.sim-milestones div')).toHaveCount(5);
+  await expect(page.locator('.sim-milestones')).toContainText('20 лет');
+  await expect(page.locator('.sim-stats')).toContainText(/мес\./);
+  await expect(page.locator('.cmp')).toBeVisible();
+});
+
 test('синхронизация: лист Google Диска и вход без Client ID у пользователя', async ({ page }) => {
   await openMore(page);
   await page.locator('.row').filter({ hasText: 'Синхронизация' }).click();

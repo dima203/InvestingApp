@@ -37,6 +37,7 @@ export interface Settings {
   goals: Goal[];
   usdEnabled: boolean;
   usdRate: Decimal;
+  devaluationRate: Decimal;
 
   mode: Mode;
   excessMode: ExcessMode;

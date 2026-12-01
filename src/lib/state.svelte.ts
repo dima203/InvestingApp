@@ -59,7 +59,14 @@ type MoneyKey =
   | 'startCapital'
   | 'usdRate';
 
-type RateKey = 'savingsRate' | 'cushionRate' | 'depositRate' | 'refinanceRate' | 'cushionShare' | 'capitalShare';
+type RateKey =
+  | 'savingsRate'
+  | 'cushionRate'
+  | 'depositRate'
+  | 'refinanceRate'
+  | 'cushionShare'
+  | 'capitalShare'
+  | 'devaluationRate';
 
 function initialTheme(): 'light' | 'dark' {
   if (typeof localStorage === 'undefined') return 'light';

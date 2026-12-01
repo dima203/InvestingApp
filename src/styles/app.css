@@ -330,10 +330,15 @@
   .sim-stats div { background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 6px 7px; }
   .sim-stats small { display: block; font-size: 7.5px; color: var(--faint); }
   .sim-stats b { display: block; font-size: 10px; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .sim-milestones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 5px; }
+  .sim-milestones div { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 5px 6px; }
+  .sim-milestones small { display: block; font-size: 7px; color: var(--faint); }
+  .sim-milestones b { display: block; font-size: 9px; margin-top: 1px; font-variant-numeric: tabular-nums; }
   .cmp { width: 100%; border-collapse: collapse; font-size: 9px; margin-top: 8px; }
   .cmp th { text-align: right; font-size: 8px; color: var(--faint); font-weight: 650; padding: 0 2px 5px; }
   .cmp th:first-child, .cmp td:first-child { text-align: left; }
   .cmp td { text-align: right; padding: 6px 2px; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .cmp td small { display: block; margin-top: 1px; font-size: 7px; color: var(--faint); }
   .cmp tr.sel td { background: color-mix(in srgb, var(--soft) 55%, transparent); }
   .cmp tbody tr { cursor: pointer; }
 
@@ -383,6 +388,7 @@
     .phone-body { padding-left: 14px; padding-right: 14px; }
     .result-big { font-size: 34px; }
     .amount input { width: 86px; }
+    .sim-milestones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .notes { padding: 16px; }
   }
   @media print {

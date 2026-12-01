@@ -1,16 +1,33 @@
 <script lang="ts">
   import { app, closeSheet, notify, setHorizon, setMode } from '../../state.svelte';
   import { simulateScenario } from '../../core/forecast';
+  import { monthLabel } from '../../core/date';
   import { formatBYN } from '../../core/money';
   import ForecastChart from '../ForecastChart.svelte';
   import Sheet from '../Sheet.svelte';
 
   let simMode = $state(app.settings.mode);
   const scenario = $derived(simulateScenario(app.settings, simMode, app.settings.horizon));
+  const milestoneForecast = $derived(simulateScenario(app.settings, simMode, 20));
+  const milestoneYears = [1, 3, 5, 10, 20] as const;
+  const capitalMilestones = $derived(
+    milestoneYears.map((years) => ({
+      years,
+      capital:
+        milestoneForecast.points[Math.min(milestoneForecast.points.length - 1, years * 12)]
+          ?.capital ?? 0
+    }))
+  );
   const comparison = $derived(
     ([1, 2, 3] as const).map((mode) => ({ mode, forecast: simulateScenario(app.settings, mode, app.settings.horizon) }))
   );
   const labels = { 1: 'Баланс', 2: 'Цель', 3: 'Буст' } as const;
+
+  function scenarioDate(month: number | null): string {
+    if (month == null) return '';
+    if (month === 0) return 'сейчас';
+    return monthLabel(month);
+  }
 
   function apply() {
     setMode(simMode);
@@ -58,9 +75,24 @@
   </div>
 
   <div class="sim-stats">
-    <div><small>Цель</small><b>{scenario.goalMonth == null ? '—' : `${scenario.goalMonth} мес.`}</b></div>
-    <div><small>Подушка</small><b>{scenario.cushionMonth == null ? '—' : `${scenario.cushionMonth} мес.`}</b></div>
+    <div>
+      <small>Цель</small>
+      <b>{scenario.goalMonth == null ? '—' : `${scenario.goalMonth} мес.`}</b>
+      {#if scenario.goalMonth != null}<small>{scenarioDate(scenario.goalMonth)}</small>{/if}
+    </div>
+    <div>
+      <small>Подушка</small>
+      <b>{scenario.cushionMonth == null ? '—' : `${scenario.cushionMonth} мес.`}</b>
+      {#if scenario.cushionMonth != null}<small>{scenarioDate(scenario.cushionMonth)}</small>{/if}
+    </div>
     <div><small>Капитал</small><b>{formatBYN(scenario.end.capital, false)} Br</b></div>
+  </div>
+
+  <div class="srow" style="margin-top:8px"><span>Капитал по годам</span><b>выбранный режим</b></div>
+  <div class="sim-milestones">
+    {#each capitalMilestones as item}
+      <div><small>{item.years} лет</small><b>{formatBYN(item.capital, false)}</b></div>
+    {/each}
   </div>
 
   <table class="cmp">
@@ -69,8 +101,14 @@
       {#each comparison as row}
         <tr class:sel={row.mode === simMode} onclick={() => (simMode = row.mode)}>
           <td>{labels[row.mode]}</td>
-          <td>{row.forecast.goalMonth ?? '—'}</td>
-          <td>{row.forecast.cushionMonth ?? '—'}</td>
+          <td>
+            {row.forecast.goalMonth ?? '—'}
+            {#if row.forecast.goalMonth != null}<small>{scenarioDate(row.forecast.goalMonth)}</small>{/if}
+          </td>
+          <td>
+            {row.forecast.cushionMonth ?? '—'}
+            {#if row.forecast.cushionMonth != null}<small>{scenarioDate(row.forecast.cushionMonth)}</small>{/if}
+          </td>
           <td>{formatBYN(row.forecast.end.capital, false)}</td>
         </tr>
       {/each}
