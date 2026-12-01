@@ -21,7 +21,11 @@ test.beforeEach(async ({ page }) => {
 
 test('стартовый капитал и первая зарплата', async ({ page }) => {
   await expect(page.getByLabel('Сумма на руках')).toHaveValue(/2\s*000,00/);
-  await expect(page.getByLabel('Оставить на жизнь')).toHaveValue(/800,00/);
+  await expect(page.locator('.start-card')).toContainText(/1\s*376,00/);
+  await expect(page.locator('.start-card')).toContainText(/624,00/);
+  await expect(page.locator('.start-card .preview')).toContainText(/192,46/);
+  await expect(page.locator('.start-card .preview')).toContainText(/369,14/);
+  await expect(page.locator('.start-card .preview')).toContainText(/62,40/);
 
   await page.getByRole('button', { name: 'Распределить' }).click();
   await expect(page.locator('.start-card')).toHaveCount(0);
@@ -138,7 +142,7 @@ test('профили: копия, переключение, переименов
   await expect(page.locator('.profile-active')).toContainText('Основной');
   await page.locator('.sheet-close').click();
   await openToday(page);
-  await expect(page.locator('.page-secondary .srow').first()).toContainText(/1\s*290,00/);
+  await expect(page.locator('.page-secondary .srow').first()).toContainText(/282,46/);
 
   await openMore(page);
   await page.locator('.row').filter({ hasText: 'Профили' }).click();

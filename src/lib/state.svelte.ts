@@ -13,7 +13,7 @@ import { D, ZERO, formatBYN, formatMoneyInput, parseMoney, parsePercent, type De
 } from './core/models';
 import { mainPayment } from './core/budget';
 import { defaultSettings } from './core/settings';
-import { allocateExtra, applySplit } from './core/allocation';
+import { allocateExtra, applySplit, initialSplit } from './core/allocation';
 import { MAX_GOALS, syncGoalTotals } from './core/goals';
 import { calculatePayday } from './core/payday';
 import { bonusSave, splitVacation } from './core/vacation';
@@ -746,9 +746,7 @@ export function applyBonus(): void {
 
 export function applyInitialCapital(amount: ReturnType<typeof parseMoney>): void {
   if (amount.lte(0)) return;
-  const split: Split = app.settings.mode === 3
-    ? { cushion: ZERO, goal: amount, capital: ZERO }
-    : { cushion: amount, goal: ZERO, capital: ZERO };
+  const split: Split = initialSplit(app.settings, amount);
   const before = clonePortfolio(app.portfolio);
   app.portfolio = applySplit(app.portfolio, split);
   recordOperation({

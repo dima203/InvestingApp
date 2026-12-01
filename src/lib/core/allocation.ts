@@ -1,13 +1,26 @@
 import { Decimal, D, ZERO } from './money';
-import { cushionTarget } from './budget';
+import { cushionTarget, lifeBudget } from './budget';
 import type { Mode, Portfolio, Settings, Split } from './models';
 
-/** Стартовое распределение: режимы 1–2 — подушка, режим 3 — цель. */
+/** Сколько из стартовой суммы остаётся на жизнь: не больше месячного бюджета. */
+export function initialLiving(settings: Settings, total: Decimal): Decimal {
+  return Decimal.min(Decimal.max(total, ZERO), lifeBudget(settings));
+}
+
+/** Стартовое распределение сбережений по той же стратегии, что и ежемесячный поток. */
+export function initialSplit(
+  settings: Settings,
+  amount: Decimal,
+  mode: Mode = settings.mode
+): Split {
+  const total = Decimal.max(amount, ZERO);
+  if (total.eq(0)) return { cushion: ZERO, goal: ZERO, capital: ZERO };
+  if (mode === 3) return { cushion: ZERO, goal: total, capital: ZERO };
+  return allocateMonthly({ ...settings, mode }, emptyPortfolio(), total, ZERO, mode);
+}
+
 export function initialPortfolio(settings: Settings, mode: Mode = settings.mode): Portfolio {
-  if (mode === 3) {
-    return { cushion: ZERO, goal: settings.startCapital, capital: ZERO };
-  }
-  return { cushion: settings.startCapital, goal: ZERO, capital: ZERO };
+  return initialSplit(settings, settings.startCapital, mode);
 }
 
 export function emptyPortfolio(): Portfolio {

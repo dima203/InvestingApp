@@ -3,9 +3,9 @@
   import { calculatePayday } from '../../core/payday';
   import { activeGoal } from '../../core/goals';
   import { bonusSave, splitVacation } from '../../core/vacation';
-  import { allocateExtra } from '../../core/allocation';
+  import { allocateExtra, initialLiving, initialSplit } from '../../core/allocation';
   import { base } from '../../core/budget';
-  import { Decimal, ZERO, formatBYN, formatPercent, parseMoney } from '../../core/money';
+  import { D, Decimal, ZERO, formatBYN, formatPercent, parseMoney } from '../../core/money';
   import { capitalWindowEnd, daysSince, isBackupDue, isLadderDue, ladderDaysLeft } from '../../core/reminders';
   import { formatShortDate, todayLabel } from '../../core/date';
   import type { PayoutType } from '../../core/models';
@@ -17,7 +17,6 @@
   import Icon from '../Icon.svelte';
 
   let startTotal = $state(app.settings.startCapital);
-  let startLiving = $state(app.settings.advance);
 
   const result = $derived(
     calculatePayday(app.settings, app.portfolio, {
@@ -64,7 +63,16 @@
     app.portfolio.cushion.eq(0) && app.portfolio.goal.eq(0) && app.portfolio.capital.eq(0)
   );
 
+  const startLiving = $derived(initialLiving(app.settings, startTotal));
   const startSavings = $derived(Decimal.max(startTotal.minus(startLiving), 0));
+  const startSplit = $derived(initialSplit(app.settings, startSavings));
+  const startStrategy = $derived(
+    app.settings.mode === 1
+      ? 'Равномерно'
+      : app.settings.mode === 2
+        ? 'Сначала цель'
+        : 'Старт в цель'
+  );
   const deficit = $derived(result.expected.minus(salaryIn).gt(1));
 
   const paydayToday = new Date().getDate() === app.settings.salaryDay;
@@ -99,12 +107,8 @@
       notify('Введите сумму больше 0');
       return;
     }
-    if (startLiving.gt(startTotal)) {
-      notify('На жизнь нельзя оставить больше, чем есть на руках');
-      return;
-    }
     if (startSavings.lte(0)) {
-      notify('Вся сумма остаётся на карте — распределять нечего');
+      notify('Сумма на руках не больше месячного бюджета — распределять нечего');
       return;
     }
     app.settings.startCapital = startSavings;
@@ -186,21 +190,25 @@
   <div class="card start-card">
     <div class="row-head">
       <div class="row-ico"><Icon name="coins" /></div>
-      <div><b>С чего начинаете?</b><span>{app.settings.mode === 3 ? 'Разница уйдёт в цель' : 'Разница уйдёт в подушку'}</span></div>
+      <div><b>С чего начинаете?</b><span>Остаток по стратегии «{startStrategy}»</span></div>
     </div>
     <div class="start-fields">
       <label class="sfield">
         <span>Сумма на руках</span>
         <FieldInput value={startTotal} onchange={(value) => (startTotal = parseMoney(value))} ariaLabel="Сумма на руках" />
       </label>
-      <label class="sfield">
-        <span>Оставить на жизнь</span>
-        <FieldInput value={startLiving} onchange={(value) => (startLiving = parseMoney(value))} ariaLabel="Оставить на жизнь" />
-      </label>
     </div>
+    <div class="srow"><span>На жизнь · {formatPercent(D(1).minus(app.settings.savingsRate))} дохода</span><b>{formatBYN(startLiving)}</b></div>
     <div class="srow"><span>В корзины</span><b>{formatBYN(startSavings)}</b></div>
+    {#if startSavings.gt('0.005')}
+      <div class="preview">
+        Подушка {formatBYN(startSplit.cushion)} · Цель {formatBYN(startSplit.goal)}{#if startSplit.capital.gt('0.005')}{' · '}Капитал {formatBYN(startSplit.capital)}{/if}
+      </div>
+    {/if}
     <button class="btn primary" style="width:100%;margin-top:10px" onclick={distributeStart}>Распределить</button>
-    <p class="sheet-note">Оставленное на жизнь остаётся на карте. В корзины уйдёт только разница.</p>
+    <p class="sheet-note">
+      На жизнь — до {formatPercent(D(1).minus(app.settings.savingsRate))} от базы {formatBYN(base(app.settings))}, но не больше суммы на руках. Эта сумма остаётся на карте, остальное делится по стратегии.
+    </p>
   </div>
 {/if}
 

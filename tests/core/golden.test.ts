@@ -145,16 +145,16 @@ describe('ДНПС', () => {
 describe('сценарии', () => {
   const settings = defaultSettings();
 
-  it('сбалансированный: цель 26, подушка 21', () => {
+  it('сбалансированный: цель 19, подушка 26', () => {
     const result = simulateScenario(settings, 1, 20);
-    expect(result.goalMonth).toBe(26);
-    expect(result.cushionMonth).toBe(21);
+    expect(result.goalMonth).toBe(19);
+    expect(result.cushionMonth).toBe(26);
   });
 
-  it('цель в приоритете: цель 18, подушка 25', () => {
+  it('цель в приоритете: цель 11, подушка 27', () => {
     const result = simulateScenario(settings, 2, 20);
-    expect(result.goalMonth).toBe(18);
-    expect(result.cushionMonth).toBe(25);
+    expect(result.goalMonth).toBe(11);
+    expect(result.cushionMonth).toBe(27);
   });
 
   it('стартовый буст: цель 15', () => {

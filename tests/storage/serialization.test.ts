@@ -36,7 +36,9 @@ describe('сериализация', () => {
     expect(restored.settings.salaryDay).toBe(5);
     expect(restored.settings.advanceDay).toBe(20);
     expect(restored.settings.goalName).toBe('Покупка ПК');
-    expect(money(restored.portfolio.cushion)).toBe('2000.00');
+    expect(money(restored.portfolio.cushion)).toBe('616.86');
+    expect(money(restored.portfolio.goal)).toBe('1183.14');
+    expect(money(restored.portfolio.capital)).toBe('200.00');
   });
 
   it('мигрирует v1 Gross в фактические суммы', () => {
