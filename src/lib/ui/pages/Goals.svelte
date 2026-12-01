@@ -3,7 +3,7 @@
   import { cushionTarget, lifeBudget, monthlyTransfer } from '../../core/budget';
   import { activeGoalProgress, goalProgress } from '../../core/goals';
   import { dnpsCapital, dnpsPayout } from '../../core/dnps';
-  import { simulate } from '../../core/forecast';
+  import { goalIndexFactor, simulate } from '../../core/forecast';
   import { Decimal, formatBYN, formatPercent } from '../../core/money';
   import { monthLabel } from '../../core/date';
   import Icon from '../Icon.svelte';
@@ -39,10 +39,21 @@
   const pensionMonthly = $derived(dnpsPayout(app.settings));
 
   function goalDate(cumulative: Decimal): string {
-    const index = forecast.points.findIndex((point) => new Decimal(point.goal).gte(cumulative));
+    const factor = goalIndexFactor(app.settings);
+    const index = forecast.points.findIndex((point) =>
+      new Decimal(point.goal).gte(cumulative.mul(factor.pow(point.month)))
+    );
     if (index < 0) return 'не достигается';
     if (index === 0) return 'уже достигнута';
     return monthLabel(index);
+  }
+
+  function usdLabel(value: Decimal): string {
+    const amount = value.div(app.settings.usdRate).toNumber();
+    return `$${amount.toLocaleString('ru-RU', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`;
   }
 </script>
 
@@ -80,7 +91,7 @@
           <span>{activeGoalItem ? goalDate(focus.cumulative) : 'готово'}</span>
           <span>
             {#if app.settings.usdEnabled}
-              ≈ ${focus.saved.div(app.settings.usdRate).toNumber().toFixed(0)}
+              цель ≈ {usdLabel(focus.goal.cost)}
             {:else}
               USD: выкл.
             {/if}

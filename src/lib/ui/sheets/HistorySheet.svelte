@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { app, clearHistory, closeSheet, undoLastOperation } from '../../state.svelte';
+  import { app, clearHistory, closeSheet, notify, undoLastOperation } from '../../state.svelte';
   import { formatBYN, type Decimal } from '../../core/money';
   import type { Operation } from '../../core/models';
+  import { downloadHistoryCsv } from '../../storage/fileIo';
   import Icon from '../Icon.svelte';
   import Sheet from '../Sheet.svelte';
 
@@ -36,6 +37,10 @@
     return `подушка ${formatBYN(op.split.cushion, false)} · цель ${formatBYN(op.split.goal, false)} · капитал ${formatBYN(op.split.capital, false)}`;
   }
 
+  function afterDetail(op: Operation): string {
+    return `после: ${formatBYN(op.after.cushion, false)} · ${formatBYN(op.after.goal, false)} · ${formatBYN(op.after.capital, false)}`;
+  }
+
   function operationsLabel(count: number): string {
     const mod10 = count % 10;
     const mod100 = count % 100;
@@ -54,6 +59,11 @@
     if (!app.operations.length) return;
     if (!confirm('Очистить всю историю? Балансы останутся как есть.')) return;
     clearHistory();
+  }
+
+  function exportCsv() {
+    downloadHistoryCsv(app.operations);
+    notify('CSV истории скачан');
   }
 </script>
 
@@ -77,6 +87,7 @@
         <Icon name="refresh" size={14} />
         Отменить последнюю
       </button>
+      <button class="btn ghost" onclick={exportCsv}>CSV</button>
       <button class="btn ghost" onclick={clear}>Очистить</button>
     </div>
 
@@ -88,6 +99,7 @@
             <b>{op.note || 'Операция'}</b>
             <span>{formatDate(op.at)}</span>
             <span>{detail(op)}</span>
+            <span>{afterDetail(op)}</span>
           </div>
           {#if op.type !== 'correction'}
             <span class="history-amount">{signed(op.amount)}</span>
