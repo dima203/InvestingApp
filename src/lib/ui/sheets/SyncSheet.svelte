@@ -18,7 +18,7 @@
   const devMode = import.meta.env.DEV;
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
-  let clientId = $state(app.meta.googleClientId ?? envClientId);
+  let clientId = $state(envClientId || app.meta.googleClientId || '');
   let connected = $state(isGoogleConnected());
   let busy = $state('');
   let error = $state('');
