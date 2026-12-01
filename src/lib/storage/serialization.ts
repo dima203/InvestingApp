@@ -109,7 +109,8 @@ export function settingsToJson(settings: Settings) {
       cushion_share: settings.cushionShare.toFixed(4),
       capital_share: settings.capitalShare.toFixed(4),
       mode: settings.mode,
-      excess_mode: settings.excessMode
+      excess_mode: settings.excessMode,
+      horizon: settings.horizon
     },
     goal: {
       name: settings.goalName,
@@ -289,6 +290,9 @@ export function fromJson(input: unknown): Snapshot {
 
   const defaults = defaultSettings();
   const version = number(data.schema_version, 1);
+  if (version > SCHEMA_VERSION) {
+    throw new Error('Файл создан более новой версией приложения. Обновите приложение.');
+  }
   const rawSettings = record(data.settings);
   const rawPortfolio = record(data.state);
   const balances = record(rawPortfolio.balances);
@@ -320,6 +324,10 @@ export function fromJson(input: unknown): Snapshot {
       capitalShare: D(money(allocation.capital_share, defaults.capitalShare.toString())),
       mode: mode(allocation.mode),
       excessMode: excessMode(allocation.excess_mode),
+      horizon: Math.max(
+        1,
+        Math.min(20, Math.round(number(allocation.horizon, defaults.horizon)))
+      ),
       goals,
       goal: totalGoalCost(goals),
       goalName: goals[0].name,
@@ -389,6 +397,10 @@ function migrateV1(data: Json): Snapshot {
     capitalShare: D(money(allocation.capital_share, defaults.capitalShare.toString())),
     mode: mode(allocation.mode),
     excessMode: excessMode(allocation.excess_mode),
+    horizon: Math.max(
+      1,
+      Math.min(20, Math.round(number(allocation.horizon, defaults.horizon)))
+    ),
     goals,
     goal: totalGoalCost(goals),
     goalName: goals[0].name,

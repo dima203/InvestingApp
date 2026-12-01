@@ -1,14 +1,18 @@
 <script lang="ts">
   import { app, closeSheet, notify, setHorizon, setMode } from '../../state.svelte';
-  import { simulateScenario } from '../../core/forecast';
+  import { simulate } from '../../core/forecast';
   import { monthLabel } from '../../core/date';
   import { formatBYN } from '../../core/money';
   import ForecastChart from '../ForecastChart.svelte';
   import Sheet from '../Sheet.svelte';
 
   let simMode = $state(app.settings.mode);
-  const scenario = $derived(simulateScenario(app.settings, simMode, app.settings.horizon));
-  const milestoneForecast = $derived(simulateScenario(app.settings, simMode, 20));
+  const scenario = $derived(
+    simulate(app.settings, app.portfolio, simMode, app.settings.horizon)
+  );
+  const milestoneForecast = $derived(
+    simulate(app.settings, app.portfolio, simMode, 20)
+  );
   const milestoneYears = [1, 3, 5, 10, 20] as const;
   const capitalMilestones = $derived(
     milestoneYears.map((years) => ({
@@ -19,7 +23,10 @@
     }))
   );
   const comparison = $derived(
-    ([1, 2, 3] as const).map((mode) => ({ mode, forecast: simulateScenario(app.settings, mode, app.settings.horizon) }))
+    ([1, 2, 3] as const).map((mode) => ({
+      mode,
+      forecast: simulate(app.settings, app.portfolio, mode, app.settings.horizon)
+    }))
   );
   const labels = { 1: 'Баланс', 2: 'Цель', 3: 'Буст' } as const;
 

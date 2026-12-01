@@ -794,6 +794,7 @@ export function loadPreset(name: 'basic' | 'conservative' | 'goal2027'): void {
 }
 
 export function importData(next: Snapshot): void {
+  const operationCount = next.operations?.length ?? 0;
   app.settings = next.settings;
   app.portfolio = next.portfolio;
   app.operations = next.operations ?? [];
@@ -802,7 +803,7 @@ export function importData(next: Snapshot): void {
   syncCapitalOpened();
   refreshReceived();
   closeSheet();
-  notify('Импортировано: настройки применены');
+  notify(`Импортировано: настройки, ${operationCount} операций`);
 }
 
 export function resetAll(): void {

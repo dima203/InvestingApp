@@ -30,6 +30,7 @@ describe('сериализация', () => {
     settings.advanceDay = 20;
     settings.usdEnabled = true;
     settings.devaluationRate = D('0.10');
+    settings.horizon = 15;
     const portfolio = initialPortfolio(settings);
     const restored = fromJson(JSON.parse(JSON.stringify(toJson(settings, portfolio))));
     expect(money(restored.settings.monthlyCard)).toBe('1667.80');
@@ -38,6 +39,7 @@ describe('сериализация', () => {
     expect(restored.settings.salaryDay).toBe(5);
     expect(restored.settings.advanceDay).toBe(20);
     expect(restored.settings.goalName).toBe('Покупка ПК');
+    expect(restored.settings.horizon).toBe(15);
     expect(money(restored.settings.devaluationRate)).toBe('0.10');
     expect(money(restored.portfolio.cushion)).toBe('616.86');
     expect(money(restored.portfolio.goal)).toBe('1183.14');

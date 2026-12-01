@@ -1,7 +1,10 @@
 import { simulate } from '../core/forecast';
 import type { Deposit, Operation, Portfolio, Settings } from '../core/models';
+import { validateSettings } from '../core/validation';
 import { fromJson, toJson } from './serialization';
-import { APP_VERSION } from './schema';
+import { APP_VERSION, type Snapshot } from './schema';
+
+const PRE_IMPORT_PREFIX = 'byn.investcalc.pre-import.';
 
 export function buildExport(
   settings: Settings,
@@ -119,9 +122,76 @@ function csvDate(iso: string): string {
   return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export async function importJsonFile(file: File) {
-  const text = await file.text();
-  return fromJson(JSON.parse(text));
+export interface ImportPreview {
+  snapshot: Snapshot;
+  profileName: string;
+  exportedAt: string;
+  appVersion: string;
+  schemaVersion: number;
+}
+
+export async function parseImportFile(file: File): Promise<ImportPreview> {
+  if (file.size > 1_000_000) throw new Error('Файл больше 1 МБ');
+  return parseImportText(await file.text());
+}
+
+export function parseImportText(text: string): ImportPreview {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('Файл повреждён или не является JSON');
+  }
+
+  const snapshot = fromJson(data);
+  const errors = validateSettings(snapshot.settings);
+  const balances = [
+    snapshot.portfolio.cushion,
+    snapshot.portfolio.goal,
+    snapshot.portfolio.capital
+  ];
+  if (balances.some((value) => !value.isFinite() || value.lt(0))) {
+    errors.push('Балансы корзин не могут быть отрицательными');
+  }
+  if (errors.length) throw new Error(errors.join('; '));
+
+  const raw = data && typeof data === 'object' && !Array.isArray(data)
+    ? (data as Record<string, unknown>)
+    : {};
+  const exportedAt = typeof raw.exported_at === 'string' ? raw.exported_at : '';
+  const appVersion = typeof raw.app_version === 'string' ? raw.app_version : '';
+  const schemaVersion = Number(raw.schema_version) || 1;
+  const profileName =
+    typeof raw.profile_name === 'string' && raw.profile_name.trim()
+      ? raw.profile_name.trim()
+      : 'Основной';
+
+  return { snapshot, profileName, exportedAt, appVersion, schemaVersion };
+}
+
+export function savePreImportBackup(
+  settings: Settings,
+  portfolio: Portfolio,
+  operations: Operation[] = [],
+  deposits: Deposit[] = []
+): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    const key = `${PRE_IMPORT_PREFIX}${Date.now()}`;
+    localStorage.setItem(
+      key,
+      JSON.stringify(toJson(settings, portfolio, operations, deposits))
+    );
+    const keys = Object.keys(localStorage)
+      .filter((item) => item.startsWith(PRE_IMPORT_PREFIX))
+      .sort();
+    while (keys.length > 5) {
+      const oldest = keys.shift();
+      if (oldest) localStorage.removeItem(oldest);
+    }
+  } catch {
+    // Import still proceeds; the user gets the normal error if storage is full.
+  }
 }
 
 function csvMoney(value: number): string {

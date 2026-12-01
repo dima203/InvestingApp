@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { emptyPortfolio } from '../src/lib/core/allocation';
+import { defaultSettings } from '../src/lib/core/settings';
+import { buildExport } from '../src/lib/storage/fileIo';
 
 async function reset(page: Page): Promise<void> {
   await page.goto('/');
@@ -256,6 +259,26 @@ test('сценарии: капитал по годам и даты целей', 
   await expect(page.locator('.sim-milestones')).toContainText('20 лет');
   await expect(page.locator('.sim-stats')).toContainText(/мес\./);
   await expect(page.locator('.cmp')).toBeVisible();
+});
+
+test('импорт JSON: предпросмотр перед заменой', async ({ page }) => {
+  const file = buildExport(defaultSettings(), emptyPortfolio());
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'Резервная копия' }).click();
+
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(file)
+  });
+
+  await expect(page.locator('.import-preview')).toContainText('Основной');
+  await expect(page.locator('.import-preview')).toContainText('v2');
+  await expect(page.getByRole('button', { name: 'Только настройки' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Импортировать' }).click();
+  await expect(page.locator('.sheet h3')).toHaveCount(0);
+  await expect(page.locator('.toast')).toContainText('Импортировано');
 });
 
 test('синхронизация: лист Google Диска и вход без Client ID у пользователя', async ({ page }) => {
