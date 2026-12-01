@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, closeSheet, recordCorrection } from '../../state.svelte';
+  import { app, closeSheet, notify, recordCorrection } from '../../state.svelte';
   import { formatBYN, parseMoney } from '../../core/money';
   import type { Portfolio } from '../../core/models';
   import FieldInput from '../FieldInput.svelte';
@@ -14,7 +14,12 @@
   const total = $derived(app.portfolio.cushion.plus(app.portfolio.goal).plus(app.portfolio.capital));
 
   function setBalance(key: 'cushion' | 'goal' | 'capital', value: string) {
-    app.portfolio[key] = parseMoney(value);
+    const parsed = parseMoney(value);
+    if (parsed.lt(0)) {
+      notify('Баланс не может быть отрицательным');
+      return;
+    }
+    app.portfolio[key] = parsed;
   }
 
   function done() {

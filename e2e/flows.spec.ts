@@ -261,6 +261,20 @@ test('сценарии: капитал по годам и даты целей', 
   await expect(page.locator('.cmp')).toBeVisible();
 });
 
+test('валидация полей и статус сохранения', async ({ page }) => {
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'Доход и аванс' }).click();
+
+  const advance = page.getByLabel('Аванс', { exact: true });
+  await advance.fill('5000');
+  await advance.blur();
+
+  await expect(page.locator('.toast')).toContainText('Аванс должен быть меньше');
+  await expect(advance).toHaveValue(/800,00/);
+  await page.locator('.sheet-close').click();
+  await expect(page.locator('.save-chip')).toContainText('Сохранено');
+});
+
 test('импорт JSON: предпросмотр перед заменой', async ({ page }) => {
   const file = buildExport(defaultSettings(), emptyPortfolio());
   await openMore(page);

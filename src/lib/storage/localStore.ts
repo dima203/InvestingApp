@@ -9,12 +9,24 @@ export function defaultSnapshot(): Snapshot {
   return { settings, portfolio: emptyPortfolio(), operations: [], deposits: [] };
 }
 
-export function loadSnapshot(): Snapshot {
-  if (typeof localStorage === 'undefined') return defaultSnapshot();
+export interface LoadResult {
+  snapshot: Snapshot;
+  corrupt: boolean;
+}
+
+export interface SaveResult {
+  ok: boolean;
+  error?: string;
+}
+
+export function loadSnapshot(): LoadResult {
+  if (typeof localStorage === 'undefined') {
+    return { snapshot: defaultSnapshot(), corrupt: false };
+  }
   const raw = localStorage.getItem(STORAGE_KEYS.current);
-  if (!raw) return defaultSnapshot();
+  if (!raw) return { snapshot: defaultSnapshot(), corrupt: false };
   try {
-    return fromJson(JSON.parse(raw));
+    return { snapshot: fromJson(JSON.parse(raw)), corrupt: false };
   } catch (error) {
     try {
       localStorage.setItem(`${STORAGE_KEYS.corrupt}.${Date.now()}`, raw);
@@ -22,7 +34,7 @@ export function loadSnapshot(): Snapshot {
       // ignore quota errors
     }
     console.error('Не удалось загрузить настройки', error);
-    return defaultSnapshot();
+    return { snapshot: defaultSnapshot(), corrupt: true };
   }
 }
 
@@ -32,16 +44,24 @@ export function saveSnapshot(
   operations: Operation[] = [],
   deposits: Deposit[] = [],
   ui?: UiState
-): void {
-  if (typeof localStorage === 'undefined') return;
+): SaveResult {
+  if (typeof localStorage === 'undefined') return { ok: true };
   try {
     const data = toJson(settings, portfolio, operations, deposits);
     localStorage.setItem(
       STORAGE_KEYS.current,
       JSON.stringify(ui ? { ...data, ui } : data)
     );
+    return { ok: true };
   } catch (error) {
     console.error('Не удалось сохранить настройки', error);
+    const quota =
+      error instanceof DOMException &&
+      (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+    return {
+      ok: false,
+      error: quota ? 'Закончилось место в локальном хранилище' : 'Не удалось записать данные'
+    };
   }
 }
 

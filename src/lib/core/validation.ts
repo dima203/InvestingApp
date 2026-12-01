@@ -16,8 +16,8 @@ export function validateSettings(settings: Settings): string[] {
     if (!value.isFinite() || value.lt(0)) errors.push(`${label}: должно быть ≥ 0`);
   }
 
-  if (settings.advance.gt(settings.monthlyCard)) {
-    errors.push('Аванс не может быть больше суммы на карте');
+  if (settings.advance.gte(settings.monthlyCard)) {
+    errors.push('Аванс должен быть меньше суммы на карте');
   }
   if (settings.goal.lte(0)) {
     errors.push('Стоимость цели должна быть больше 0');

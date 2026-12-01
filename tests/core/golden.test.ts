@@ -221,7 +221,7 @@ describe('валидация', () => {
   it('ловит аванс больше карты', () => {
     const s = defaultSettings();
     s.advance = D(5000);
-    expect(validateSettings(s)).toContain('Аванс не может быть больше суммы на карте');
+    expect(validateSettings(s)).toContain('Аванс должен быть меньше суммы на карте');
   });
 
   it('ловит девальвацию выше 50%', () => {

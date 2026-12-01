@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { app, scheduleSave, setScreen, toggleTheme, openSheet } from './lib/state.svelte';
+  import { app, dismissCorrupt, scheduleSave, setScreen, toggleTheme, openSheet } from './lib/state.svelte';
   import { toJson } from './lib/storage/serialization';
   import Icon from './lib/ui/Icon.svelte';
   import GooLoader from './lib/ui/GooLoader.svelte';
@@ -17,6 +17,14 @@
       goals: { eyebrow: 'Прогресс', title: 'Цели' },
       more: { eyebrow: 'Данные и настройки', title: 'Ещё' }
     }[app.screen]
+  );
+
+  const saveLabel = $derived(
+    app.saveState === 'error'
+      ? 'Ошибка сохранения'
+      : app.saveState === 'saving'
+        ? 'Сохранение…'
+        : 'Сохранено'
   );
 
   $effect(() => {
@@ -124,6 +132,16 @@
           <h1>{meta.title}</h1>
         </div>
         <div class="appbar-actions">
+          <span
+            class="save-chip"
+            class:error={app.saveState === 'error'}
+            class:saving={app.saveState === 'saving'}
+            aria-live="polite"
+            title={saveLabel}
+          >
+            <span class="save-dot"></span>
+            <span class="save-text">{saveLabel}</span>
+          </span>
           <button class="iconbtn" onclick={(event) => toggleTheme(event)} aria-label="Сменить тему">
             <Icon name={app.theme === 'light' ? 'moon' : 'sun'} />
           </button>
@@ -132,6 +150,23 @@
           </button>
         </div>
       </header>
+
+      {#if app.storageCorrupt}
+        <div class="storage-banner" role="alert">
+          <Icon name="info" size={15} />
+          <span><b>Локальные данные повреждены.</b> Загружены настройки по умолчанию — импортируйте резервную копию.</span>
+          <button class="link" onclick={() => openSheet('data')}>Импорт</button>
+          <button class="link" onclick={dismissCorrupt}>Скрыть</button>
+        </div>
+      {/if}
+
+      {#if app.saveState === 'error'}
+        <div class="storage-banner danger" role="alert">
+          <Icon name="info" size={15} />
+          <span><b>Не удалось сохранить данные.</b> {app.saveError}. Скачайте резервную копию.</span>
+          <button class="link" onclick={() => openSheet('data')}>Резервная копия</button>
+        </div>
+      {/if}
 
       <div class="app-content">
         {#if ready}

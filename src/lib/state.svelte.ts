@@ -73,7 +73,8 @@ function initialTheme(): 'light' | 'dark' {
   return localStorage.getItem('m20-theme') === 'dark' ? 'dark' : 'light';
 }
 
-const snapshot = loadSnapshot();
+const loaded = loadSnapshot();
+const snapshot = loaded.snapshot;
 const savedUi = snapshot.ui;
 const storedMeta = loadMeta();
 const initialProfiles = loadProfiles();
@@ -126,6 +127,9 @@ export const app = $state({
     bonusShare: savedUi?.inputs.bonusShare ?? 70
   },
   onboarding: typeof localStorage !== 'undefined' && localStorage.getItem('m20-onboarded') !== '1',
+  storageCorrupt: loaded.corrupt,
+  saveState: 'saved' as 'saved' | 'saving' | 'error',
+  saveError: '',
   busy: '',
   toast: ''
 });
@@ -166,18 +170,40 @@ function uiState(): UiState {
   };
 }
 
-export function scheduleSave(): void {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(
-    () => saveSnapshot(app.settings, app.portfolio, app.operations, app.deposits, uiState()),
-    300
+function writeSnapshot(): void {
+  const result = saveSnapshot(
+    app.settings,
+    app.portfolio,
+    app.operations,
+    app.deposits,
+    uiState()
   );
+  if (result.ok) {
+    app.saveState = 'saved';
+    app.saveError = '';
+    return;
+  }
+  const wasError = app.saveState === 'error';
+  app.saveState = 'error';
+  app.saveError = result.error ?? 'Не удалось сохранить данные';
+  if (!wasError) notify(app.saveError);
+}
+
+export function scheduleSave(): void {
+  app.saveState = 'saving';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(writeSnapshot, 300);
 }
 
 /** Немедленная запись: операции не должны теряться при перезагрузке. */
 export function flushSave(): void {
+  app.saveState = 'saving';
   clearTimeout(saveTimer);
-  saveSnapshot(app.settings, app.portfolio, app.operations, app.deposits, uiState());
+  writeSnapshot();
+}
+
+export function dismissCorrupt(): void {
+  app.storageCorrupt = false;
 }
 
 function clonePortfolio(portfolio: Portfolio): Portfolio {
@@ -520,7 +546,24 @@ export function inputKey(): string {
 }
 
 export function setMoney(key: MoneyKey, raw: string): void {
-  app.settings[key] = parseMoney(raw);
+  const value = parseMoney(raw);
+  if (value.lt(0)) {
+    notify('Сумма не может быть отрицательной');
+    return;
+  }
+  if (key === 'usdRate' && value.lte(0)) {
+    notify('Курс USD/BYN должен быть больше 0');
+    return;
+  }
+  if (key === 'advance' && value.gte(app.settings.monthlyCard)) {
+    notify('Аванс должен быть меньше суммы на карте');
+    return;
+  }
+  if (key === 'monthlyCard' && value.lte(app.settings.advance)) {
+    notify('Сумма на карте должна быть больше аванса');
+    return;
+  }
+  app.settings[key] = value;
   if (key === 'monthlyCard' || key === 'advance') refreshReceived();
   if (key === 'dnpsEmployee' && app.settings.dnpsEmployee.eq(0)) {
     app.settings.dnpsTotal = D(0);
@@ -528,7 +571,22 @@ export function setMoney(key: MoneyKey, raw: string): void {
 }
 
 export function setRate(key: RateKey, raw: string): void {
-  app.settings[key] = parsePercent(raw);
+  const value = parsePercent(raw);
+  const limits: Record<RateKey, [number, number]> = {
+    savingsRate: [0, 1],
+    cushionRate: [0, 0.3],
+    depositRate: [0, 0.3],
+    refinanceRate: [0, 0.5],
+    cushionShare: [0, 1],
+    capitalShare: [0, 0.3],
+    devaluationRate: [0, 0.5]
+  };
+  const [min, max] = limits[key];
+  if (!value.isFinite() || value.lt(min) || value.gt(max)) {
+    notify(`Допустимый диапазон: ${min * 100}–${max * 100}%`);
+    return;
+  }
+  app.settings[key] = value;
 }
 
 export function addGoal(): void {
@@ -549,6 +607,10 @@ export function addGoal(): void {
 }
 
 export function updateGoal(id: string, patch: { name?: string; cost?: Decimal }): void {
+  if (patch.cost !== undefined && patch.cost.lte(0)) {
+    notify('Стоимость цели должна быть больше 0');
+    return;
+  }
   app.settings.goals = app.settings.goals.map((goal) => {
     if (goal.id !== id) return goal;
     return {
@@ -603,12 +665,22 @@ function clampDay(value: number, fallback: number): number {
 }
 
 export function setSalaryDay(value: number): void {
-  app.settings.salaryDay = clampDay(value, 1);
+  const day = clampDay(value, 1);
+  if (day >= app.settings.advanceDay) {
+    notify('День зарплаты должен быть раньше дня аванса');
+    return;
+  }
+  app.settings.salaryDay = day;
   scheduleSave();
 }
 
 export function setAdvanceDay(value: number): void {
-  app.settings.advanceDay = clampDay(value, 15);
+  const day = clampDay(value, 15);
+  if (day <= app.settings.salaryDay) {
+    notify('День аванса должен быть позже дня зарплаты');
+    return;
+  }
+  app.settings.advanceDay = day;
   scheduleSave();
 }
 
@@ -800,6 +872,7 @@ export function importData(next: Snapshot): void {
   app.operations = next.operations ?? [];
   app.deposits = next.deposits ?? [];
   app.appliedKey = '';
+  app.storageCorrupt = false;
   syncCapitalOpened();
   refreshReceived();
   closeSheet();
@@ -817,6 +890,7 @@ export function resetAll(): void {
   ];
   app.activeProfileId = 'default';
   app.busy = '';
+  app.storageCorrupt = false;
   app.meta = { activeProfileId: 'default' };
   saveProfiles(app.profiles);
   saveMeta(app.meta);
