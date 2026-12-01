@@ -2,8 +2,12 @@ import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const base = process.env.VITE_BASE ?? '/';
+const appPath = base.endsWith('/') ? base : `${base}/`;
+const appPathPattern = new RegExp(`^${appPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\?.*)?$`);
+
 export default defineConfig({
-  base: process.env.VITE_BASE ?? '/',
+  base,
   plugins: [
     svelte(),
     VitePWA({
@@ -41,7 +45,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}']
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        navigateFallbackAllowlist: [appPathPattern]
       },
       devOptions: {
         enabled: false
