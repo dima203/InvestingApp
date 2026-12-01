@@ -36,8 +36,12 @@ export function calculatePayday(
     ZERO
   );
   const budget = cardLeft.plus(settings.advance);
+  const cardSweep = Decimal.min(
+    input.cardBefore,
+    Decimal.max(salaryTransfer.minus(transfer).minus(extraSavings), ZERO)
+  );
 
-  const salarySplit = allocateMonthly(settings, portfolio, salaryTransfer, input.cardBefore);
+  const salarySplit = allocateMonthly(settings, portfolio, salaryTransfer, cardSweep);
   const vacationSplit = vacation
     ? allocateExtra(settings, applySplit(portfolio, salarySplit), vacationSave)
     : { cushion: ZERO, goal: ZERO, capital: ZERO };

@@ -57,7 +57,7 @@ test('короткая зарплата: остаток на карте покр
 
   await expect(page.locator('.result-big')).toContainText(/191,80/);
   await expect(page.locator('.result .keep')).toContainText(/576,00/);
-  await expect(page.locator('.warn')).toContainText('разницу покрыл остаток');
+  await expect(page.locator('.warn')).toContainText('Разницу покрыл остаток');
 });
 
 test('зарплата вместе с отпускными и состояние после перезагрузки', async ({ page }) => {

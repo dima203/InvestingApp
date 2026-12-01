@@ -71,6 +71,9 @@ describe('80/20 и день зарплаты', () => {
     });
     expect(money(result.excess)).toBe('0.00');
     expect(money(result.salaryTransfer)).toBe('191.80');
+    expect(money(result.split.cushion)).toBe('59.16');
+    expect(money(result.split.goal)).toBe('113.46');
+    expect(money(result.split.capital)).toBe('19.18');
     expect(money(result.cardLeft)).toBe('576.00');
     expect(money(result.budget)).toBe('1376.00');
   });

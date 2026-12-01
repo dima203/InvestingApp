@@ -383,7 +383,9 @@
       {:else if salaryShort}
         <div class="warn">
           <Icon name="info" size={15} />
-          <span>Пришло меньше плана — разницу покрыл остаток на карте. Бюджет сохранён: {formatBYN(result.budget)}.</span>
+          <span>
+            Пришло меньше плана. {cardNow.gt(0) ? 'Разницу покрыл остаток на карте, ' : ''}перевод уменьшен, чтобы сохранить бюджет: {formatBYN(result.budget)}.
+          </span>
         </div>
       {/if}
     {:else if app.payout === 'advance'}
