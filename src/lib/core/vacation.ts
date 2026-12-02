@@ -8,14 +8,18 @@ export const VACATION_SAVE_RATE = D('0.175');
  * Делит отпускные на замороженную часть (дни следующего месяца),
  * сбережение и деньги на расходы.
  */
-export function splitVacation(input: VacationInput): VacationSplit {
+export function splitVacation(
+  input: VacationInput,
+  saveRate: Decimal = VACATION_SAVE_RATE
+): VacationSplit {
   const amount = Decimal.max(input.amount, 0);
   const days = Math.max(1, Math.round(input.days));
   const nextDays = Math.min(Math.max(0, Math.round(input.nextDays)), days);
+  const rate = Decimal.min(Decimal.max(saveRate, 0), D('0.5'));
 
   const frozen = amount.mul(nextDays).div(days);
   const current = amount.minus(frozen);
-  const save = current.mul(VACATION_SAVE_RATE);
+  const save = current.mul(rate);
 
   return {
     amount,

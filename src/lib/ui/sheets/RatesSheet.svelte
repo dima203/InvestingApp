@@ -18,6 +18,10 @@
     <FieldInput value={app.settings.savingsRate} percent onchange={(value) => setRate('savingsRate', value)} suffix="%" ariaLabel="Норма сбережений" />
   </label>
   <label class="sfield">
+    <span>Сбережение с отпускных</span>
+    <FieldInput value={app.settings.vacationSaveRate} percent onchange={(value) => setRate('vacationSaveRate', value)} suffix="%" ariaLabel="Сбережение с отпускных" />
+  </label>
+  <label class="sfield">
     <span>Ставка подушки</span>
     <FieldInput value={app.settings.cushionRate} percent onchange={(value) => setRate('cushionRate', value)} suffix="%" ariaLabel="Ставка подушки" />
   </label>

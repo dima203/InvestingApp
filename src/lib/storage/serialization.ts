@@ -110,6 +110,7 @@ export function settingsToJson(settings: Settings) {
       deposit_rate: settings.depositRate.toFixed(4),
       cushion_share: settings.cushionShare.toFixed(4),
       capital_share: settings.capitalShare.toFixed(4),
+      vacation_save_rate: settings.vacationSaveRate.toFixed(4),
       mode: settings.mode,
       excess_mode: settings.excessMode,
       horizon: settings.horizon
@@ -368,6 +369,9 @@ export function fromJson(input: unknown): Snapshot {
       depositRate: D(money(allocation.deposit_rate, defaults.depositRate.toString())),
       cushionShare: D(money(allocation.cushion_share, defaults.cushionShare.toString())),
       capitalShare: D(money(allocation.capital_share, defaults.capitalShare.toString())),
+      vacationSaveRate: D(
+        money(allocation.vacation_save_rate, defaults.vacationSaveRate.toString())
+      ),
       mode: mode(allocation.mode),
       excessMode: excessMode(allocation.excess_mode),
       horizon: Math.max(
@@ -446,6 +450,9 @@ function migrateV1(data: Json): Snapshot {
     depositRate: D(money(allocation.deposit_rate, defaults.depositRate.toString())),
     cushionShare: D(money(allocation.cushion_share, defaults.cushionShare.toString())),
     capitalShare: D(money(allocation.capital_share, defaults.capitalShare.toString())),
+    vacationSaveRate: D(
+      money(allocation.vacation_save_rate, defaults.vacationSaveRate.toString())
+    ),
     mode: mode(allocation.mode),
     excessMode: excessMode(allocation.excess_mode),
     horizon: Math.max(

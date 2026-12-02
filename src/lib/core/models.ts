@@ -38,6 +38,7 @@ export interface Settings {
   usdEnabled: boolean;
   usdRate: Decimal;
   devaluationRate: Decimal;
+  vacationSaveRate: Decimal;
 
   mode: Mode;
   excessMode: ExcessMode;

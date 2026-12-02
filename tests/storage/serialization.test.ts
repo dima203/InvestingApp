@@ -32,6 +32,7 @@ describe('сериализация', () => {
     settings.devaluationRate = D('0.10');
     settings.horizon = 15;
     settings.backupReminderDays = 45;
+    settings.vacationSaveRate = D('0.20');
     const portfolio = initialPortfolio(settings);
     const restored = fromJson(JSON.parse(JSON.stringify(toJson(settings, portfolio))));
     expect(money(restored.settings.monthlyCard)).toBe('1667.80');
@@ -42,6 +43,7 @@ describe('сериализация', () => {
     expect(restored.settings.goalName).toBe('Покупка ПК');
     expect(restored.settings.horizon).toBe(15);
     expect(restored.settings.backupReminderDays).toBe(45);
+    expect(money(restored.settings.vacationSaveRate)).toBe('0.20');
     expect(money(restored.settings.devaluationRate)).toBe('0.10');
     expect(money(restored.portfolio.cushion)).toBe('616.86');
     expect(money(restored.portfolio.goal)).toBe('1183.14');

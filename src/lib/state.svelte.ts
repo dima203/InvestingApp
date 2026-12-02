@@ -68,7 +68,8 @@ type RateKey =
   | 'refinanceRate'
   | 'cushionShare'
   | 'capitalShare'
-  | 'devaluationRate';
+  | 'devaluationRate'
+  | 'vacationSaveRate';
 
 const THEME_KEY = 'byn.investcalc.theme';
 const ONBOARDED_KEY = 'byn.investcalc.onboarded';
@@ -613,7 +614,8 @@ export function setRate(key: RateKey, raw: string): void {
     refinanceRate: [0, 0.5],
     cushionShare: [0, 1],
     capitalShare: [0, 0.3],
-    devaluationRate: [0, 0.5]
+    devaluationRate: [0, 0.5],
+    vacationSaveRate: [0, 0.5]
   };
   const [min, max] = limits[key];
   if (!value.isFinite() || value.lt(min) || value.gt(max)) {
@@ -927,11 +929,14 @@ export function applyPayday(): void {
 }
 
 export function applyVacation(): void {
-  const split = splitVacation({
-    amount: parseMoney(app.inputs.vacationAmount),
-    days: app.inputs.vacationDays,
-    nextDays: app.inputs.vacationNextDays
-  });
+  const split = splitVacation(
+    {
+      amount: parseMoney(app.inputs.vacationAmount),
+      days: app.inputs.vacationDays,
+      nextDays: app.inputs.vacationNextDays
+    },
+    app.settings.vacationSaveRate
+  );
   if (split.amount.lte(0)) {
     notify('Введите сумму отпускных');
     return;

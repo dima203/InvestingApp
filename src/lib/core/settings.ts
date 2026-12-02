@@ -28,6 +28,7 @@ export function defaultSettings(): Settings {
     usdEnabled: false,
     usdRate: D('3.20'),
     devaluationRate: D('0'),
+    vacationSaveRate: D('0.175'),
 
     mode: 1,
     excessMode: 'save',

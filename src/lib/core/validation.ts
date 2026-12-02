@@ -42,7 +42,8 @@ export function validateSettings(settings: Settings): string[] {
     ['Ставка рефинансирования', settings.refinanceRate, 0, 0.5],
     ['Доля в подушку', settings.cushionShare, 0, 1],
     ['Доля в капитал', settings.capitalShare, 0, 1],
-    ['Девальвация BYN', settings.devaluationRate, 0, 0.5]
+    ['Девальвация BYN', settings.devaluationRate, 0, 0.5],
+    ['Сбережение с отпускных', settings.vacationSaveRate, 0, 0.5]
   ];
   for (const [label, value, min, max] of rates) {
     if (!value.isFinite() || value.lt(min) || value.gt(max)) {

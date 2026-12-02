@@ -18,6 +18,15 @@ describe('отпускные', () => {
     expect(money(split.spend)).toBe('530.36');
   });
 
+  it('использует настраиваемую ставку сбережения', () => {
+    const split = splitVacation(
+      { amount: D('1000'), days: 14, nextDays: 5 },
+      D('0.20')
+    );
+    expect(money(split.save)).toBe('128.57');
+    expect(money(split.spend)).toBe('514.29');
+  });
+
   it('без дней следующего месяца сберегает 17,5% со всей суммы', () => {
     const split = splitVacation({ amount: D('1000'), days: 14, nextDays: 0 });
     expect(money(split.frozen)).toBe('0.00');

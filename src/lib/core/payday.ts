@@ -10,7 +10,9 @@ export function calculatePayday(
   input: PaydayInput
 ): PaydayResult {
   const vacation =
-    input.vacation && input.vacation.amount.gt(0) ? splitVacation(input.vacation) : null;
+    input.vacation && input.vacation.amount.gt(0)
+      ? splitVacation(input.vacation, settings.vacationSaveRate)
+      : null;
   const vacationSave = vacation?.save ?? ZERO;
 
   const expected = mainPayment(settings);

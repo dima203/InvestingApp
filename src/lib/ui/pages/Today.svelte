@@ -33,11 +33,14 @@
   );
 
   const vacation = $derived(
-    splitVacation({
-      amount: parseMoney(app.inputs.vacationAmount),
-      days: app.inputs.vacationDays,
-      nextDays: app.inputs.vacationNextDays
-    })
+    splitVacation(
+      {
+        amount: parseMoney(app.inputs.vacationAmount),
+        days: app.inputs.vacationDays,
+        nextDays: app.inputs.vacationNextDays
+      },
+      app.settings.vacationSaveRate
+    )
   );
 
   const bonus = $derived(bonusSave(parseMoney(app.inputs.bonusAmount), app.inputs.bonusShare));
