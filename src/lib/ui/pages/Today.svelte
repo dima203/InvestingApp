@@ -78,6 +78,7 @@
   );
   const salaryShort = $derived(result.expected.minus(salaryIn).gt(1));
   const budgetShort = $derived(result.budget.lt(result.life.minus(1)));
+  const noTransfer = $derived(result.totalTransfer.lte('0.005'));
 
   const paydayToday = new Date().getDate() === app.settings.salaryDay;
   const backupDue = $derived(
@@ -366,7 +367,7 @@
           {#if applied}
             <button class="btn primary" onclick={startNextMonth} use:ripple>Новый месяц</button>
           {:else}
-            <button class="btn primary" onclick={applyPayday} use:ripple>Готово</button>
+            <button class="btn primary" onclick={applyPayday} disabled={noTransfer} use:ripple>Готово</button>
           {/if}
           <button class="btn icon" onclick={copyChecklist} aria-label="Скопировать чек-лист">
             <Icon name="copy" />
@@ -374,7 +375,12 @@
         </div>
       </div>
 
-      {#if result.excess.gt(1)}
+      {#if noTransfer}
+        <div class="warn">
+          <Icon name="info" size={15} />
+          <span>Переводить нечего: после покрытия бюджета не остаётся свободного потока. Проверьте сумму и настройки.</span>
+        </div>
+      {:else if result.excess.gt(1)}
         <div class="warn">
           <Icon name="info" size={15} />
           <span>Пришло на {formatBYN(result.excess)} больше плана. Превышение: {app.settings.excessMode === 'save' ? 'в накопления' : app.settings.excessMode === 'split' ? '80/20' : 'на карту'}. Бюджет {formatBYN(result.budget)}.</span>

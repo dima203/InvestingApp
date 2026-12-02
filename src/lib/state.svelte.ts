@@ -914,6 +914,10 @@ export function applyPayday(): void {
         }
       : undefined
   });
+  if (result.totalTransfer.lte(0)) {
+    notify('Переводить нечего: нет свободного потока');
+    return;
+  }
   const before = clonePortfolio(app.portfolio);
   app.portfolio = applySplit(app.portfolio, result.split);
   app.appliedKey = inputKey();
