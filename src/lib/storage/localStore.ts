@@ -69,3 +69,15 @@ export function clearSnapshot(): void {
   if (typeof localStorage === 'undefined') return;
   localStorage.removeItem(STORAGE_KEYS.current);
 }
+
+export function clearAllData(): void {
+  if (typeof localStorage === 'undefined') return;
+  const keys = Object.keys(localStorage).filter(
+    (key) => key.startsWith('byn.investcalc.') || key.startsWith('m20-')
+  );
+  for (const key of keys) localStorage.removeItem(key);
+  if (typeof sessionStorage !== 'undefined') {
+    sessionStorage.removeItem('byn.investcalc.booted');
+    sessionStorage.removeItem('m20-booted');
+  }
+}

@@ -29,6 +29,17 @@
   );
 
   let needRefresh = $state(false);
+  let fatalError = $state('');
+
+  function reloadApp() {
+    window.location.reload();
+  }
+
+  function reportFatal(error: unknown) {
+    console.error('Необработанная ошибка приложения', error);
+    fatalError = 'Что-то пошло не так. Данные сохранены на устройстве.';
+  }
+
   const updateSW = registerSW({
     onNeedRefresh() {
       needRefresh = true;
@@ -57,8 +68,10 @@
   });
 
   onMount(() => {
-    const seen = sessionStorage.getItem('m20-booted') === '1';
-    sessionStorage.setItem('m20-booted', '1');
+    const seen =
+      sessionStorage.getItem('byn.investcalc.booted') === '1' ||
+      sessionStorage.getItem('m20-booted') === '1';
+    sessionStorage.setItem('byn.investcalc.booted', '1');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (seen || reduce) {
       ready = true;
@@ -80,6 +93,27 @@
     return () => {
       window.removeEventListener('hashchange', sync);
       window.removeEventListener('popstate', sync);
+    };
+  });
+
+  onMount(() => {
+    function onError(event: ErrorEvent) {
+      const source = event.filename ?? '';
+      if (source.includes('accounts.google.com') || /ResizeObserver/i.test(event.message)) {
+        return;
+      }
+      reportFatal(event.error ?? event.message);
+    }
+
+    function onRejection(event: PromiseRejectionEvent) {
+      reportFatal(event.reason);
+    }
+
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => {
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection);
     };
   });
 </script>
@@ -178,6 +212,15 @@
         </div>
       </header>
 
+      {#if fatalError}
+        <div class="storage-banner danger" role="alert">
+          <Icon name="info" size={15} />
+          <span><b>{fatalError}</b> Перезагрузите приложение, если экран не отвечает.</span>
+          <button class="link" onclick={reloadApp}>Перезагрузить</button>
+          <button class="link" onclick={() => (fatalError = '')}>Скрыть</button>
+        </div>
+      {/if}
+
       {#if needRefresh}
         <div class="storage-banner update" role="status">
           <Icon name="refresh" size={15} />
@@ -206,15 +249,27 @@
 
       <div class="app-content">
         {#if ready}
-          <section class="screen active">
-            {#if app.screen === 'today'}
-              <Today />
-            {:else if app.screen === 'goals'}
-              <Goals />
-            {:else}
-              <More />
-            {/if}
-          </section>
+          <svelte:boundary onerror={(error) => reportFatal(error)}>
+            <section class="screen active">
+              {#if app.screen === 'today'}
+                <Today />
+              {:else if app.screen === 'goals'}
+                <Goals />
+              {:else}
+                <More />
+              {/if}
+            </section>
+            {#snippet failed(error, reset)}
+              <div class="error-panel" role="alert">
+                <b>Не удалось показать экран</b>
+                <p>Данные сохранены на устройстве. Попробуйте восстановить экран или перезагрузить приложение.</p>
+                <div class="btn-row">
+                  <button class="btn primary" onclick={reset}>Восстановить</button>
+                  <button class="btn secondary" onclick={reloadApp}>Перезагрузить</button>
+                </div>
+              </div>
+            {/snippet}
+          </svelte:boundary>
         {/if}
       </div>
     </div>

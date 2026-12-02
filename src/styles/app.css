@@ -872,6 +872,25 @@ button.onboard-banner .i {
   background: color-mix(in srgb, var(--primary) 8%, var(--surface));
 }
 
+.error-panel {
+  margin: 18px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border));
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+}
+
+.error-panel b {
+  font-size: 15px;
+}
+
+.error-panel p {
+  margin: 6px 0 12px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 @media (max-width: 899px) {
   .save-chip .save-text { display: none; }
   .storage-banner { align-items: flex-start; flex-wrap: wrap; }

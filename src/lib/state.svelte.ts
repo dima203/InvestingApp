@@ -17,7 +17,7 @@ import { allocateExtra, applySplit, initialSplit } from './core/allocation';
 import { MAX_GOALS, syncGoalTotals } from './core/goals';
 import { calculatePayday } from './core/payday';
 import { bonusSave, splitVacation } from './core/vacation';
-import { clearSnapshot, defaultSnapshot, loadSnapshot, saveSnapshot } from './storage/localStore';
+import { clearAllData, defaultSnapshot, loadSnapshot, saveSnapshot } from './storage/localStore';
 import { MAX_DEPOSITS, MAX_OPERATIONS, type Snapshot, type UiState } from './storage/schema';
 import { loadMeta, saveMeta, type AppMeta } from './storage/metaStore';
 import {
@@ -68,9 +68,14 @@ type RateKey =
   | 'capitalShare'
   | 'devaluationRate';
 
+const THEME_KEY = 'byn.investcalc.theme';
+const ONBOARDED_KEY = 'byn.investcalc.onboarded';
+
 function initialTheme(): 'light' | 'dark' {
   if (typeof localStorage === 'undefined') return 'light';
-  return localStorage.getItem('m20-theme') === 'dark' ? 'dark' : 'light';
+  const stored =
+    localStorage.getItem(THEME_KEY) ?? localStorage.getItem('m20-theme');
+  return stored === 'dark' ? 'dark' : 'light';
 }
 
 function screenFromHash(): Screen {
@@ -132,7 +137,10 @@ export const app = $state({
     bonusAmount: savedUi?.inputs.bonusAmount ?? '0,00',
     bonusShare: savedUi?.inputs.bonusShare ?? 70
   },
-  onboarding: typeof localStorage !== 'undefined' && localStorage.getItem('m20-onboarded') !== '1',
+  onboarding:
+    typeof localStorage !== 'undefined' &&
+    (localStorage.getItem(ONBOARDED_KEY) ??
+      localStorage.getItem('m20-onboarded')) !== '1',
   storageCorrupt: loaded.corrupt,
   saveState: 'saved' as 'saved' | 'saving' | 'error',
   saveError: '',
@@ -503,7 +511,7 @@ export function applySyncPayload(value: unknown): void {
   resetPayoutUi();
   syncCapitalOpened();
   app.onboarding = false;
-  if (typeof localStorage !== 'undefined') localStorage.setItem('m20-onboarded', '1');
+  if (typeof localStorage !== 'undefined') localStorage.setItem(ONBOARDED_KEY, '1');
   flushSave();
   notify('Данные загружены с Google Диска');
 }
@@ -735,7 +743,7 @@ export function toggleTheme(event?: MouseEvent): void {
   const apply = () => {
     app.theme = next;
     root.dataset.theme = next;
-    if (typeof localStorage !== 'undefined') localStorage.setItem('m20-theme', next);
+    if (typeof localStorage !== 'undefined') localStorage.setItem(THEME_KEY, next);
     flushSync();
   };
 
@@ -866,7 +874,7 @@ export function applyInitialCapital(amount: ReturnType<typeof parseMoney>): void
 
 export function finishOnboarding(): void {
   app.onboarding = false;
-  if (typeof localStorage !== 'undefined') localStorage.setItem('m20-onboarded', '1');
+  if (typeof localStorage !== 'undefined') localStorage.setItem(ONBOARDED_KEY, '1');
 }
 
 export function loadPreset(name: 'basic' | 'conservative' | 'goal2027'): void {
@@ -905,7 +913,9 @@ export function importData(next: Snapshot): void {
 }
 
 export function resetAll(): void {
+  clearAllData();
   const next = defaultSnapshot();
+  app.theme = 'light';
   app.settings = next.settings;
   app.portfolio = next.portfolio;
   app.operations = next.operations;
@@ -930,7 +940,7 @@ export function resetAll(): void {
   app.inputs.bonusShare = 70;
   refreshReceived();
   app.onboarding = false;
-  if (typeof localStorage !== 'undefined') localStorage.setItem('m20-onboarded', '1');
-  clearSnapshot();
+  if (typeof localStorage !== 'undefined') localStorage.setItem(ONBOARDED_KEY, '1');
+  flushSave();
   notify('Данные сброшены');
 }

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { emptyPortfolio } from '../../src/lib/core/allocation';
 import { defaultSettings } from '../../src/lib/core/settings';
-import { loadSnapshot, saveSnapshot } from '../../src/lib/storage/localStore';
+import { clearAllData, loadSnapshot, saveSnapshot } from '../../src/lib/storage/localStore';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -29,5 +29,33 @@ describe('локальное хранилище', () => {
     expect(result.corrupt).toBe(true);
     expect(result.snapshot.settings.monthlyCard.toFixed(2)).toBe('1667.80');
     expect(saved.some(([key]) => key.startsWith('byn.investcalc.corrupt'))).toBe(true);
+  });
+
+  it('удаляет все ключи приложения и старые m20-ключи', () => {
+    const data: Record<string, string> = {
+      'byn.investcalc.current.v2': '1',
+      'byn.investcalc.profiles.v1': '1',
+      'm20-theme': 'dark',
+      other: 'keep'
+    };
+    const removed: string[] = [];
+    vi.stubGlobal('localStorage', {
+      ...data,
+      removeItem: (key: string) => {
+        removed.push(key);
+        delete data[key];
+      }
+    });
+    vi.stubGlobal('sessionStorage', {
+      removeItem: () => {}
+    });
+
+    clearAllData();
+    expect(removed.sort()).toEqual([
+      'byn.investcalc.current.v2',
+      'byn.investcalc.profiles.v1',
+      'm20-theme'
+    ]);
+    expect(data.other).toBe('keep');
   });
 });

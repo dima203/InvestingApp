@@ -292,6 +292,27 @@ test('валидация полей и статус сохранения', async
   await expect(page.locator('.save-chip')).toContainText('Сохранено');
 });
 
+test('сброс данных требует два подтверждения', async ({ page }) => {
+  let dialogs = 0;
+  page.on('dialog', async (dialog) => {
+    dialogs += 1;
+    await dialog.accept();
+  });
+
+  await openMore(page);
+  await page.locator('.row.danger').click();
+  expect(dialogs).toBe(2);
+  await page.locator('.sidebtn').filter({ hasText: 'Сегодня' }).click();
+  await expect(page.locator('.start-card')).toBeVisible();
+});
+
+test('необработанная ошибка показывает предупреждение', async ({ page }) => {
+  await page.evaluate(() => {
+    window.dispatchEvent(new ErrorEvent('error', { message: 'test-error' }));
+  });
+  await expect(page.locator('.storage-banner.danger')).toContainText('Что-то пошло не так');
+});
+
 test('импорт JSON: предпросмотр перед заменой', async ({ page }) => {
   const file = buildExport(defaultSettings(), emptyPortfolio());
   await openMore(page);
