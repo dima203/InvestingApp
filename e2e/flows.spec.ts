@@ -136,7 +136,8 @@ test('тема переключается с плавным переходом',
 
   await page.emulateMedia({ colorScheme: 'dark' });
   await openMore(page);
-  await page.locator('.row').filter({ hasText: 'Ставки и правила' }).click();
+  await page.locator('.row').filter({ hasText: 'Тема' }).click();
+  await expect(page.locator('.sheet h3')).toHaveText('Тема');
   await page.getByRole('button', { name: 'Системная' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Светлая' }).click();

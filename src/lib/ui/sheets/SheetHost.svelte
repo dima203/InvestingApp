@@ -17,6 +17,7 @@
   import HistorySheet from './HistorySheet.svelte';
   import SyncSheet from './SyncSheet.svelte';
   import GoalPurchaseSheet from './GoalPurchaseSheet.svelte';
+  import ThemeSheet from './ThemeSheet.svelte';
   import OnboardingSheet from './OnboardingSheet.svelte';
 </script>
 
@@ -54,6 +55,8 @@
   <SyncSheet />
 {:else if app.sheet === 'purchase'}
   <GoalPurchaseSheet />
+{:else if app.sheet === 'theme'}
+  <ThemeSheet />
 {:else if app.sheet === 'onboarding'}
   <OnboardingSheet />
 {/if}

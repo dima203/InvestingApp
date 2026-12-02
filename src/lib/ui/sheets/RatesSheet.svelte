@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, closeSheet, setBackupReminderDays, setMoney, setRate, setTheme } from '../../state.svelte';
+  import { app, closeSheet, setBackupReminderDays, setMoney, setRate } from '../../state.svelte';
   import { cushionTarget } from '../../core/budget';
   import { formatBYN, formatPercent } from '../../core/money';
   import FieldInput from '../FieldInput.svelte';
@@ -12,15 +12,6 @@
 
 <Sheet title="Ставки и правила" onclose={closeSheet} footer={footer}>
   <p class="sheet-lead">Доходность и правила, которые редко меняются.</p>
-
-  <div class="sfield" style="display:block">
-    <span>Тема</span>
-    <div class="segmented" style="margin-top:6px">
-      <button class:active={app.theme === 'system'} onclick={() => setTheme('system')}>Системная</button>
-      <button class:active={app.theme === 'light'} onclick={() => setTheme('light')}>Светлая</button>
-      <button class:active={app.theme === 'dark'} onclick={() => setTheme('dark')}>Тёмная</button>
-    </div>
-  </div>
 
   <label class="sfield">
     <span>Норма сбережений</span>

@@ -7,6 +7,9 @@
     app.profiles.find((profile) => profile.id === app.activeProfileId)?.name ?? 'Основной'
   );
   const profileInitial = $derived(profileName.charAt(0).toUpperCase());
+  const themeLabel = $derived(
+    app.theme === 'system' ? 'системная' : app.theme === 'dark' ? 'тёмная' : 'светлая'
+  );
   const syncReady = $derived(
     !!((import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || app.meta.googleClientId)
   );
@@ -68,6 +71,16 @@
   </div>
 
   <div class="more-col">
+    <div class="group-title">Приложение</div>
+    <div class="list card">
+  <button class="row" onclick={() => openSheet('theme')}>
+    <span class="row-ico"><Icon name={app.theme === 'dark' ? 'moon' : 'sun'} /></span>
+    <span class="row-main"><b>Тема</b><span>оформление приложения</span></span>
+    <span class="row-val">{themeLabel}</span>
+    <Icon name="chev" size={12} />
+  </button>
+</div>
+
     <div class="group-title">Данные и помощь</div>
     <div class="list card">
   <button class="row" onclick={() => openSheet('history')}>

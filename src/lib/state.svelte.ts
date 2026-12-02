@@ -51,6 +51,7 @@ export type SheetName =
   | 'history'
   | 'sync'
   | 'purchase'
+  | 'theme'
   | 'onboarding';
 
 type MoneyKey =
