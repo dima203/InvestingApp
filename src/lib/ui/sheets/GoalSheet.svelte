@@ -11,7 +11,13 @@
   const left = $derived(Decimal.max(app.settings.goal.minus(app.portfolio.goal), 0));
 
   function remove(goal: Goal) {
-    if (!confirm(`Удалить цель «${goal.name}»?`)) return;
+    if (
+      !confirm(
+        `Удалить цель «${goal.name}»? Это не покупка: накопленные деньги останутся в цели.`
+      )
+    ) {
+      return;
+    }
     removeGoal(goal.id);
   }
 </script>
@@ -30,9 +36,7 @@
       <div class="goal-edit">
         <div class="goal-edit-head">
           <span>Цель {index + 1}{#if index === 0} · сейчас{/if}</span>
-          {#if app.settings.goals.length > 1}
-            <button class="link danger" onclick={() => remove(goal)}>Удалить</button>
-          {/if}
+          <button class="link danger" onclick={() => remove(goal)}>Удалить</button>
         </div>
         <label class="sfield">
           <span>Название</span>
@@ -55,6 +59,10 @@
     {/each}
   </div>
 
+  {#if !app.settings.goals.length}
+    <div class="preview">Целей пока нет. Добавьте первую — остаток в корзине цели сохранится.</div>
+  {/if}
+
   <button
     class="btn secondary"
     style="width:100%;margin-top:8px"
@@ -64,8 +72,12 @@
     Добавить цель
   </button>
 
-  <div class="srow" style="margin-top:8px"><span>Всего по целям</span><b>{formatBYN(app.settings.goal)}</b></div>
-  <div class="srow"><span>Осталось</span><b>{formatBYN(left)}</b></div>
+  {#if !app.settings.goals.length && app.portfolio.goal.gt(0)}
+    <div class="srow" style="margin-top:8px"><span>Свободный остаток</span><b>{formatBYN(app.portfolio.goal)}</b></div>
+  {:else}
+    <div class="srow" style="margin-top:8px"><span>Всего по целям</span><b>{formatBYN(app.settings.goal)}</b></div>
+    <div class="srow"><span>Осталось</span><b>{formatBYN(left)}</b></div>
+  {/if}
 
   <label class="srow toggle-row">
     <span>Пересчёт в USD</span>
@@ -94,14 +106,16 @@
     </p>
   {/if}
 
-  <div class="preview">
-    {#if forecast.goalMonth == null}
-      Все цели не достигаются за 20 лет при текущем потоке.
-    {:else if forecast.goalMonth === 0}
-      Все цели уже достигнуты.
-    {:else}
-      Все цели: <b>{forecast.goalMonth} мес.</b> · {monthLabel(forecast.goalMonth)}
-      {#if app.settings.usdEnabled} · ≈ ${app.settings.goal.div(app.settings.usdRate).toFixed(2).replace('.', ',')}{/if}
-    {/if}
-  </div>
+  {#if app.settings.goals.length}
+    <div class="preview">
+      {#if forecast.goalMonth == null}
+        Все цели не достигаются за 20 лет при текущем потоке.
+      {:else if forecast.goalMonth === 0}
+        Все цели уже достигнуты.
+      {:else}
+        Все цели: <b>{forecast.goalMonth} мес.</b> · {monthLabel(forecast.goalMonth)}
+        {#if app.settings.usdEnabled} · ≈ ${app.settings.goal.div(app.settings.usdRate).toFixed(2).replace('.', ',')}{/if}
+      {/if}
+    </div>
+  {/if}
 </Sheet>

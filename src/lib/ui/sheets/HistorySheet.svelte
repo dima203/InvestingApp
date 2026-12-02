@@ -12,7 +12,8 @@
     vacation: 'sun',
     bonus: 'spark',
     correction: 'refresh',
-    start: 'coins'
+    start: 'coins',
+    purchase: 'check'
   };
 
   const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
@@ -34,6 +35,18 @@
 
   function detail(op: Operation): string {
     if (op.type === 'correction') return 'балансы обновлены вручную';
+    if (op.type === 'purchase' && op.purchase) {
+      const leftover = op.purchase.leftover.gt(0)
+        ? ` · остаток ${formatBYN(op.purchase.leftover, false)}`
+        : '';
+      const moved =
+        op.purchase.leftoverTo === 'cushion'
+          ? ' · в подушку'
+          : op.purchase.leftoverTo === 'capital'
+            ? ' · в капитал'
+            : '';
+      return `куплено за ${formatBYN(op.purchase.paid, false)}${leftover}${moved}`;
+    }
     return `подушка ${formatBYN(op.split.cushion, false)} · цель ${formatBYN(op.split.goal, false)} · капитал ${formatBYN(op.split.capital, false)}`;
   }
 

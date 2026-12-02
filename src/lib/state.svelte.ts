@@ -1,8 +1,9 @@
 import { flushSync } from 'svelte';
-import { D, ZERO, formatBYN, formatMoneyInput, parseMoney, parsePercent, type Decimal } from './core/money';import type {
+import { D, Decimal, ZERO, formatBYN, formatMoneyInput, parseMoney, parsePercent } from './core/money';import type {
   CushionMonths,
   Deposit,
   ExcessMode,
+  GoalPurchase,
   Operation,
   OperationType,
   PayoutType,
@@ -14,7 +15,7 @@ import { D, ZERO, formatBYN, formatMoneyInput, parseMoney, parsePercent, type De
 import { mainPayment } from './core/budget';
 import { defaultSettings } from './core/settings';
 import { allocateExtra, applySplit, initialSplit } from './core/allocation';
-import { MAX_GOALS, syncGoalTotals } from './core/goals';
+import { MAX_GOALS, goalProgress, syncGoalTotals } from './core/goals';
 import { calculatePayday } from './core/payday';
 import { bonusSave, splitVacation } from './core/vacation';
 import { clearAllData, defaultSnapshot, loadSnapshot, saveSnapshot } from './storage/localStore';
@@ -49,6 +50,7 @@ export type SheetName =
   | 'balances'
   | 'history'
   | 'sync'
+  | 'purchase'
   | 'onboarding';
 
 type MoneyKey =
@@ -124,6 +126,7 @@ export const app = $state({
   deposits: snapshot.deposits,
   profiles: initialProfiles,
   activeProfileId: initialActiveId,
+  purchaseGoalId: '',
   meta: storedMeta as AppMeta,
   payout: savedUi?.payout ?? ('salary' as PayoutType),
   mixed: savedUi?.mixed ?? false,
@@ -238,6 +241,7 @@ export function recordOperation(input: {
   split: Split;
   before: Portfolio;
   after: Portfolio;
+  purchase?: GoalPurchase;
 }): void {
   const operation: Operation = {
     id: newId(),
@@ -306,8 +310,17 @@ export function undoLastOperation(): void {
   if (!last) return;
   app.portfolio = clonePortfolio(last.before);
   app.operations = app.operations.slice(1);
+  if (last.type === 'purchase' && last.purchase) {
+    const goals = [...app.settings.goals];
+    if (!goals.some((goal) => goal.id === last.purchase?.goal.id)) {
+      goals.splice(last.purchase.index, 0, { ...last.purchase.goal });
+      app.settings.goals = goals;
+      syncGoalTotals(app.settings);
+    }
+  }
   if (last.type !== 'correction') app.appliedKey = '';
   syncCapitalOpened();
+  persistActiveProfile();
   flushSave();
   notify(`Отменено: ${last.note || 'операция'}`);
 }
@@ -638,13 +651,118 @@ export function updateGoal(id: string, patch: { name?: string; cost?: Decimal })
 }
 
 export function removeGoal(id: string): void {
-  if (app.settings.goals.length <= 1) {
-    notify('Нужна хотя бы одна цель');
-    return;
-  }
   app.settings.goals = app.settings.goals.filter((goal) => goal.id !== id);
   syncGoalTotals(app.settings);
+  persistActiveProfile();
   scheduleSave();
+}
+
+export function openGoalPurchase(goalId: string): void {
+  app.purchaseGoalId = goalId;
+  app.sheet = 'purchase';
+}
+
+export function buyGoal(input: {
+  goalId: string;
+  paid: Decimal;
+  leftoverTo: 'goal' | 'cushion' | 'capital';
+}): boolean {
+  const goal = app.settings.goals.find((item) => item.id === input.goalId);
+  if (!goal) {
+    notify('Цель не найдена');
+    return false;
+  }
+  if (input.paid.lte(0)) {
+    notify('Укажите стоимость покупки');
+    return false;
+  }
+  const progress = goalProgress(app.settings.goals, app.portfolio.goal).find(
+    (item) => item.goal.id === goal.id
+  );
+  if (!progress?.reached) {
+    notify('Цель ещё не накоплена');
+    return false;
+  }
+  const savedForGoal = progress.saved;
+  if (input.paid.gt(savedForGoal)) {
+    notify('Цена больше накопленного на эту цель');
+    return false;
+  }
+
+  const before = clonePortfolio(app.portfolio);
+  const beforeGoals = app.settings.goals.map((item) => ({ ...item }));
+  const index = beforeGoals.findIndex((item) => item.id === goal.id);
+  const remainingGoals = app.settings.goals.filter((item) => item.id !== goal.id);
+  const remainingPot = Decimal.max(app.portfolio.goal.minus(input.paid), ZERO);
+  const leftoverForGoal = Decimal.max(savedForGoal.minus(input.paid), ZERO);
+  const leftoverTo = remainingGoals.length ? 'goal' : input.leftoverTo;
+  const moved = leftoverTo === 'goal' ? ZERO : remainingPot;
+  const leftover = remainingGoals.length ? leftoverForGoal : remainingPot;
+
+  app.portfolio.goal = Decimal.max(
+    app.portfolio.goal.minus(input.paid).minus(moved),
+    ZERO
+  );
+  if (leftoverTo === 'cushion') app.portfolio.cushion = app.portfolio.cushion.plus(moved);
+  if (leftoverTo === 'capital') app.portfolio.capital = app.portfolio.capital.plus(moved);
+
+  app.settings.goals = remainingGoals;
+  syncGoalTotals(app.settings);
+
+  const after = clonePortfolio(app.portfolio);
+  recordOperation({
+    type: 'purchase',
+    note: `Куплено: ${goal.name}`,
+    amount: input.paid.neg(),
+    split: {
+      cushion: leftoverTo === 'cushion' ? moved : ZERO,
+      goal: input.paid.plus(moved).neg(),
+      capital: leftoverTo === 'capital' ? moved : ZERO
+    },
+    before,
+    after,
+    purchase: {
+      goal: { ...goal },
+      index: Math.max(0, index),
+      paid: input.paid,
+      leftover,
+      leftoverTo
+    }
+  });
+  persistActiveProfile();
+  app.sheet = null;
+  app.purchaseGoalId = '';
+  const suffix =
+    leftoverTo === 'goal'
+      ? leftover.gt(0)
+        ? ` · остаток ${formatBYN(leftover)}`
+        : ''
+      : ` · ${formatBYN(moved)} переведено в ${leftoverTo === 'cushion' ? 'подушку' : 'капитал'}`;
+  notify(`Куплено: ${goal.name}${suffix}`);
+  return true;
+}
+
+export function moveGoalLeftover(to: 'cushion' | 'capital'): void {
+  const amount = app.portfolio.goal;
+  if (amount.lte(0)) return;
+  const before = clonePortfolio(app.portfolio);
+  app.portfolio.goal = ZERO;
+  if (to === 'cushion') app.portfolio.cushion = app.portfolio.cushion.plus(amount);
+  else app.portfolio.capital = app.portfolio.capital.plus(amount);
+  recordOperation({
+    type: 'correction',
+    note: `Остаток цели → ${to === 'cushion' ? 'подушка' : 'капитал'}`,
+    amount,
+    split: {
+      cushion: to === 'cushion' ? amount : ZERO,
+      goal: amount.neg(),
+      capital: to === 'capital' ? amount : ZERO
+    },
+    before,
+    after: clonePortfolio(app.portfolio)
+  });
+  persistActiveProfile();
+  notify(`Остаток цели переведён в ${to === 'cushion' ? 'подушку' : 'капитал'}`);
 }
 
 export function setExcessMode(mode: ExcessMode): void {

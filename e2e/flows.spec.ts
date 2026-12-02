@@ -251,6 +251,39 @@ test('цели: девальвация включается вместе с USD'
   await expect(devaluation).toHaveValue(/10/);
 });
 
+test('цель: покупка, остаток и архив', async ({ page }) => {
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'Балансы корзин' }).click();
+  await page.getByLabel('Баланс цели').fill('5000');
+  await page.locator('.sheet-foot .btn.primary').click();
+
+  await page.locator('.sidebtn').filter({ hasText: 'Цели' }).click();
+  await page.getByRole('button', { name: 'Купить цель' }).click();
+  await expect(page.locator('.sheet h3')).toHaveText('Купить цель');
+
+  const price = page.getByLabel('Фактическая цена покупки');
+  await price.fill('6000');
+  await price.blur();
+  await expect(page.locator('.sync-error')).toContainText('Цена больше накопленного');
+  await expect(page.getByRole('button', { name: 'Купить', exact: true })).toBeDisabled();
+
+  await price.fill('4800');
+  await price.blur();
+  await expect(page.locator('.srow').filter({ hasText: 'Остаток после покупки' })).toContainText(/200,00/);
+  await page.getByRole('button', { name: 'Купить', exact: true }).click();
+
+  await expect(page.locator('.sheet h3')).toHaveCount(0);
+  await expect(page.locator('.empty-goal')).toContainText('Свободный остаток');
+  await expect(page.locator('.empty-goal')).toContainText(/200,00/);
+  await page.locator('.goal-archive summary').click();
+  await expect(page.locator('.goal-archive')).toContainText('Куплено · 1');
+  await expect(page.locator('.goal-archive')).toContainText('Покупка ПК');
+
+  await page.locator('.empty-goal').getByRole('button', { name: 'В подушку' }).click();
+  await expect(page.locator('.empty-goal')).toContainText('Целей пока нет');
+  await expect(page.locator('.cushion-card .goal-amount')).toContainText(/200,00/);
+});
+
 test('сценарии: капитал по годам и даты целей', async ({ page }) => {
   await page.locator('.sidebtn').filter({ hasText: 'Цели' }).click();
   await page.getByRole('button', { name: 'Сравнить стратегии' }).click();

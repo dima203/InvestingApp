@@ -1404,6 +1404,18 @@ button.onboard-banner .i {
   color: var(--faint);
 }
 
+.goal-archive {
+  padding: 4px 14px;
+}
+
+.goal-archive summary {
+  cursor: pointer;
+  padding: 9px 0;
+  font-size: 10.5px;
+  font-weight: 750;
+  color: var(--muted);
+}
+
 .goal-row-date {
   color: var(--primary);
   font-size: 10px;

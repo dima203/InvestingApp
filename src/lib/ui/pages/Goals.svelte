@@ -1,11 +1,11 @@
 ﻿<script lang="ts">
-  import { app, openSheet, setPayout } from '../../state.svelte';
+  import { app, moveGoalLeftover, openGoalPurchase, openSheet, setPayout } from '../../state.svelte';
   import { cushionTarget, lifeBudget, monthlyTransfer } from '../../core/budget';
   import { activeGoalProgress, goalProgress } from '../../core/goals';
   import { dnpsCapital, dnpsPayout } from '../../core/dnps';
   import { goalIndexFactor, simulate } from '../../core/forecast';
   import { Decimal, formatBYN, formatPercent } from '../../core/money';
-  import { monthLabel } from '../../core/date';
+  import { formatShortDate, monthLabel } from '../../core/date';
   import Icon from '../Icon.svelte';
   import { cursorGlow } from '../actions/cursorGlow';
 
@@ -17,7 +17,7 @@
   );
   const goalItems = $derived(goalProgress(app.settings.goals, goalsSaved));
   const activeGoalItem = $derived(activeGoalProgress(app.settings, goalsSaved));
-  const focus = $derived(activeGoalItem ?? goalItems[goalItems.length - 1] ?? null);
+  const focus = $derived(activeGoalItem ?? goalItems[0] ?? null);
   const otherGoals = $derived(
     focus ? goalItems.filter((item) => item.goal.id !== focus.goal.id) : goalItems
   );
@@ -27,6 +27,9 @@
       : 0
   );
   const focusLeft = $derived(focus ? Decimal.max(focus.goal.cost.minus(focus.saved), 0) : 0);
+  const purchases = $derived(
+    app.operations.filter((operation) => operation.type === 'purchase' && operation.purchase)
+  );
 
   const cushionCurrent = $derived(app.portfolio.cushion);
   const cushionGoal = $derived(cushionTarget(app.settings));
@@ -97,6 +100,15 @@
             {/if}
           </span>
         </div>
+        {#if focus.reached}
+          <button
+            class="btn primary"
+            style="width:100%;margin-top:9px"
+            onclick={() => openGoalPurchase(focus.goal.id)}
+          >
+            Купить цель
+          </button>
+        {/if}
       </div>
     {/if}
 
@@ -111,10 +123,63 @@
                 {item.reached ? 'достигнута' : `${formatBYN(item.saved)} из ${formatBYN(item.goal.cost)}`}
               </span>
             </span>
-            <span class="goal-row-date">{goalDate(item.cumulative)}</span>
+            {#if item.reached}
+              <button class="link" onclick={() => openGoalPurchase(item.goal.id)}>Купить</button>
+            {:else}
+              <span class="goal-row-date">{goalDate(item.cumulative)}</span>
+            {/if}
           </div>
         {/each}
       </div>
+    {/if}
+
+    {#if !app.settings.goals.length}
+      <div class="card goal-card empty-goal">
+        <div class="row-head">
+          <div class="row-ico"><Icon name={app.portfolio.goal.gt(0) ? 'coins' : 'target'} /></div>
+          <div>
+            <b>{app.portfolio.goal.gt(0) ? 'Свободный остаток на цели' : 'Целей пока нет'}</b>
+            <span>{app.portfolio.goal.gt(0) ? 'можно оставить до следующей цели' : 'добавьте новую цель'}</span>
+          </div>
+        </div>
+        {#if app.portfolio.goal.gt(0)}
+          <div class="goal-amount"><b>{formatBYN(app.portfolio.goal, false)}</b><span> Br</span></div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn secondary" onclick={() => openSheet('goal')}>Добавить цель</button>
+          </div>
+          <div class="btn-row" style="margin-top:6px">
+            <button class="btn ghost" onclick={() => moveGoalLeftover('cushion')}>В подушку</button>
+            <button class="btn ghost" onclick={() => moveGoalLeftover('capital')}>В капитал</button>
+          </div>
+        {:else}
+          <p class="sheet-note">Когда появится новая цель, добавьте её здесь.</p>
+          <button class="btn primary" style="width:100%;margin-top:8px" onclick={() => openSheet('goal')}>Добавить цель</button>
+        {/if}
+      </div>
+    {/if}
+
+    {#if purchases.length}
+      <details class="card goal-archive">
+        <summary>Куплено · {purchases.length}</summary>
+        {#each purchases as operation (operation.id)}
+          {#if operation.purchase}
+            <div class="goal-row">
+              <span class="row-ico"><Icon name="check" size={14} /></span>
+              <span class="goal-row-main">
+                <b>{operation.purchase.goal.name}</b>
+                <span>{formatShortDate(new Date(operation.at))} · за {formatBYN(operation.purchase.paid)}</span>
+              </span>
+              <span class="goal-row-date">
+                {#if operation.purchase.leftover.gt(0)}
+                  {operation.purchase.leftoverTo === 'goal'
+                    ? `+${formatBYN(operation.purchase.leftover, false)}`
+                    : `→ ${operation.purchase.leftoverTo === 'cushion' ? 'подушка' : 'капитал'}`}
+                {/if}
+              </span>
+            </div>
+          {/if}
+        {/each}
+      </details>
     {/if}
   </div>
 

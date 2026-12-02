@@ -48,6 +48,46 @@ describe('сериализация', () => {
     expect(money(restored.portfolio.capital)).toBe('200.00');
   });
 
+  it('сохраняет состояние без целей', () => {
+    const settings = defaultSettings();
+    settings.goals = [];
+    settings.goal = D(0);
+    settings.goalName = 'Цель';
+    const restored = fromJson(
+      JSON.parse(JSON.stringify(toJson(settings, emptyPortfolio())))
+    );
+    expect(restored.settings.goals).toHaveLength(0);
+    expect(money(restored.settings.goal)).toBe('0.00');
+  });
+
+  it('сохраняет покупку цели', () => {
+    const settings = defaultSettings();
+    const goal = settings.goals[0];
+    const operation: Operation = {
+      id: 'op-purchase',
+      at: '2026-12-02T10:00:00.000Z',
+      type: 'purchase',
+      note: 'Куплено: Покупка ПК',
+      amount: D('-4800'),
+      split: { cushion: D(0), goal: D('-4800'), capital: D(0) },
+      before: { cushion: D(0), goal: D('5000'), capital: D(0) },
+      after: { cushion: D(0), goal: D('200'), capital: D(0) },
+      purchase: {
+        goal,
+        index: 0,
+        paid: D('4800'),
+        leftover: D('200'),
+        leftoverTo: 'goal'
+      }
+    };
+    const restored = fromJson(
+      JSON.parse(JSON.stringify(toJson(settings, emptyPortfolio(), [operation])))
+    );
+    expect(restored.operations[0].purchase?.goal.name).toBe(goal.name);
+    expect(restored.operations[0].purchase?.paid.toFixed(2)).toBe('4800.00');
+    expect(restored.operations[0].purchase?.leftoverTo).toBe('goal');
+  });
+
   it('мигрирует v1 Gross в фактические суммы', () => {
     const v1 = {
       app: 'investcalc',

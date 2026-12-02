@@ -222,7 +222,7 @@
         <Icon name="chev" size={12} />
       </button>
       <button class="chip" onclick={() => openSheet('goal')}>
-        <span class="chip-txt"><span>{app.settings.goals.length > 1 ? 'Цели' : 'Цель'}</span><b>{formatBYN(app.settings.goal, false)}</b></span>
+        <span class="chip-txt"><span>{app.settings.goals.length > 1 ? 'Цели' : 'Цель'}</span><b>{app.settings.goals.length ? formatBYN(app.settings.goal, false) : 'нет'}</b></span>
         <Icon name="chev" size={12} />
       </button>
       <button class="chip" onclick={() => openSheet('mode')}>

@@ -7,6 +7,7 @@ import type {
   Deposit,
   ExcessMode,
   Goal,
+  GoalPurchase,
   Mode,
   Operation,
   OperationType,
@@ -72,6 +73,7 @@ function goalsFromJson(
       });
     }
     if (parsed.length) return parsed.slice(0, MAX_GOALS);
+    if (value.length === 0) return [];
   }
 
   const cost = D(money(fallbackCost, defaults[0]?.cost.toString() ?? '5000'));
@@ -147,7 +149,20 @@ function operationToJson(operation: Operation) {
     amount: operation.amount.toFixed(2),
     split: splitToJson(operation.split),
     before: splitToJson(operation.before),
-    after: splitToJson(operation.after)
+    after: splitToJson(operation.after),
+    purchase: operation.purchase
+      ? {
+          goal: {
+            id: operation.purchase.goal.id,
+            name: operation.purchase.goal.name,
+            cost: operation.purchase.goal.cost.toFixed(2)
+          },
+          index: operation.purchase.index,
+          paid: operation.purchase.paid.toFixed(2),
+          leftover: operation.purchase.leftover.toFixed(2),
+          leftover_to: operation.purchase.leftoverTo
+        }
+      : undefined
   };
 }
 
@@ -158,7 +173,8 @@ function operationType(value: unknown): OperationType {
     value === 'vacation' ||
     value === 'bonus' ||
     value === 'correction' ||
-    value === 'start'
+    value === 'start' ||
+    value === 'purchase'
   ) {
     return value;
   }
@@ -174,6 +190,29 @@ function operationsFromJson(value: unknown): Operation[] {
     const split = record(raw.split);
     const before = record(raw.before);
     const after = record(raw.after);
+    const purchaseRaw = record(raw.purchase);
+    const purchaseGoal = record(purchaseRaw.goal);
+    const purchase: GoalPurchase | undefined =
+      raw.type === 'purchase' &&
+      typeof purchaseGoal.id === 'string' &&
+      typeof purchaseGoal.name === 'string' &&
+      D(money(purchaseGoal.cost, '0')).gt(0)
+        ? {
+            goal: {
+              id: purchaseGoal.id,
+              name: purchaseGoal.name.slice(0, 60),
+              cost: D(money(purchaseGoal.cost, '0'))
+            },
+            index: Math.max(0, Math.round(number(purchaseRaw.index, 0))),
+            paid: D(money(purchaseRaw.paid, '0')),
+            leftover: D(money(purchaseRaw.leftover, '0')),
+            leftoverTo:
+              purchaseRaw.leftover_to === 'cushion' ||
+              purchaseRaw.leftover_to === 'capital'
+                ? purchaseRaw.leftover_to
+                : 'goal'
+          }
+        : undefined;
     result.push({
       id: text(raw.id, `op-${index}`),
       at: text(raw.at, new Date().toISOString()),
@@ -194,7 +233,8 @@ function operationsFromJson(value: unknown): Operation[] {
         cushion: D(money(after.cushion, '0')),
         goal: D(money(after.goal, '0')),
         capital: D(money(after.capital, '0'))
-      }
+      },
+      purchase
     });
   }
   return result.slice(0, MAX_OPERATIONS);
@@ -334,7 +374,7 @@ export function fromJson(input: unknown): Snapshot {
       ),
       goals,
       goal: totalGoalCost(goals),
-      goalName: goals[0].name,
+      goalName: goals[0]?.name ?? 'Цель',
       usdEnabled: goal.usd_enabled === true,
       usdRate: D(money(goal.usd_rate, defaults.usdRate.toString())),
       devaluationRate: D(
@@ -412,7 +452,7 @@ function migrateV1(data: Json): Snapshot {
     ),
     goals,
     goal: totalGoalCost(goals),
-    goalName: goals[0].name,
+    goalName: goals[0]?.name ?? 'Цель',
     usdEnabled: goal.usd_enabled === true,
     usdRate: D(money(goal.usd_rate, defaults.usdRate.toString())),
     devaluationRate: D(

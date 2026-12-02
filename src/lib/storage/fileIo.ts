@@ -98,7 +98,8 @@ const operationLabels: Record<Operation['type'], string> = {
   vacation: 'Отпускные',
   bonus: 'Премия',
   correction: 'Корректировка',
-  start: 'Стартовый капитал'
+  start: 'Стартовый капитал',
+  purchase: 'Покупка цели'
 };
 
 export function buildHistoryCsv(operations: Operation[]): string {

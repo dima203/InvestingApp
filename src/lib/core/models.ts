@@ -77,7 +77,22 @@ export interface Split {
   capital: Decimal;
 }
 
-export type OperationType = 'salary' | 'advance' | 'vacation' | 'bonus' | 'correction' | 'start';
+export type OperationType =
+  | 'salary'
+  | 'advance'
+  | 'vacation'
+  | 'bonus'
+  | 'correction'
+  | 'start'
+  | 'purchase';
+
+export interface GoalPurchase {
+  goal: Goal;
+  index: number;
+  paid: Decimal;
+  leftover: Decimal;
+  leftoverTo: 'goal' | 'cushion' | 'capital';
+}
 
 export interface Operation {
   id: string;
@@ -88,6 +103,7 @@ export interface Operation {
   split: Split;
   before: Portfolio;
   after: Portfolio;
+  purchase?: GoalPurchase;
 }
 
 export interface Deposit {
