@@ -31,7 +31,7 @@
     const depositEnd = addMonths(opened, deposit.windowMonths);
     const daysLeft = daysBetween(new Date(), depositEnd);
     return daysLeft > 0
-      ? `окно до ${formatShortDate(depositEnd)} · ${daysLeft} дн.`
+      ? `пополняется · до ${formatShortDate(depositEnd)} · ${daysLeft} дн.`
       : `окно закрыто ${formatShortDate(depositEnd)}`;
   }
 
@@ -122,5 +122,9 @@
   <p class="sheet-note">
     Вклады — справочные записи о том, где лежит капитал. Баланс корзины меняется через переводы
     и корректировку.
+  </p>
+  <p class="sheet-note">
+    Вклады сроком меньше 12 месяцев могут облагаться подоходным налогом с процентов. Приложение
+    этот налог не моделирует — уточните условия в банке.
   </p>
 </Sheet>

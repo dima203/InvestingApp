@@ -122,6 +122,9 @@ export interface ForecastPoint {
   capital: number;
   dnps: number;
   total: number;
+  transferCushion: number;
+  transferGoal: number;
+  transferCapital: number;
 }
 
 export interface Forecast {

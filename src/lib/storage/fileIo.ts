@@ -1,3 +1,4 @@
+import { lifeBudget } from '../core/budget';
 import { simulate } from '../core/forecast';
 import type { Deposit, Operation, Portfolio, Settings } from '../core/models';
 import { validateSettings } from '../core/validation';
@@ -52,18 +53,31 @@ export function downloadJson(
 
 export function buildCsv(settings: Settings, portfolio: Portfolio): string {
   const forecast = simulate(settings, portfolio, settings.mode, settings.horizon);
-  const header = 'Месяц;Дата;Подушка;Цель;Капитал;Всего;Капитал_ДНПС';
+  const header =
+    'Месяц;Дата;Доход_нетто;ДНПС_работник;ДНПС_работодатель;Перевод_подушка;Перевод_цель;Перевод_капитал;Остаток_карта;Подушка;Цель;Капитал;Капитал_ДНПС';
+  const cardLeft = Math.max(
+    0,
+    lifeBudget(settings).minus(settings.advance).toNumber()
+  );
+  const dnpsEmployer = Math.max(
+    0,
+    settings.dnpsTotal.minus(settings.dnpsEmployee).toNumber()
+  );
   const rows = forecast.points.map((point) => {
-    const date = addMonths(new Date(2026, 11, 1), point.month);
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const date = planDate(point.month, settings.salaryDay);
     return [
       point.month,
-      `${day}.${month}.${date.getFullYear()}`,
+      csvDateOnly(date),
+      csvMoney(settings.monthlyCard.toNumber()),
+      csvMoney(settings.dnpsEmployee.toNumber()),
+      csvMoney(dnpsEmployer),
+      csvMoney(point.transferCushion),
+      csvMoney(point.transferGoal),
+      csvMoney(point.transferCapital),
+      csvMoney(cardLeft),
       csvMoney(point.cushion),
       csvMoney(point.goal),
       csvMoney(point.capital),
-      csvMoney(point.total),
       csvMoney(point.dnps)
     ].join(';');
   });
@@ -113,6 +127,19 @@ export function downloadHistoryCsv(operations: Operation[]): void {
     `investcalc-history-${timestamp()}.csv`,
     'text/csv;charset=utf-8'
   );
+}
+
+function planDate(month: number, salaryDay: number): Date {
+  const base = new Date();
+  base.setDate(1);
+  const shifted = addMonths(base, month);
+  const lastDay = new Date(shifted.getFullYear(), shifted.getMonth() + 1, 0).getDate();
+  return new Date(shifted.getFullYear(), shifted.getMonth(), Math.min(salaryDay, lastDay));
+}
+
+function csvDateOnly(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
 }
 
 function csvDate(iso: string): string {

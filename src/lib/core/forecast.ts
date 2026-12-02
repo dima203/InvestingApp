@@ -1,7 +1,7 @@
 import { Decimal, D, ZERO } from './money';
 import { allocateMonthly, initialPortfolio } from './allocation';
 import { cushionTarget, monthlyTransfer } from './budget';
-import type { Forecast, ForecastPoint, Mode, Portfolio, Settings } from './models';
+import type { Forecast, ForecastPoint, Mode, Portfolio, Settings, Split } from './models';
 
 export function goalIndexFactor(settings: Settings): Decimal {
   if (!settings.usdEnabled || settings.devaluationRate.lte(0)) return D(1);
@@ -27,7 +27,9 @@ export function simulate(
   let goalMonth: number | null = goal.gte(targetGoal) ? 0 : null;
   let cushionMonth: number | null = cushion.gte(targetCushion) ? 0 : null;
 
-  const points: ForecastPoint[] = [makePoint(0, cushion, goal, capital, dnps)];
+  const points: ForecastPoint[] = [
+    makePoint(0, cushion, goal, capital, dnps, { cushion: ZERO, goal: ZERO, capital: ZERO })
+  ];
   const rC = settings.cushionRate.div(12);
   const rG = settings.depositRate.div(12);
   const rD = settings.refinanceRate.div(12);
@@ -49,7 +51,7 @@ export function simulate(
     if (goalMonth === null && goal.gte(targetGoal)) goalMonth = month;
     if (cushionMonth === null && cushion.gte(targetCushion)) cushionMonth = month;
 
-    points.push(makePoint(month, cushion, goal, capital, dnps));
+    points.push(makePoint(month, cushion, goal, capital, dnps, split));
   }
 
   const last = points[points.length - 1];
@@ -76,7 +78,8 @@ function makePoint(
   cushion: Decimal,
   goal: Decimal,
   capital: Decimal,
-  dnps: Decimal
+  dnps: Decimal,
+  split: Split
 ): ForecastPoint {
   const total = cushion.plus(goal).plus(capital);
   return {
@@ -85,6 +88,9 @@ function makePoint(
     goal: goal.toNumber(),
     capital: capital.toNumber(),
     dnps: dnps.toNumber(),
-    total: total.toNumber()
+    total: total.toNumber(),
+    transferCushion: split.cushion.toNumber(),
+    transferGoal: split.goal.toNumber(),
+    transferCapital: split.capital.toNumber()
   };
 }

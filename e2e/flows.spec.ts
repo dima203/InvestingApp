@@ -204,7 +204,7 @@ test('лесенка: добавить, сохранить и удалить в�
 
   await expect(page.locator('.deposit-card')).toHaveCount(1);
   await expect(page.locator('.deposit-card')).toContainText(/1\s*000,00/);
-  await expect(page.locator('.deposit-card')).toContainText(/окно до/);
+  await expect(page.locator('.deposit-card')).toContainText(/пополняется · до/);
 
   await page.locator('.sheet-close').click();
   await page.reload();
