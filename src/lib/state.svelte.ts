@@ -679,11 +679,7 @@ export function buyGoal(input: {
   const progress = goalProgress(app.settings.goals, app.portfolio.goal).find(
     (item) => item.goal.id === goal.id
   );
-  if (!progress?.reached) {
-    notify('Цель ещё не накоплена');
-    return false;
-  }
-  const savedForGoal = progress.saved;
+  const savedForGoal = progress?.saved ?? ZERO;
   if (input.paid.gt(savedForGoal)) {
     notify('Цена больше накопленного на эту цель');
     return false;

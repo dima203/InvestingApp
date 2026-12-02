@@ -284,6 +284,27 @@ test('цель: покупка, остаток и архив', async ({ page }) 
   await expect(page.locator('.cushion-card .goal-amount')).toContainText(/200,00/);
 });
 
+test('цель: покупка дешевле до полного накопления', async ({ page }) => {
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'Балансы корзин' }).click();
+  await page.getByLabel('Баланс цели').fill('4000');
+  await page.locator('.sheet-foot .btn.primary').click();
+
+  await page.locator('.sidebtn').filter({ hasText: 'Цели' }).click();
+  await page.getByRole('button', { name: 'Купить сейчас' }).click();
+  await expect(page.locator('.sheet h3')).toHaveText('Купить цель');
+
+  const price = page.getByLabel('Фактическая цена покупки');
+  await expect(price).toHaveValue(/4\s*000,00/);
+  await price.fill('3500');
+  await price.blur();
+  await expect(page.locator('.srow').filter({ hasText: 'Остаток после покупки' })).toContainText(/500,00/);
+  await page.getByRole('button', { name: 'Купить', exact: true }).click();
+
+  await expect(page.locator('.empty-goal')).toContainText('Свободный остаток');
+  await expect(page.locator('.empty-goal')).toContainText(/500,00/);
+});
+
 test('сценарии: капитал по годам и даты целей', async ({ page }) => {
   await page.locator('.sidebtn').filter({ hasText: 'Цели' }).click();
   await page.getByRole('button', { name: 'Сравнить стратегии' }).click();

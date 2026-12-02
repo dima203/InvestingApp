@@ -100,13 +100,13 @@
             {/if}
           </span>
         </div>
-        {#if focus.reached}
+        {#if focus.saved.gt(0)}
           <button
             class="btn primary"
             style="width:100%;margin-top:9px"
             onclick={() => openGoalPurchase(focus.goal.id)}
           >
-            Купить цель
+            {focus.reached ? 'Купить цель' : 'Купить сейчас'}
           </button>
         {/if}
       </div>
