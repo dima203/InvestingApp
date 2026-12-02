@@ -73,6 +73,12 @@ function initialTheme(): 'light' | 'dark' {
   return localStorage.getItem('m20-theme') === 'dark' ? 'dark' : 'light';
 }
 
+function screenFromHash(): Screen {
+  if (typeof window === 'undefined') return 'today';
+  const value = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  return value === 'goals' || value === 'more' ? value : 'today';
+}
+
 const loaded = loadSnapshot();
 const snapshot = loaded.snapshot;
 const savedUi = snapshot.ui;
@@ -104,7 +110,7 @@ if (storedMeta.activeProfileId !== initialActiveId) {
 }
 
 export const app = $state({
-  screen: 'today' as Screen,
+  screen: screenFromHash(),
   sheet: null as SheetName | null,
   theme: initialTheme(),
   settings: snapshot.settings,
@@ -691,6 +697,20 @@ export function setHorizon(years: number): void {
 export function setScreen(screen: Screen): void {
   app.screen = screen;
   app.sheet = null;
+  if (typeof window !== 'undefined') {
+    const hash = `#/${screen}`;
+    if (window.location.hash !== hash) {
+      window.history.pushState(null, '', hash);
+    }
+  }
+}
+
+export function syncScreenFromHash(): void {
+  const screen = screenFromHash();
+  if (app.screen !== screen) {
+    app.screen = screen;
+    app.sheet = null;
+  }
 }
 
 export function openSheet(sheet: SheetName): void {

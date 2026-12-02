@@ -261,6 +261,23 @@ test('сценарии: капитал по годам и даты целей', 
   await expect(page.locator('.cmp')).toBeVisible();
 });
 
+test('hash-маршруты и Escape в листе', async ({ page }) => {
+  await page.goto('/#/goals');
+  await expect(page.locator('.sidebtn.active')).toContainText('Цели');
+
+  await page.locator('.sidebtn').filter({ hasText: 'Ещё' }).click();
+  await expect(page).toHaveURL(/#\/more/);
+
+  await page.goBack();
+  await expect(page.locator('.sidebtn.active')).toContainText('Цели');
+
+  await page.locator('.goal-card .iconbtn').click();
+  await expect(page.locator('.sheet h3')).toHaveText('Цели');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.sheet')).toHaveCount(0);
+  await expect(page.locator('.goal-card .iconbtn')).toBeFocused();
+});
+
 test('валидация полей и статус сохранения', async ({ page }) => {
   await openMore(page);
   await page.locator('.row').filter({ hasText: 'Доход и аванс' }).click();

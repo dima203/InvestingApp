@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { app, dismissCorrupt, scheduleSave, setScreen, toggleTheme, openSheet } from './lib/state.svelte';
+  import { app, dismissCorrupt, scheduleSave, setScreen, syncScreenFromHash, toggleTheme, openSheet } from './lib/state.svelte';
   import { toJson } from './lib/storage/serialization';
   import Icon from './lib/ui/Icon.svelte';
   import GooLoader from './lib/ui/GooLoader.svelte';
@@ -54,6 +54,19 @@
       ready = true;
     }, 500);
     return () => clearTimeout(timer);
+  });
+
+  onMount(() => {
+    if (!window.location.hash) {
+      window.history.replaceState(null, '', `#/${app.screen}`);
+    }
+    const sync = () => syncScreenFromHash();
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
   });
 </script>
 
