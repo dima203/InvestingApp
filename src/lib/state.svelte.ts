@@ -694,6 +694,11 @@ export function setHorizon(years: number): void {
   app.settings.horizon = Math.max(1, Math.min(20, Math.round(years)));
 }
 
+export function setBackupReminderDays(days: number): void {
+  app.settings.backupReminderDays = Math.max(7, Math.min(365, Math.round(days)));
+  scheduleSave();
+}
+
 export function setScreen(screen: Screen): void {
   app.screen = screen;
   app.sheet = null;

@@ -123,6 +123,9 @@ export function settingsToJson(settings: Settings) {
       usd_enabled: settings.usdEnabled,
       usd_rate: settings.usdRate.toFixed(4),
       devaluation_rate: settings.devaluationRate.toFixed(4)
+    },
+    ui: {
+      backup_reminder_days: settings.backupReminderDays
     }
   };
 }
@@ -302,6 +305,7 @@ export function fromJson(input: unknown): Snapshot {
     const dnps = record(rawSettings.dnps);
     const allocation = record(rawSettings.allocation);
     const goal = record(rawSettings.goal);
+    const ui = record(rawSettings.ui);
     const goals = goalsFromJson(goal.list, goal.name, goal.cost, defaults.goals);
 
     const settings: Settings = {
@@ -335,6 +339,10 @@ export function fromJson(input: unknown): Snapshot {
       usdRate: D(money(goal.usd_rate, defaults.usdRate.toString())),
       devaluationRate: D(
         money(goal.devaluation_rate, defaults.devaluationRate.toString())
+      ),
+      backupReminderDays: Math.max(
+        7,
+        Math.min(365, Math.round(number(ui.backup_reminder_days, defaults.backupReminderDays)))
       )
     };
 
@@ -366,6 +374,7 @@ function migrateV1(data: Json): Snapshot {
   const dnps = record(record(data.settings).dnps);
   const allocation = record(record(data.settings).allocation);
   const goal = record(record(data.settings).goal);
+  const ui = record(record(data.settings).ui);
   const goals = goalsFromJson(goal.list, goal.name, goal.cost, defaults.goals);
 
   const gross = D(money(income.gross, '2000'));
@@ -408,6 +417,10 @@ function migrateV1(data: Json): Snapshot {
     usdRate: D(money(goal.usd_rate, defaults.usdRate.toString())),
     devaluationRate: D(
       money(goal.devaluation_rate, defaults.devaluationRate.toString())
+    ),
+    backupReminderDays: Math.max(
+      7,
+      Math.min(365, Math.round(number(ui.backup_reminder_days, defaults.backupReminderDays)))
     )
   };
 

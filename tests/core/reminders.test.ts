@@ -49,6 +49,12 @@ describe('напоминание о резервной копии', () => {
     expect(isBackupDue({ ...base, snoozedUntil: new Date(2026, 11, 5).toISOString() })).toBe(false);
   });
 
+  it('учитывает настраиваемый интервал напоминания', () => {
+    const lastBackupAt = new Date(2026, 10, 20).toISOString();
+    expect(isBackupDue({ ...base, lastBackupAt, days: 7 })).toBe(true);
+    expect(isBackupDue({ ...base, lastBackupAt, days: 14 })).toBe(false);
+  });
+
   it('считает возраст копии', () => {
     expect(daysSince(new Date(2026, 10, 20).toISOString(), now)).toBe(10);
     expect(daysSince(undefined, now)).toBeNull();

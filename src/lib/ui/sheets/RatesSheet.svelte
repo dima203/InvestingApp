@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { app, closeSheet, setMoney, setRate } from '../../state.svelte';
+  import { app, closeSheet, setBackupReminderDays, setMoney, setRate } from '../../state.svelte';
   import { cushionTarget } from '../../core/budget';
   import { formatBYN, formatPercent } from '../../core/money';
   import FieldInput from '../FieldInput.svelte';
@@ -28,6 +28,16 @@
   <label class="sfield">
     <span>Стартовый капитал</span>
     <FieldInput value={app.settings.startCapital} onchange={(value) => setMoney('startCapital', value)} ariaLabel="Стартовый капитал" />
+  </label>
+  <label class="sfield">
+    <span>Напоминание о копии</span>
+    <FieldInput
+      value={app.settings.backupReminderDays}
+      integer
+      onchange={(value) => setBackupReminderDays(Number(value))}
+      suffix="дн."
+      ariaLabel="Напоминание о резервной копии"
+    />
   </label>
 
   <div class="preview">

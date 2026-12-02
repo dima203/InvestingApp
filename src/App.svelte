@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { app, dismissCorrupt, scheduleSave, setScreen, syncScreenFromHash, toggleTheme, openSheet } from './lib/state.svelte';
+  import { registerSW } from 'virtual:pwa-register';
+  import { app, dismissCorrupt, notify, scheduleSave, setScreen, syncScreenFromHash, toggleTheme, openSheet } from './lib/state.svelte';
   import { toJson } from './lib/storage/serialization';
   import Icon from './lib/ui/Icon.svelte';
   import GooLoader from './lib/ui/GooLoader.svelte';
@@ -26,6 +27,19 @@
         ? 'Сохранение…'
         : 'Сохранено'
   );
+
+  let needRefresh = $state(false);
+  const updateSW = registerSW({
+    onNeedRefresh() {
+      needRefresh = true;
+    },
+    onOfflineReady() {
+      notify('Приложение готово к работе офлайн');
+    },
+    onRegisterError(error) {
+      console.error('Не удалось зарегистрировать service worker', error);
+    }
+  });
 
   $effect(() => {
     document.documentElement.dataset.theme = app.theme;
@@ -163,6 +177,15 @@
           </button>
         </div>
       </header>
+
+      {#if needRefresh}
+        <div class="storage-banner update" role="status">
+          <Icon name="refresh" size={15} />
+          <span><b>Доступно обновление.</b> Новая версия уже загружена — обновите приложение.</span>
+          <button class="link" onclick={() => updateSW(true)}>Обновить</button>
+          <button class="link" onclick={() => (needRefresh = false)}>Позже</button>
+        </div>
+      {/if}
 
       {#if app.storageCorrupt}
         <div class="storage-banner" role="alert">

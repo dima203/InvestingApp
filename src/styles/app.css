@@ -867,6 +867,11 @@ button.onboard-banner .i {
   background: color-mix(in srgb, var(--danger) 8%, var(--surface));
 }
 
+.storage-banner.update {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
+
 @media (max-width: 899px) {
   .save-chip .save-text { display: none; }
   .storage-banner { align-items: flex-start; flex-wrap: wrap; }

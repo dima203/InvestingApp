@@ -29,13 +29,15 @@ export function isBackupDue(opts: {
   snoozedUntil?: string;
   operations: number;
   onboarding: boolean;
+  days?: number;
   now?: Date;
 }): boolean {
   const now = opts.now ?? new Date();
   if (opts.onboarding || opts.operations <= 0) return false;
   if (snoozed(opts.snoozedUntil, now)) return false;
   const age = daysSince(opts.lastBackupAt, now);
-  return age === null || age >= BACKUP_INTERVAL_DAYS;
+  const interval = Math.max(7, Math.min(365, opts.days ?? BACKUP_INTERVAL_DAYS));
+  return age === null || age >= interval;
 }
 
 export function capitalWindowEnd(openedAt?: string): Date | null {

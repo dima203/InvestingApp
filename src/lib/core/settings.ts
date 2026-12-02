@@ -31,6 +31,7 @@ export function defaultSettings(): Settings {
 
     mode: 1,
     excessMode: 'save',
-    horizon: 10
+    horizon: 10,
+    backupReminderDays: 30
   };
 }

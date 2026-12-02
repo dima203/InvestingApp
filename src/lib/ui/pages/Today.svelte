@@ -82,7 +82,8 @@
       lastBackupAt: app.meta.lastBackupAt,
       snoozedUntil: app.meta.backupSnoozedUntil,
       operations: app.operations.length,
-      onboarding: app.onboarding
+      onboarding: app.onboarding,
+      days: app.settings.backupReminderDays
     })
   );
   const backupAge = $derived(daysSince(app.meta.lastBackupAt));

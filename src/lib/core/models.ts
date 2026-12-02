@@ -42,6 +42,7 @@ export interface Settings {
   mode: Mode;
   excessMode: ExcessMode;
   horizon: number;
+  backupReminderDays: number;
 }
 
 export interface Portfolio {

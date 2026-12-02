@@ -56,6 +56,13 @@ export function validateSettings(settings: Settings): string[] {
   if (!Number.isInteger(settings.horizon) || settings.horizon < 1 || settings.horizon > 20) {
     errors.push('Горизонт: 1–20 лет');
   }
+  if (
+    !Number.isInteger(settings.backupReminderDays) ||
+    settings.backupReminderDays < 7 ||
+    settings.backupReminderDays > 365
+  ) {
+    errors.push('Напоминание о копии: 7–365 дней');
+  }
   if (settings.usdEnabled && settings.usdRate.lte(0)) errors.push('Курс USD/BYN должен быть больше 0');
 
   return errors;
