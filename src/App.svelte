@@ -11,6 +11,13 @@
   import SheetHost from './lib/ui/sheets/SheetHost.svelte';
 
   let ready = $state(false);
+  let systemDark = $state(
+    typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+  const resolvedTheme = $derived(
+    app.theme === 'system' ? (systemDark ? 'dark' : 'light') : app.theme
+  );
 
   const meta = $derived(
     {
@@ -53,7 +60,7 @@
   });
 
   $effect(() => {
-    document.documentElement.dataset.theme = app.theme;
+    document.documentElement.dataset.theme = resolvedTheme;
   });
 
   $effect(() => {
@@ -81,6 +88,16 @@
       ready = true;
     }, 500);
     return () => clearTimeout(timer);
+  });
+
+  onMount(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    systemDark = media.matches;
+    const onChange = (event: MediaQueryListEvent) => {
+      systemDark = event.matches;
+    };
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
   });
 
   onMount(() => {
@@ -204,7 +221,7 @@
             <span class="save-text">{saveLabel}</span>
           </span>
           <button class="iconbtn" onclick={(event) => toggleTheme(event)} aria-label="Сменить тему">
-            <Icon name={app.theme === 'light' ? 'moon' : 'sun'} />
+            <Icon name={resolvedTheme === 'light' ? 'moon' : 'sun'} />
           </button>
           <button class="iconbtn" onclick={() => openSheet('help')} aria-label="Помощь">
             <Icon name="info" />

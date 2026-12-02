@@ -74,11 +74,19 @@ type RateKey =
 const THEME_KEY = 'byn.investcalc.theme';
 const ONBOARDED_KEY = 'byn.investcalc.onboarded';
 
-function initialTheme(): 'light' | 'dark' {
-  if (typeof localStorage === 'undefined') return 'light';
+export type Theme = 'light' | 'dark' | 'system';
+
+function initialTheme(): Theme {
+  if (typeof localStorage === 'undefined') return 'system';
   const stored =
     localStorage.getItem(THEME_KEY) ?? localStorage.getItem('m20-theme');
-  return stored === 'dark' ? 'dark' : 'light';
+  return stored === 'dark' || stored === 'light' ? stored : 'system';
+}
+
+function resolveTheme(theme: Theme): 'light' | 'dark' {
+  if (theme !== 'system') return theme;
+  if (typeof window === 'undefined') return 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 function screenFromHash(): Screen {
@@ -857,12 +865,21 @@ export function closeSheet(): void {
   app.sheet = null;
 }
 
+export function setTheme(theme: Theme): void {
+  app.theme = theme;
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.theme = resolveTheme(theme);
+  }
+  if (typeof localStorage !== 'undefined') localStorage.setItem(THEME_KEY, theme);
+  flushSync();
+}
+
 export function toggleTheme(event?: MouseEvent): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   if (root.classList.contains('theme-changing')) return;
 
-  const next = app.theme === 'light' ? 'dark' : 'light';
+  const next: Theme = resolveTheme(app.theme) === 'light' ? 'dark' : 'light';
   const apply = () => {
     app.theme = next;
     root.dataset.theme = next;
@@ -1045,7 +1062,7 @@ export function importData(next: Snapshot): void {
 export function resetAll(): void {
   clearAllData();
   const next = defaultSnapshot();
-  app.theme = 'light';
+  app.theme = 'system';
   app.settings = next.settings;
   app.portfolio = next.portfolio;
   app.operations = next.operations;

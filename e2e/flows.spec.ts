@@ -133,6 +133,14 @@ test('тема переключается с плавным переходом',
 
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await openMore(page);
+  await page.locator('.row').filter({ hasText: 'Ставки и правила' }).click();
+  await page.getByRole('button', { name: 'Системная' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Светлая' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
 test('профили: копия, переключение, переименование и удаление', async ({ page }) => {
