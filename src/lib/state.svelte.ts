@@ -446,7 +446,12 @@ export function deleteProfile(id: string): void {
   notify('Профиль удалён');
 }
 
-export function addDeposit(input: { amount: Decimal; rate: Decimal; openedAt: string }): void {
+export function addDeposit(input: {
+  amount: Decimal;
+  rate: Decimal;
+  openedAt: string;
+  termMonths: number;
+}): void {
   if (input.amount.lte(0)) {
     notify('Введите сумму вклада');
     return;
@@ -460,12 +465,14 @@ export function addDeposit(input: { amount: Decimal; rate: Decimal; openedAt: st
     notify('Проверьте дату открытия');
     return;
   }
+  const termMonths = Math.max(1, Math.min(60, Math.round(input.termMonths)));
   const deposit: Deposit = {
     id: newId(),
     openedAt: date.toISOString(),
     amount: input.amount,
     rate: input.rate,
-    windowMonths: 6
+    windowMonths: 6,
+    termMonths
   };
   app.deposits = [deposit, ...app.deposits].slice(0, MAX_DEPOSITS);
   flushSave();

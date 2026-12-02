@@ -156,7 +156,8 @@ describe('сериализация', () => {
       openedAt: '2026-11-30T09:00:00.000Z',
       amount: D('1000'),
       rate: D('0.1215'),
-      windowMonths: 6
+      windowMonths: 6,
+      termMonths: 24
     };
     const restored = fromJson(
       JSON.parse(JSON.stringify(toJson(settings, portfolio, [], [deposit])))
@@ -166,6 +167,7 @@ describe('сериализация', () => {
     expect(money(restored.deposits[0].amount)).toBe('1000.00');
     expect(restored.deposits[0].rate.toFixed(4)).toBe('0.1215');
     expect(restored.deposits[0].windowMonths).toBe(6);
+    expect(restored.deposits[0].termMonths).toBe(24);
   });
 
   it('сохраняет несколько целей', () => {

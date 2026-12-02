@@ -246,7 +246,8 @@ function depositToJson(deposit: Deposit) {
     opened_at: deposit.openedAt,
     amount: deposit.amount.toFixed(2),
     rate: deposit.rate.toFixed(4),
-    window_months: deposit.windowMonths
+    window_months: deposit.windowMonths,
+    term_months: deposit.termMonths
   };
 }
 
@@ -261,7 +262,8 @@ function depositsFromJson(value: unknown): Deposit[] {
       openedAt: text(raw.opened_at, text(raw.openedAt, new Date().toISOString())),
       amount: D(money(raw.amount, '0')),
       rate: D(money(raw.rate, '0')),
-      windowMonths: Math.max(1, Math.min(24, number(raw.window_months, 6)))
+      windowMonths: Math.max(1, Math.min(24, number(raw.window_months, 6))),
+      termMonths: Math.max(1, Math.min(60, number(raw.term_months, 12)))
     });
   }
   return result.slice(0, MAX_DEPOSITS);

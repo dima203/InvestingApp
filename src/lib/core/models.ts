@@ -112,6 +112,7 @@ export interface Deposit {
   amount: Decimal;
   rate: Decimal;
   windowMonths: number;
+  termMonths: number;
 }
 
 export interface PaydayResult {

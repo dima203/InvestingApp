@@ -24,6 +24,7 @@
   let amount = $state<Decimal>(D(0));
   let rate = $state<Decimal>(app.settings.depositRate);
   let openedAt = $state(new Date().toISOString().slice(0, 10));
+  let termMonths = $state(12);
 
   function windowLabel(deposit: Deposit): string {
     const opened = new Date(deposit.openedAt);
@@ -35,8 +36,14 @@
       : `окно закрыто ${formatShortDate(depositEnd)}`;
   }
 
+  function maturityLabel(deposit: Deposit): string {
+    const opened = new Date(deposit.openedAt);
+    if (Number.isNaN(opened.getTime())) return '';
+    return `погашение ${formatShortDate(addMonths(opened, deposit.termMonths))}`;
+  }
+
   function add() {
-    addDeposit({ amount, rate, openedAt });
+    addDeposit({ amount, rate, openedAt, termMonths });
   }
 
   function remove(deposit: Deposit) {
@@ -90,6 +97,16 @@
       <span>Дата открытия</span>
       <span class="amount date-amount"><input type="date" bind:value={openedAt} aria-label="Дата открытия" /></span>
     </label>
+    <label class="sfield">
+      <span>Срок</span>
+      <FieldInput
+        value={termMonths}
+        integer
+        onchange={(value) => (termMonths = Number(value))}
+        suffix="мес."
+        ariaLabel="Срок вклада"
+      />
+    </label>
     <button class="btn secondary" style="width:100%;margin-top:8px" onclick={add}>Добавить вклад</button>
   </div>
 
@@ -103,6 +120,10 @@
           </div>
           <div class="deposit-meta">
             открыт {formatShortDate(new Date(deposit.openedAt))} · {windowLabel(deposit)}
+          </div>
+          <div class="deposit-meta">
+            {maturityLabel(deposit)} · срок {deposit.termMonths} мес.
+            {#if deposit.termMonths < 12} · возможен налог с процентов{/if}
           </div>
           <button class="link danger" onclick={() => remove(deposit)}>Удалить</button>
         </div>
